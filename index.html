@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotchDeck for Mac</title>
+  <meta name="description" content="NotchDeck turns your MacBook's notch into a control deck. Hover it and it melts open into Liquid Glass: music, apps, files, AirDrop, a camera mirror and quick tools.">
+  <meta name="theme-color" content="#16225c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NotchDeck: your MacBook notch, made liquid">
+  <meta property="og:description" content="Hover the notch and it melts open into a Liquid Glass control deck. Free for macOS 14 and later.">
+  <meta property="og:image" content="https://ronakshishangia.github.io/NotchDeck/assets/5-home.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icon-256.png">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <div class="stage">
+    <div class="sky" aria-hidden="true">
+      <svg class="stars" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMin slice">
+        <g fill="#fff">
+          <circle cx="180" cy="70" r="2.2" opacity=".85"/><circle cx="340" cy="150" r="1.6" opacity=".6"/>
+          <circle cx="520" cy="60" r="2" opacity=".8"/><circle cx="610" cy="190" r="1.4" opacity=".5"/>
+          <circle cx="1250" cy="80" r="2" opacity=".75"/><circle cx="1390" cy="160" r="1.5" opacity=".55"/>
+          <circle cx="1480" cy="58" r="2.2" opacity=".8"/><circle cx="90" cy="210" r="1.4" opacity=".5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="menubar" aria-hidden="true"></div>
+
+    <div class="deck" data-open="false">
+      <div class="sun" aria-hidden="true"></div>
+      <img class="shot" src="assets/5-home.jpg" width="1760" height="600"
+           alt="The open notch: now playing from Music with playback controls and volume, the time and date, battery level and a five-minute timer button.">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="goo" aria-hidden="true">
+        <div class="slab"><div class="heat"></div></div>
+        <span class="drop d1"></span><span class="drop d2"></span><span class="drop d3"></span>
+      </div>
+      <div class="panel-zone" aria-hidden="true"></div>
+      <button class="notch" type="button" aria-expanded="false" aria-label="Open the notch"></button>
+      <p class="hint" aria-hidden="true"><span class="hint-hover">Hover the notch to open it</span><span class="hint-touch">Tap the notch to open it</span></p>
+    </div>
+
+    <svg class="ridges" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 90 L140 20 L260 70 L420 0 L560 60 L700 14 L820 66 L960 2 L1100 58 L1240 18 L1380 70 L1500 30 L1600 56 L1600 260 L0 260 Z" fill="#5b3a78"/>
+      <path d="M0 150 L180 92 L320 136 L470 80 L640 130 L780 92 L930 142 L1080 86 L1230 136 L1390 98 L1600 142 L1600 260 L0 260 Z" fill="#3b2a5e"/>
+      <path d="M0 214 L220 176 L420 206 L620 170 L820 206 L1040 176 L1260 212 L1440 182 L1600 206 L1600 260 L0 260 Z" fill="#231b40"/>
+    </svg>
+    </div>
+
+    <div class="intro">
+      <p class="wordmark"><img src="assets/icon-256.png" width="40" height="40" alt="">NotchDeck</p>
+      <h1>Your MacBook notch, made liquid.</h1>
+      <p class="lede">NotchDeck turns the notch into a control deck. Hover it and it melts open into Liquid Glass with your music, apps, files, AirDrop, a camera mirror and quick tools. Move away and it melts back.</p>
+      <div class="get">
+        <a class="button" data-download href="https://github.com/RonakShishangia/NotchDeck/releases">Download for Mac</a>
+        <p class="get-note" data-download-note>Free for macOS 14 Sonoma and later on Apple silicon.</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section tabs-section" aria-labelledby="tabs-title">
+      <div class="wrap">
+        <h2 id="tabs-title">Seven tabs in the open notch</h2>
+        <p class="section-lede">The tab bar below is the app's own. Pick one to see it.</p>
+
+        <div class="tabbar" role="tablist" aria-label="NotchDeck tabs">
+          <button role="tab" id="tab-home" aria-controls="tabpanel" aria-selected="true" data-shot="5-home" data-title="Home"
+            data-text="Now playing from Music or Spotify with artwork, a seek bar and play, pause and skip. System volume, the clock, battery and a quick five-minute timer.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>Home</button>
+          <button role="tab" id="tab-apps" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="6-apps" data-title="Apps"
+            data-text="Every running app. Click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. Pinned apps work as a launcher; drop an app on the row to pin it.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>Apps</button>
+          <button role="tab" id="tab-mirror" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="7-camera" data-title="Mirror"
+            data-text="A live camera preview, mirrored, with a camera picker that includes Continuity Camera. The camera runs only while this tab is open.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3.5L9 6h6l1.5 2.5H20V18H4z"/><circle cx="12" cy="12.8" r="3.2"/></svg>Mirror</button>
+          <button role="tab" id="tab-shelf" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="8-shelf" data-title="Shelf"
+            data-text="Drop files on the notch to park them. Drag them back out anywhere, double-click to open, or right-click to AirDrop them or show them in Finder.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4z"/><path d="M4 13.5h4.5l1 2h5l1-2H20"/></svg>Shelf</button>
+          <button role="tab" id="tab-airdrop" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="9-airdrop" data-title="AirDrop"
+            data-text="Drop files to send them. Quick send for Shelf items, whatever you copied, or files picked in Finder. Receive opens Finder's AirDrop window.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 15.5a7.5 7.5 0 1 1 13 0"/><path d="M8.5 14a4 4 0 1 1 7 0"/><path d="M12 12.5v7"/></svg>AirDrop</button>
+          <button role="tab" id="tab-clipboard" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="10-clipboard" data-title="Clipboard"
+            data-text="An opt-in history of your last 30 text copies, kept in memory only. Anything a password manager marks as concealed is skipped.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9.5 3.5h5v3h-5z"/><path d="M9 11h6M9 14.5h4"/></svg>Clipboard</button>
+          <button role="tab" id="tab-tools" aria-controls="tabpanel" aria-selected="false" tabindex="-1" data-shot="11-tools" data-title="Tools"
+            data-text="A timer with presets, CPU, memory, battery and thermal meters, and one-click Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off and Mission Control.">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>Tools</button>
+        </div>
+
+        <div class="tabpanel" id="tabpanel" role="tabpanel" aria-labelledby="tab-home">
+          <img class="tabshot" src="assets/5-home.jpg" width="1760" height="600" alt="The Home tab." loading="lazy">
+          <div class="tabcopy">
+            <h3 class="tabtitle">Home</h3>
+            <p class="tabtext">Now playing from Music or Spotify with artwork, a seek bar and play, pause and skip. System volume, the clock, battery and a quick five-minute timer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section closed-section" aria-labelledby="closed-title">
+      <div class="wrap">
+        <h2 id="closed-title">Useful while it's closed</h2>
+        <p class="section-lede">Closed, the notch stays black so it still looks like part of the hardware. It only grows to show what's happening.</p>
+        <ul class="strips">
+          <li>
+            <img src="assets/2-live-music.jpg" width="1280" height="220" alt="Closed notch with album art on the left of the camera and a level meter on the right." loading="lazy">
+            <p><strong>Music playing.</strong> Album art beside the camera, a level meter on the other side.</p>
+          </li>
+          <li>
+            <img src="assets/3-live-timer.jpg" width="1280" height="220" alt="Closed notch showing a timer icon and a countdown." loading="lazy">
+            <p><strong>A timer running.</strong> The countdown sits next to the camera.</p>
+          </li>
+          <li>
+            <img src="assets/4-peek.jpg" width="1280" height="220" alt="A glass pop-up below the notch with the new track's title and artist." loading="lazy">
+            <p><strong>The track changes.</strong> A short pop-up drops down, then goes away.</p>
+          </li>
+          <li>
+            <img src="assets/14-airdrop-peek.jpg" width="1280" height="220" alt="A pop-up below the notch confirming a file was sent with AirDrop." loading="lazy">
+            <p><strong>An AirDrop finishes.</strong> You get a pop-up saying it was sent, or why it wasn't.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section melt-section" aria-labelledby="melt-title">
+      <div class="wrap">
+        <h2 id="melt-title">How the melt works</h2>
+        <p class="section-lede">Opening takes 0.88 seconds. Move away halfway through and it plays backwards from where it is. With Reduce Motion on, it fades instead.</p>
+        <ol class="timeline">
+          <li><img src="assets/m-open-140ms.jpg" width="1760" height="660" alt="" loading="lazy"><p><span class="ms">140 ms</span>A hot bead drips out of the notch.</p></li>
+          <li><img src="assets/m-open-300ms.jpg" width="1760" height="660" alt="" loading="lazy"><p><span class="ms">300 ms</span>It floods sideways, rippling and glowing.</p></li>
+          <li><img src="assets/m-open-520ms.jpg" width="1760" height="660" alt="" loading="lazy"><p><span class="ms">520 ms</span>The waves settle and the glass cools.</p></li>
+          <li><img src="assets/m-open-880ms.jpg" width="1760" height="660" alt="" loading="lazy"><p><span class="ms">880 ms</span>Clear glass, ready to use.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section privacy-section" aria-labelledby="privacy-title">
+      <div class="wrap privacy">
+        <h2 id="privacy-title">What stays on your Mac</h2>
+        <dl class="facts">
+          <div><dt>Camera</dt><dd>Runs only while the Mirror tab is on screen. Video is shown live and never recorded or sent.</dd></div>
+          <div><dt>Clipboard</dt><dd>History is off until you turn it on, and it's kept in memory only.</dd></div>
+          <div><dt>Network</dt><dd>Two kinds of request: Spotify album art, and the update check, which you can turn off. No accounts, analytics or tracking.</dd></div>
+          <div><dt>Signing</dt><dd>Signed with Developer ID and notarized by Apple. Updates are signed too, and checked before they install.</dd></div>
+        </dl>
+        <p class="more"><a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Read the privacy policy</a></p>
+      </div>
+    </section>
+
+    <section class="section install-section" aria-labelledby="install-title">
+      <div class="wrap install">
+        <h2 id="install-title">Install</h2>
+        <ol class="steps">
+          <li>Download the disk image.</li>
+          <li>Drag NotchDeck to Applications and open it.</li>
+          <li>Hover the notch, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>N</kbd> from anywhere.</li>
+        </ol>
+        <p class="req">Needs macOS 14 Sonoma or later on Apple silicon. Made for MacBooks with a notch; on other displays NotchDeck draws a notch-shaped pill at the top of the screen. You get the Liquid Glass material on macOS 26 and later, and a frosted blur on macOS 14 and 15.</p>
+        <div class="get">
+          <a class="button" data-download href="https://github.com/RonakShishangia/NotchDeck/releases">Download for Mac</a>
+          <p class="get-note" data-download-note>Free for macOS 14 Sonoma and later on Apple silicon.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <nav aria-label="Project">
+        <a href="https://github.com/RonakShishangia/NotchDeck">Source on GitHub</a>
+        <a href="https://github.com/RonakShishangia/NotchDeck/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Privacy</a>
+        <a href="https://github.com/RonakShishangia/NotchDeck/blob/main/SECURITY.md">Security</a>
+      </nav>
+      <p>© 2026 NotchDeck. All rights reserved. Headings are set in Fraunces, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+    </div>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter>
+  </svg>
+  <script src="main.js" defer></script>
+</body>
+</html>
