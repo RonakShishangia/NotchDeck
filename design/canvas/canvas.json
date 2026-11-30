@@ -1,0 +1,79 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-11-26T21:30:00Z" },
+  "title": "NotchDeck Design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Idle.dc.html": { "x": 0, "y": 0, "w": 640, "h": 180, "title": "Collapsed · Idle" },
+    "LiveMusic.dc.html": { "x": 720, "y": 0, "w": 640, "h": 180, "title": "Collapsed · Now playing" },
+    "LiveTimer.dc.html": { "x": 1440, "y": 0, "w": 640, "h": 180, "title": "Collapsed · Timer running" },
+    "Peek.dc.html": { "x": 2160, "y": 0, "w": 640, "h": 180, "title": "Collapsed · Peek on track change" },
+    "Main.dc.html": { "x": 0, "y": 560, "w": 880, "h": 360, "title": "Expanded · Home" },
+    "Apps.dc.html": { "x": 960, "y": 560, "w": 880, "h": 360, "title": "Expanded · Apps" },
+    "Mirror.dc.html": { "x": 1920, "y": 560, "w": 880, "h": 360, "title": "Expanded · Mirror (camera)" },
+    "Shelf.dc.html": { "x": 0, "y": 1040, "w": 880, "h": 360, "title": "Expanded · Shelf" },
+    "Clipboard.dc.html": { "x": 960, "y": 1040, "w": 880, "h": 360, "title": "Expanded · Clipboard" },
+    "Tools.dc.html": { "x": 1920, "y": 1040, "w": 880, "h": 360, "title": "Expanded · Tools" },
+    "AirDropDrag.dc.html": { "x": 0, "y": 1760, "w": 880, "h": 360, "title": "Dragging files · Shelf or AirDrop" },
+    "AirDrop.dc.html": { "x": 960, "y": 1760, "w": 880, "h": 360, "title": "Expanded · AirDrop" },
+    "AirDropPeek.dc.html": { "x": 1920, "y": 1760, "w": 640, "h": 180, "title": "Collapsed · Peek after AirDrop" },
+    "LiquidMotion.dc.html": { "x": 0, "y": 2600, "w": 880, "h": 420, "title": "Liquid Glass · motion prototype", "is_interactive": true },
+    "LiquidMelt.dc.html": { "x": 0, "y": 3560, "w": 880, "h": 460, "title": "Melt transition · player", "is_interactive": true },
+    "MeltFilmstrip.dc.html": { "x": 960, "y": 3560, "w": 1888, "h": 470, "title": "Melt transition · keyframes" }
+  },
+  "order": [
+    "Idle.dc.html",
+    "LiveMusic.dc.html",
+    "LiveTimer.dc.html",
+    "Peek.dc.html",
+    "Main.dc.html",
+    "Apps.dc.html",
+    "Mirror.dc.html",
+    "Shelf.dc.html",
+    "Clipboard.dc.html",
+    "Tools.dc.html",
+    "AirDropDrag.dc.html",
+    "AirDrop.dc.html",
+    "AirDropPeek.dc.html",
+    "LiquidMotion.dc.html",
+    "LiquidMelt.dc.html",
+    "MeltFilmstrip.dc.html"
+  ],
+  "notes": {
+    "collapsedTitle": { "x": 0, "y": -260, "text": "Collapsed notch", "kind": "title1", "maxW": 2800 },
+    "expandedTitle": { "x": 0, "y": 300, "text": "Expanded notch · Liquid Glass · 680 × 254 pt", "kind": "title1", "maxW": 2800 },
+    "behaviour": {
+      "x": 2880,
+      "y": 0,
+      "w": 380,
+      "fill": "orange",
+      "text": "How it behaves\n\n• Hover the notch: opens after 140 ms. Move away: closes after 350 ms.\n• Drag files onto the notch: it opens with two drop zones, Shelf and AirDrop.\n• ⌃⌥N or the menu bar icon toggles it. Pin keeps it open.\n• The camera runs only while Mirror is on screen.\n• The panel never takes keyboard focus from your app."
+    },
+    "airdropTitle": { "x": 0, "y": 1520, "text": "AirDrop", "kind": "title1", "maxW": 2800 },
+    "airdropNotes": {
+      "x": 2640,
+      "y": 1760,
+      "w": 360,
+      "fill": "blue",
+      "text": "AirDrop\n\n• Drop files on the AirDrop zone (or the AirDrop tab): macOS shows its device picker, because apps can't list nearby devices themselves.\n• Quick send: Shelf items, whatever you last copied, or files picked in Finder.\n• Links open on the other device. Plain text goes as a .txt file, since AirDrop on the Mac only sends files and links.\n• A peek confirms when the send finishes. Cancelled sends stay quiet."
+    },
+    "liquidTitle": { "x": 0, "y": 2340, "text": "Liquid Glass", "kind": "title1", "maxW": 2800 },
+    "meltTitle": { "x": 0, "y": 3300, "text": "Melt transition · for review", "kind": "title1", "maxW": 2848 },
+    "meltNotes": {
+      "x": 2928,
+      "y": 3560,
+      "w": 380,
+      "fill": "yellow",
+      "text": "Melt transition · v2\n\n• Colours: the liquid is always see-through glass; only the strip over the camera stays black. Molten palette: the flowing edge glows white-hot to amber and cools to clear glass with the faint aqua edge real glass has. Clear palette (Tweaks › Melt): no glow.\n• Light: the wallpaper is magnified and bent inside the glass, a bright caustic line runs along the thick lower edge, a highlight streak follows the pointer, drops carry their own glints, and the glass casts soft light onto the wallpaper.\n• Opening, 880 ms: a hot bead drips out (speeding up like it's falling), the sheet floods sideways on springs, its lower edge lags behind, ripples run outward and die away.\n• Closing, 820 ms: content dissolves, the glass heats and sags, drips speed up and narrow, drops pinch off, fall a little, then surface tension pulls them back with a splash.\n• Reduce Motion falls back to a plain fade."
+    },
+    "liquidNotes": {
+      "x": 960,
+      "y": 2600,
+      "w": 440,
+      "fill": "purple",
+      "text": "Liquid Glass\n\n• Material: the panel blurs and brightens what's behind it (system Liquid Glass on macOS 26 and later, a frosted blur before that), with a dark tint so white text stays readable.\n• The 32 pt band over the camera stays solid black and fades into the glass, so the notch still reads as part of the hardware. The collapsed notch stays fully black.\n• A thin rim light lines the glass edge. A soft light pool and a brighter rim follow the pointer.\n• Motion: the shape morphs open on a bouncy spring, content fades in out of a slight blur, the tab lens stretches toward the next tab before settling, and buttons squash when pressed.\n• Settings › Appearance: Liquid Glass, Clear Glass, Frosted or Solid. Reduce Transparency switches to Solid; Reduce Motion swaps the springs for fades."
+    }
+  },
+  "designSystems": []
+}

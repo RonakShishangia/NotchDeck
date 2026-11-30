@@ -1,0 +1,223 @@
+import AppKit
+import SwiftUI
+
+/// The Settings window (status menu › Settings…, ⋯ › Settings…, or ⌘, while it's open).
+struct SettingsView: View {
+    var body: some View {
+        TabView {
+            GeneralSettings()
+                .tabItem { Label("General", systemImage: "gearshape") }
+            AppearanceSettings()
+                .tabItem { Label("Appearance", systemImage: "paintpalette") }
+            PermissionSettings()
+                .tabItem { Label("Permissions", systemImage: "hand.raised") }
+            AboutSettings()
+                .tabItem { Label("About", systemImage: "info.circle") }
+        }
+        .frame(width: 500, height: 420)
+    }
+}
+
+private struct GeneralSettings: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var clipboard: ClipboardStore
+    @EnvironmentObject var updates: UpdateController
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Open when the pointer hovers the notch", isOn: $model.openOnHover)
+                Toggle("Show music, timers and pop-ups in the closed notch", isOn: $model.showLiveActivity)
+                Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
+            }
+            Section {
+                Toggle("Keep clipboard history", isOn: $clipboard.isEnabled)
+                Text("The last 30 pieces of copied text, kept in memory only. Items password managers mark as concealed are skipped.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                LabeledContent("Toggle the notch") {
+                    Text(model.hotKeyAvailable ? "⌃⌥N" : "⌃⌥N is in use by another app")
+                        .foregroundStyle(model.hotKeyAvailable ? .primary : .secondary)
+                }
+            }
+            Section {
+                Toggle("Check for updates automatically", isOn: $updates.automaticallyChecksForUpdates)
+                    .disabled(!updates.isAvailable)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(updateFootnote)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Check Now") { updates.checkForUpdates() }
+                        .disabled(!(updates.canCheckForUpdates || updates.hasPendingUpdate))
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var updateFootnote: String {
+        guard updates.isAvailable else { return "Updates aren't set up in this build." }
+        let host = updates.feedHost ?? "the update server"
+        return updates.automaticallyChecksForUpdates
+            ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
+            : "NotchDeck only contacts \(host) when you click Check Now."
+    }
+}
+
+private struct AppearanceSettings: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Open notch", selection: $model.appearance) {
+                    ForEach(NotchAppearance.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                Picker("Melt colour", selection: $model.meltPalette) {
+                    ForEach(MeltPalette.allCases) { palette in
+                        Text(palette.title).tag(palette)
+                    }
+                }
+            } footer: {
+                Text(
+                    "The closed notch always stays solid black so it matches the camera housing. With Reduce Transparency on, the open notch is solid; with Reduce Motion on, the melt is replaced by a fade."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+private struct PermissionSettings: View {
+    @State private var camera = Permissions.camera
+    @State private var accessibility = Permissions.accessibility
+    @State private var music = Permissions.automation(bundleID: MediaSource.music.bundleID)
+    @State private var spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
+    @State private var systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
+
+    var body: some View {
+        Form {
+            Section {
+                PermissionRow(title: "Camera", detail: "Mirror tab", state: camera, pane: .camera)
+                PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
+                PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
+                PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
+                PermissionRow(
+                    title: "Accessibility", detail: "Media keys for other players, like a browser", state: accessibility,
+                    pane: .accessibility)
+            } footer: {
+                Text("macOS asks for each one the first time a feature needs it. Nothing NotchDeck sees leaves your Mac.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in refresh() }
+    }
+
+    private func refresh() {
+        camera = Permissions.camera
+        accessibility = Permissions.accessibility
+        music = Permissions.automation(bundleID: MediaSource.music.bundleID)
+        spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
+        systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
+    }
+}
+
+private struct PermissionRow: View {
+    let title: String
+    let detail: String
+    let state: PermissionState
+    let pane: PrivacyPane
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Label(state.label, systemImage: symbol)
+                .labelStyle(.titleAndIcon)
+                .foregroundStyle(tint)
+                .font(.callout)
+            Button("Open…") { pane.open() }
+                .help("Open Privacy & Security in System Settings")
+        }
+    }
+
+    private var symbol: String {
+        switch state {
+        case .granted: "checkmark.circle.fill"
+        case .denied: "xmark.circle.fill"
+        case .notDetermined: "questionmark.circle"
+        case .appNotRunning: "minus.circle"
+        }
+    }
+
+    private var tint: Color {
+        switch state {
+        case .granted: .green
+        case .denied: .red
+        case .notDetermined, .appNotRunning: .secondary
+        }
+    }
+}
+
+private struct AboutSettings: View {
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 88, height: 88)
+            Text("NotchDeck").font(.title2.weight(.semibold))
+            Text("Version \(AppInfo.version) (\(AppInfo.build))")
+                .foregroundStyle(.secondary)
+            Text("Your MacBook notch, made liquid.")
+                .padding(.top, 4)
+            Text(AppInfo.copyright)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+enum AppInfo {
+    static var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev" }
+    static var build: String { Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0" }
+    static var copyright: String { Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? "" }
+}
+
+/// Hosts `SettingsView` in a regular window. NotchDeck has no Dock icon, so showing it activates the app.
+@MainActor
+final class SettingsWindowController {
+    private var window: NSWindow?
+    private let makeContent: () -> AnyView
+
+    init(makeContent: @escaping () -> AnyView) {
+        self.makeContent = makeContent
+    }
+
+    func show() {
+        if window == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: makeContent()))
+            window.title = "NotchDeck Settings"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            self.window = window
+        }
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+    }
+}

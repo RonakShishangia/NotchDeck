@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>NotchDeck</string>
+    <key>CFBundleExecutable</key>
+    <string>NotchDeck</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>app.notchdeck.NotchDeck</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>NotchDeck</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <!-- Versions are stamped by build.sh from VERSION and the git commit count. -->
+    <key>CFBundleShortVersionString</key>
+    <string>0.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>0</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 NotchDeck. All rights reserved.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>app.notchdeck.url</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>notchdeck</string>
+            </array>
+        </dict>
+    </array>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.</string>
+    <!--
+      Sparkle in-app updates (README › Release › In-app updates).
+        SUFeedURL      the appcast that release.yml publishes to GitHub Pages
+        SUPublicEDKey  the public key printed by Sparkle's generate_keys. The private key lives in the
+                       maintainer's keychain and the SPARKLE_ED_PRIVATE_KEY secret, never in the repo.
+      Forks: use your own feed and key. With placeholder values the updater stays off.
+    -->
+    <key>SUFeedURL</key>
+    <string>https://ronakshishangia.github.io/NotchDeck/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>MBo0FTef0QCi1Fp82BKvirhJBf7sD2ioEOIDjSlL1ek=</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>NotchDeck reads what's playing in Music and Spotify and sends play, pause and skip. It also switches Dark Mode through System Events when you ask it to.</string>
+</dict>
+</plist>

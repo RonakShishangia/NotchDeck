@@ -1,0 +1,360 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+private struct ShapeKey: Equatable {
+    var expanded: Bool
+    var peek: UUID?
+    var activity: LiveActivity
+    var notch: CGSize
+}
+
+struct NotchRootView: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var shelf: ShelfStore
+    @EnvironmentObject var apps: AppsController
+    @EnvironmentObject var airdrop: AirDropService
+    @EnvironmentObject var melt: MeltDriver
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    private var expanded: Bool { model.isExpanded }
+    private var size: CGSize { expanded ? model.expandedSize : model.collapsedSize }
+    private var topRadius: CGFloat { expanded ? 14 : 6 }
+    private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : 11) }
+
+    private var shapeKey: ShapeKey {
+        ShapeKey(expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize)
+    }
+
+    var body: some View {
+        // While the notch melts open or closed, redraw every frame from the melt timeline;
+        // the rest of the time, show the regular notch.
+        TimelineView(.animation(minimumInterval: nil, paused: melt.run == nil)) { context in
+            if let liquid = liquidState(at: context.date) {
+                MeltLayer(state: liquid)
+            } else {
+                staticNotch
+            }
+        }
+    }
+
+    private func liquidState(at date: Date) -> LiquidState? {
+        guard !reduceMotion else { return nil }
+        if let run = melt.run {
+            return LiquidState.make(run.timeline, progress: run.progress(at: date), collapsed: run.collapsed, expanded: model.expandedSize)
+        }
+        #if DEBUG
+            if let frame = melt.debugFrame {
+                return LiquidState.make(frame.timeline, progress: frame.progress, collapsed: frame.collapsed, expanded: model.expandedSize)
+            }
+        #endif
+        return nil
+    }
+
+    private var staticNotch: some View {
+        let shape = NotchShape(topRadius: topRadius, bottomRadius: bottomRadius)
+        let isGlass = expanded || model.peek != nil
+
+        return ZStack(alignment: .top) {
+            NotchSurface(shape: shape, isGlass: isGlass, size: size, bandHeight: model.notchSize.height)
+                .frame(width: size.width, height: size.height)
+
+            if isGlass && showsGlassLight {
+                GlassSheen(shape: AnyShape(shape), size: size, bandHeight: model.notchSize.height, followsPointer: expanded)
+                    .frame(width: size.width, height: size.height)
+                    .transition(.opacity)
+            }
+
+            ZStack(alignment: .top) {
+                if expanded {
+                    ExpandedView()
+                        .transition(
+                            .asymmetric(
+                                insertion: AnyTransition.liquidAppear(reduceMotion: reduceMotion)
+                                    .animation((reduceMotion ? .easeOut(duration: 0.2) : Theme.spring).delay(0.06)),
+                                removal: .opacity.animation(.easeOut(duration: 0.1))
+                            )
+                        )
+                } else {
+                    CollapsedView()
+                        .transition(.opacity.animation(.easeOut(duration: 0.15)))
+                }
+            }
+            .padding(.horizontal, topRadius)
+            .frame(width: size.width, height: size.height, alignment: .top)
+            .clipShape(shape)
+        }
+        .frame(width: size.width, height: size.height, alignment: .top)
+        .fileDropTarget(isTargeted: $model.isDropTargeted, perform: handleDrop)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea()
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : Theme.liquid, value: shapeKey)
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// The rim light and pointer light belong to the translucent styles only.
+    private var showsGlassLight: Bool {
+        !reduceTransparency && model.appearance != .solid
+    }
+
+    /// Drops that land outside the Shelf / AirDrop zones (for example on the header).
+    private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        let tab = model.tab
+        FileDrop.loadURLs(from: providers) { urls in
+            if tab == .apps, urls.allSatisfy({ $0.pathExtension == "app" }) {
+                apps.pin(urls)
+            } else if tab == .airdrop {
+                airdrop.send(files: urls)
+            } else {
+                shelf.add(urls)
+                model.tab = .shelf
+            }
+        }
+        return true
+    }
+}
+
+// MARK: - Collapsed
+
+struct CollapsedView: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var media: MediaController
+    @EnvironmentObject var timer: TimerController
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                leading
+                    .padding(.leading, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Color.clear.frame(width: max(0, model.notchSize.width - 12))
+                trailing
+                    .padding(.trailing, 10)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .frame(height: model.notchSize.height)
+
+            if let peek = model.peek {
+                PeekRow(peek: peek)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .foregroundStyle(.white)
+    }
+
+    @ViewBuilder private var leading: some View {
+        switch model.liveActivity {
+        case .media:
+            ArtworkView(image: media.artwork, size: 22, corner: 6)
+        case .timer:
+            Image(systemName: "timer")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+        case .none:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder private var trailing: some View {
+        switch model.liveActivity {
+        case .media:
+            EqualizerBars(isAnimating: media.nowPlaying?.isPlaying ?? false, height: 14, barWidth: 2.5)
+        case .timer:
+            Text(timer.remainingText)
+                .font(.rounded(12.5))
+                .monospacedDigit()
+                .foregroundStyle(Theme.accent)
+        case .none:
+            EmptyView()
+        }
+    }
+}
+
+struct PeekRow: View {
+    let peek: Peek
+
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(systemName: peek.symbol)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(peek.glyph)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(peek.tint))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(peek.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                if let subtitle = peek.subtitle {
+                    Text(subtitle).font(.system(size: 10.5)).foregroundStyle(Theme.secondary).lineLimit(1)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 2)
+    }
+}
+
+// MARK: - Expanded
+
+struct ExpandedView: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HeaderBar()
+            ZStack(alignment: .top) {
+                if model.isFileDragActive {
+                    DropChoiceView()
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else {
+                    tabContent
+                        .id(model.tab)
+                        .transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .animation(.easeOut(duration: 0.16), value: model.isFileDragActive)
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 14)
+        .foregroundStyle(.white)
+    }
+
+    @ViewBuilder private var tabContent: some View {
+        switch model.tab {
+        case .home: HomeView()
+        case .apps: AppsView()
+        case .camera: CameraView()
+        case .shelf: ShelfView()
+        case .airdrop: AirDropView()
+        case .clipboard: ClipboardView()
+        case .tools: ToolsView()
+        }
+    }
+}
+
+struct HeaderBar: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var stats: SystemStats
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var lensNamespace
+
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 3) {
+                ForEach(NotchTab.allCases) { tab in
+                    TabButton(tab: tab, selected: model.tab == tab, lensNamespace: lensNamespace) {
+                        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : Theme.lens) { model.tab = tab }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Color.clear.frame(width: model.notchSize.width)
+
+            HStack(spacing: 8) {
+                if let battery = stats.battery {
+                    HStack(spacing: 5) {
+                        Text("\(battery.percent)%")
+                            .font(.system(size: 11, weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondary)
+                        Image(systemName: battery.symbol)
+                            .font(.system(size: 13))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(battery.isCharging ? Color.green : (battery.level < 0.2 ? Color.red : Color.white))
+                    }
+                }
+                Button {
+                    model.isPinned.toggle()
+                } label: {
+                    Image(systemName: model.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(model.isPinned ? Color.black : Theme.secondary)
+                        .frame(width: 24, height: 24)
+                        .background {
+                            if model.isPinned { Circle().fill(Theme.accent) } else { GlassCircle() }
+                        }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressableStyle())
+                .help(model.isPinned ? "Unpin" : "Keep open")
+                SettingsMenu()
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .frame(height: model.notchSize.height)
+    }
+}
+
+struct TabButton: View {
+    @EnvironmentObject var model: NotchModel
+    let tab: NotchTab
+    let selected: Bool
+    let lensNamespace: Namespace.ID
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: tab.symbol)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(selected ? Color.white : Theme.tertiary)
+                .frame(width: 26, height: 24)
+                .background {
+                    if selected {
+                        GlassLens().matchedGeometryEffect(id: "tabLens", in: lensNamespace)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .help(tab.title)
+        .accessibilityLabel(tab.title)
+        // Spring-loaded: hovering a tab while dragging files switches to it.
+        .fileDropTarget(
+            isTargeted: Binding(
+                get: { false },
+                set: { targeted in if targeted && !selected { model.tab = tab } }
+            )
+        ) { _ in false }
+    }
+}
+
+struct SettingsMenu: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        Menu {
+            Picker("Appearance", selection: $model.appearance) {
+                ForEach(NotchAppearance.allCases) { style in
+                    Text(style.title).tag(style)
+                }
+            }
+            Picker("Melt colour", selection: $model.meltPalette) {
+                ForEach(MeltPalette.allCases) { palette in
+                    Text(palette.title).tag(palette)
+                }
+            }
+            Divider()
+            Toggle("Open on hover", isOn: $model.openOnHover)
+            Toggle("Live activities in the notch", isOn: $model.showLiveActivity)
+            Toggle("Launch at login", isOn: $model.launchAtLogin)
+            Divider()
+            Text("Toggle notch: ⌃⌥N")
+            Divider()
+            Button("Settings…") { model.openSettings?() }
+            Button("Quit NotchDeck") { NSApp.terminate(nil) }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(Theme.secondary)
+                .frame(width: 24, height: 24)
+                .background(GlassCircle())
+                .contentShape(Circle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Settings")
+    }
+}

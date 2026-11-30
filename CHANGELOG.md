@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to NotchDeck are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- **In-app updates** with Sparkle 2:
+  - "Check for Updates…" in the menu bar menu.
+  - Automatic checks, which you can turn on or off in Settings › General.
+  - Updates found by a background check don't interrupt you; the menu offers "Update Available…" instead.
+- **Release pipeline:**
+  - Sparkle.framework is embedded and signed inside-out.
+  - Each DMG is signed with an EdDSA key, checked against the app's public key, and added to an appcast on GitHub Pages.
+
+- **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
+  - The hero notch melts open like the app.
+  - The tabs are shown with the app's own renders.
+  - It's published from `site/` with GitHub Pages.
+
+### Fixed
+- The log commands in the README and the bug report template now use `/usr/bin/log`, because in zsh `log` is a shell builtin.
+
+### Security and privacy
+- **New network requests:** the update check, which sends no personal data, and the update download. Both are HTTPS and go to GitHub.
+- **Privacy manifest:** declares the required-reason APIs Sparkle uses.
+
+## [1.0.0] - 2026-11-27
+
+### Added
+- **Notch panel:**
+  - Opens on hover over the notch, with ⌃⌥N, from the menu bar icon, or through the `notchdeck://` URL scheme.
+  - Shows on every Space, including full-screen apps, and never takes keyboard focus.
+- **Home:** now playing from Music and Spotify (artwork, seek, play/pause/skip), volume and mute, clock, battery, quick timer. Media keys are the fallback for other players.
+- **Apps:** switch, hide, quit and force quit running apps; pinned launchers; drop an app to pin it.
+- **Mirror:** live camera preview with a camera picker. The camera runs only while the tab is visible.
+- **Shelf:** park files in the notch, drag them out, open them, reveal them, or AirDrop them.
+- **AirDrop:**
+  - Shelf and AirDrop drop zones appear when files are dragged onto the notch.
+  - Quick send for the Shelf, the clipboard (text goes as a .txt file) or files chosen in Finder.
+  - "Receive" opens Finder's AirDrop window, and a pop-up confirms when a send finishes.
+- **Clipboard:** opt-in, in-memory history of the last 30 text copies. Items password managers mark as concealed are skipped.
+- **Tools:**
+  - A timer with presets.
+  - CPU, memory, battery and thermal meters.
+  - Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off and Mission Control.
+- **In the closed notch:** music and timer indicators beside the camera; pop-ups for track changes, finished timers and AirDrop results.
+- **Liquid Glass:**
+  - System Liquid Glass material on macOS 26 and later, or a frosted blur on macOS 14–15.
+  - Rim light and a pointer-following light.
+  - A glass lens that slides between tabs, and buttons that squash when pressed.
+- **Melt transition:** the notch melts open (0.88 s) and closed (0.82 s) as molten or clear glass, and reverses smoothly when interrupted.
+- **Settings window:**
+  - General options and appearance (Liquid Glass, Clear Glass, Frosted, Solid).
+  - Melt colour.
+  - Permissions status, read without triggering any prompts.
+  - About.
+- **First launch:** a hint pointing at the notch.
+- **Accessibility:** Reduce Transparency and Reduce Motion are respected.
+
+### Security and privacy
+- Hardened runtime with only the camera and Apple Events entitlements; Developer ID signing and notarization pipeline.
+- Privacy manifest; no tracking or analytics; nothing leaves the Mac except Spotify album artwork, fetched over HTTPS from Spotify's own servers.
+
+### Performance
+- No timers run while the notch is idle.
+- **Now playing:** updates come from the players' own change notifications.
+- **Mouse fallback:** the pointer is polled only while a mouse button is held.
+- **System stats:** sampled only while the notch is open.

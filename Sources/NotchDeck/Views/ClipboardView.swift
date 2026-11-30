@@ -1,0 +1,147 @@
+import SwiftUI
+
+struct ClipboardView: View {
+    @EnvironmentObject var clipboard: ClipboardStore
+    @State private var copiedID: UUID?
+
+    private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+
+    var body: some View {
+        if !clipboard.isEnabled {
+            enablePrompt
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    SectionLabel(title: "Clipboard history")
+                    Label("Passwords are never saved", systemImage: "lock.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.tertiary)
+                        .labelStyle(.titleAndIcon)
+                    Spacer()
+                    PillButton(title: clipboard.isPaused ? "Resume" : "Pause", symbol: clipboard.isPaused ? "play.fill" : "pause.fill") {
+                        clipboard.isPaused.toggle()
+                    }
+                    PillButton(title: "Clear", symbol: "trash") { clipboard.clear() }
+                }
+                .frame(height: 22)
+
+                if clipboard.items.isEmpty {
+                    VStack(spacing: 6) {
+                        Image(systemName: "doc.on.clipboard").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.secondary)
+                        Text(clipboard.isPaused ? "Paused — new copies aren't recorded." : "Copy some text and it shows up here.")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    AdaptiveScroll(axis: .vertical) {
+                        LazyVGrid(columns: columns, spacing: 8) {
+                            ForEach(clipboard.items) { item in
+                                ClipCard(item: item, copied: copiedID == item.id) {
+                                    clipboard.copy(item)
+                                    copiedID = clipboard.items.first?.id
+                                    let id = copiedID
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                                        if copiedID == id { copiedID = nil }
+                                    }
+                                }
+                                .contextMenu {
+                                    Button("Copy") { clipboard.copy(item) }
+                                    Button("Remove") { clipboard.remove(item) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var enablePrompt: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "doc.on.clipboard.fill")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 72, height: 72)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Theme.card))
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Clipboard history").font(.system(size: 16, weight: .semibold))
+                Text(
+                    "Keeps the last 30 pieces of text you copy, in memory only. Items marked as passwords by your password manager are skipped. macOS may ask you to allow NotchDeck to paste from other apps."
+                )
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button {
+                        clipboard.isEnabled = true
+                    } label: {
+                        Text("Turn on clipboard history")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Theme.accent))
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+                .padding(.top, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+    }
+}
+
+struct ClipCard: View {
+    let item: ClipItem
+    let copied: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.preview)
+                    .font(.system(size: 11.5))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack {
+                    TimelineView(.everyMinute) { context in
+                        Text(Self.age(of: item.date, now: context.date))
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(Theme.tertiary)
+                    }
+                    Spacer()
+                    if copied {
+                        Label("Copied", systemImage: "checkmark")
+                            .font(.system(size: 9.5, weight: .bold))
+                            .foregroundStyle(Theme.accent)
+                            .labelStyle(.titleAndIcon)
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .frame(height: 52)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(copied ? Theme.accent.opacity(0.1) : Theme.card)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(copied ? Theme.accent : Theme.cardStroke, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .help("Click to copy")
+    }
+
+    static func age(of date: Date, now: Date) -> String {
+        let seconds = now.timeIntervalSince(date)
+        if seconds < 60 { return "just now" }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: date, relativeTo: now)
+    }
+}

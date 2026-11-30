@@ -1,0 +1,57 @@
+@preconcurrency import AVFoundation
+import AppKit
+import ApplicationServices
+import CoreServices
+
+/// What macOS currently allows NotchDeck to do. Every check is silent: none of them shows a prompt.
+enum PermissionState: Equatable {
+    case granted, denied, notDetermined, appNotRunning
+
+    var label: String {
+        switch self {
+        case .granted: "Allowed"
+        case .denied: "Not allowed"
+        case .notDetermined: "Not asked yet"
+        case .appNotRunning: "App not running"
+        }
+    }
+}
+
+enum PrivacyPane: String {
+    case camera = "Privacy_Camera"
+    case accessibility = "Privacy_Accessibility"
+    case automation = "Privacy_Automation"
+
+    func open() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(rawValue)") else { return }
+        NSWorkspace.shared.open(url)
+    }
+}
+
+enum Permissions {
+    static var camera: PermissionState {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Needed only to send media keys to players other than Music and Spotify.
+    static var accessibility: PermissionState {
+        AXIsProcessTrusted() ? .granted : .notDetermined
+    }
+
+    /// Automation (Apple Events) consent for one app, checked without asking the user.
+    static func automation(bundleID: String) -> PermissionState {
+        let target = NSAppleEventDescriptor(bundleIdentifier: bundleID)
+        guard let descriptor = target.aeDesc else { return .notDetermined }
+        let status = AEDeterminePermissionToAutomateTarget(descriptor, typeWildCard, typeWildCard, false)
+        switch Int(status) {
+        case Int(noErr): return .granted
+        case errAEEventNotPermitted: return .denied
+        case procNotFound: return .appNotRunning
+        default: return .notDetermined
+        }
+    }
+}

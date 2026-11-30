@@ -1,0 +1,42 @@
+# Privacy
+
+NotchDeck doesn't collect, track, sell or share any data. It has no accounts, analytics, telemetry or advertising.
+
+## What it uses, and where it stays
+
+| Data | When | Where it goes |
+| --- | --- | --- |
+| Camera video | Only while the Mirror tab is on screen | Displayed live; never recorded, saved or sent anywhere |
+| Now playing (title, artist, album, artwork) | While Music or Spotify is running | Shown in the notch. For Spotify, the artwork image is downloaded from the address Spotify provides |
+| Clipboard text | Only if you turn on clipboard history | Kept in memory (last 30 items) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
+| Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded |
+| Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Text is first written to a temporary file |
+| Running apps | While the Apps tab is shown | Shown in the notch; not stored |
+| CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |
+| Preferences | Always | NotchDeck's own preferences on your Mac, including Sparkle's update settings and last check time |
+| Update checks | Once a day if you allow automatic checks, or when you choose Check for Updates… | A request to the update feed on GitHub Pages; see Network |
+
+## Network
+
+NotchDeck makes only these requests, all over HTTPS:
+
+- **Spotify album artwork,** downloaded from the address Spotify gives NotchDeck.
+- **Update checks** (Sparkle): NotchDeck downloads the update feed (`appcast.xml`) from GitHub Pages.
+  - **What's sent:** an ordinary web request. Its User-Agent names the app and versions, for example `NotchDeck/1.0.0 Sparkle/2.10.1`.
+  - **What isn't sent:** no identifier, usage data or system profile. Sparkle's optional system profiling is off.
+  - **When:** Sparkle asks on the second launch whether to check automatically (once a day). You can change this in **Settings › General**, or check by hand from the menu bar icon.
+- **Update downloads:** if you install an update, the DMG is downloaded from GitHub Releases.
+
+GitHub hosts the feed and the downloads, so GitHub sees your IP address for those requests, as for any website ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Nothing else leaves your Mac.
+
+## Permissions
+
+macOS asks before NotchDeck uses the camera, controls another app (Automation), or sends media keys (Accessibility). You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
+
+The app's privacy manifest (`Resources/PrivacyInfo.xcprivacy`) declares no tracking and no collected data. It lists the required-reason APIs:
+
+- **NotchDeck:** app preferences (UserDefaults, reason CA92.1).
+- **Sparkle,** which ships no manifest of its own:
+  - elapsed time (35F9.1);
+  - whether the app's volume is writable (E174.1);
+  - metadata of NotchDeck's own files during an update (C617.1).

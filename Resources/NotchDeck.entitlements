@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Hardened-runtime entitlements (direct distribution, Developer ID). Not sandboxed: NotchDeck controls
+  other apps, posts media keys and uses a private lock-screen call, none of which the App Sandbox allows.
+-->
+<plist version="1.0">
+<dict>
+    <!-- Mirror tab: live camera preview. -->
+    <key>com.apple.security.device.camera</key>
+    <true/>
+    <!-- Now playing (Music, Spotify) and the Dark Mode toggle (System Events). -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+</dict>
+</plist>

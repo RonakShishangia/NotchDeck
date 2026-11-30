@@ -1,0 +1,158 @@
+#if DEBUG
+    import AppKit
+    import SwiftUI
+
+    /// `NotchDeck --snapshot <dir>` (debug builds only) renders every notch state to PNG files
+    /// over a mock menu bar, so layouts can be compared with the design canvas without screen access.
+    @MainActor
+    enum DebugSnapshot {
+        static func runIfRequested(_ delegate: AppDelegate) -> Bool {
+            let args = CommandLine.arguments
+            guard let flag = args.firstIndex(of: "--snapshot"), args.count > flag + 1 else { return false }
+            let directory = URL(fileURLWithPath: args[flag + 1], isDirectory: true)
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+            let model = delegate.model
+            model.notchSize = CGSize(width: 191, height: 32)  // 179pt MacBook Air notch + ears
+            delegate.media.debugShowSample()
+            delegate.clipboard.isEnabled = true
+            delegate.clipboard.debugShowSample([
+                "git commit -m \"Add drag-out support to Shelf\"",
+                "developer.apple.com/documentation/appkit/nspanel",
+                "Design review moved to 3:30, same room",
+                "#FF9F43",
+                "swift build -c release && ./build.sh",
+                "Order 48213-A ships Friday",
+            ])
+            delegate.shelf.debugShowSample([
+                URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
+                URL(fileURLWithPath: "/Library/Desktop Pictures"),
+                URL(fileURLWithPath: "/etc/hosts"),
+            ])
+
+            func render(
+                _ name: String, expanded: Bool, tab: NotchTab = .home, activity: LiveActivity = .none, peek: Peek? = nil, size: CGSize
+            ) {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    model.isExpanded = expanded
+                    model.tab = tab
+                    model.liveActivity = activity
+                    model.peek = peek
+                }
+                let view = ZStack(alignment: .top) {
+                    SnapshotWallpaper()
+                    Color(red: 0.04, green: 0.055, blue: 0.13).opacity(0.3).frame(height: 32)
+                    NotchRootView()
+                        .environmentObject(model)
+                        .environmentObject(delegate.media)
+                        .environmentObject(delegate.apps)
+                        .environmentObject(delegate.camera)
+                        .environmentObject(delegate.shelf)
+                        .environmentObject(delegate.clipboard)
+                        .environmentObject(delegate.timer)
+                        .environmentObject(delegate.stats)
+                        .environmentObject(delegate.actions)
+                        .environmentObject(delegate.airdrop)
+                        .environmentObject(delegate.pointer)
+                        .environmentObject(delegate.melt)
+                }
+                .frame(width: size.width, height: size.height)
+                .environment(\.colorScheme, .dark)
+                .environment(\.isSnapshotRendering, true)
+
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                guard let image = renderer.nsImage,
+                    let tiff = image.tiffRepresentation,
+                    let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+                else {
+                    print("✗ \(name)")
+                    return
+                }
+                let url = directory.appendingPathComponent("\(name).png")
+                try? png.write(to: url)
+                print("✓ \(url.path)")
+            }
+
+            let expandedSize = CGSize(width: 880, height: 300)
+            let collapsedSize = CGSize(width: 640, height: 110)
+            render("1-idle", expanded: false, size: collapsedSize)
+            render("2-live-music", expanded: false, activity: .media, size: collapsedSize)
+            delegate.timer.start(minutes: 25)
+            render("3-live-timer", expanded: false, activity: .timer, size: collapsedSize)
+            delegate.timer.reset()
+            render(
+                "4-peek", expanded: false, activity: .media,
+                peek: Peek(symbol: "music.note", title: "Low Tide", subtitle: "Saltwater Radio"), size: collapsedSize)
+            for (index, tab) in NotchTab.allCases.enumerated() {
+                if tab == .tools { delegate.timer.start(minutes: 5) }
+                render("\(index + 5)-\(tab.rawValue)", expanded: true, tab: tab, size: expandedSize)
+            }
+            model.isFileDragActive = true
+            render("12-drag-choice", expanded: true, tab: .home, size: expandedSize)
+            render("13-drag-choice-apps", expanded: true, tab: .apps, size: expandedSize)
+            model.isFileDragActive = false
+            render(
+                "14-airdrop-peek", expanded: false,
+                peek: Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: "3 files", tint: Theme.airdrop, glyph: .white),
+                size: collapsedSize)
+
+            // Melt keyframes, at the same moments as the design canvas filmstrip.
+            delegate.timer.reset()
+            let meltSize = CGSize(width: 880, height: 330)
+            let collapsedNotch = model.notchSize
+            let opening: [Double] = [140, 300, 520, 880]
+            let closing: [Double] = [200, 330, 470, 700]
+            for ms in opening {
+                delegate.melt.debugFrame = (.opening, ms / 880, collapsedNotch)
+                render("m-open-\(Int(ms))ms", expanded: true, tab: .home, size: meltSize)
+            }
+            for ms in closing {
+                delegate.melt.debugFrame = (.closing, ms / 820, collapsedNotch)
+                render("m-close-\(Int(ms))ms", expanded: false, tab: .home, size: meltSize)
+            }
+            delegate.melt.debugFrame = nil
+            return true
+        }
+    }
+
+    /// Dusk landscape matching the design canvas, so translucency is visible in snapshot renders.
+    private struct SnapshotWallpaper: View {
+        var body: some View {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                let height = geometry.size.height
+                ZStack(alignment: .topLeading) {
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color(red: 0.086, green: 0.133, blue: 0.361), location: 0),
+                            .init(color: Color(red: 0.29, green: 0.231, blue: 0.561), location: 0.38),
+                            .init(color: Color(red: 0.788, green: 0.376, blue: 0.478), location: 0.7),
+                            .init(color: Color(red: 0.949, green: 0.604, blue: 0.384), location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    Circle()
+                        .fill(Color(red: 1, green: 0.843, blue: 0.588))
+                        .frame(width: height * 0.36, height: height * 0.36)
+                        .shadow(color: Color(red: 1, green: 0.89, blue: 0.66).opacity(0.8), radius: 40)
+                        .position(x: width * 0.66, y: height * 0.36)
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: height * 0.8))
+                        for step in 0...8 {
+                            let x = width * CGFloat(step) / 8
+                            path.addLine(to: CGPoint(x: x, y: height * (step.isMultiple(of: 2) ? 0.72 : 0.82)))
+                        }
+                        path.addLine(to: CGPoint(x: width, y: height))
+                        path.addLine(to: CGPoint(x: 0, y: height))
+                        path.closeSubpath()
+                    }
+                    .fill(Color(red: 0.357, green: 0.227, blue: 0.471))
+                }
+            }
+        }
+    }
+#endif

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NotchDeck · Melt keyframes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF9F43}a:hover{color:#FFC28A}
+</style>
+</helmet>
+<div style="width: 1888px; height: 470px; box-sizing: border-box; padding: 24px 32px; background: #0E1018; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px;">
+  <svg aria-hidden="true" width="0" height="0" style="position: absolute;">
+    <defs>
+      <filter id="castBlur" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="14"></feGaussianBlur></filter>
+      <filter id="glow7" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
+      <filter id="soft4" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+      <filter id="soft1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.9"></feGaussianBlur></filter>
+      <linearGradient id="rimGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="320">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop>
+        <stop offset="0.1" stop-color="#FFFFFF" stop-opacity="0"></stop>
+        <stop offset="0.2" stop-color="#FFFFFF" stop-opacity="0.9"></stop>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"></stop>
+      </linearGradient>
+      <linearGradient id="bandFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="60">
+        <stop offset="0" stop-color="#000000"></stop>
+        <stop offset="0.55" stop-color="#000000"></stop>
+        <stop offset="1" stop-color="#FFFFFF"></stop>
+      </linearGradient>
+      <mask id="belowBand"><rect x="0" y="0" width="880" height="460" fill="url(#bandFade)"></rect></mask>
+    </defs>
+  </svg>
+
+  <div style="display: flex; align-items: baseline; gap: 12px;">
+    <span style="font-size: 16px; font-weight: 700;">Opening</span>
+    <span style="font-size: 12.5px; color: rgba(255,255,255,0.72);">880 ms · a hot bead of glass drips out of the notch, floods sideways, then cools to clear glass</span>
+  </div>
+  <div style="display: flex; gap: 16px;">
+    <sc-for list="{{ openFrames }}" as="f" hint-placeholder-count="5">
+      <div style="width: 352px; display: flex; flex-direction: column; gap: 7px;">
+        <div role="img" aria-label="{{ f.alt }}" style="width: 352px; height: 132px; border-radius: 10px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,0.12);">
+          <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; transform: scale(0.4); transform-origin: 0 0;">
+            <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; object-fit: cover; object-position: center top;">
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 32px; background: rgba(10,14,34,0.3);"></div>
+            <svg aria-hidden="true" width="880" height="330" viewBox="0 0 880 330" style="position: absolute; left: 0; top: 0;"><path d="{{ f.d }}" transform="translate(0 18)" fill="{{ f.castColor }}" filter="url(#castBlur)" opacity="{{ f.cast }}"></path></svg>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); overflow: hidden;">
+              <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; object-fit: cover; object-position: center top; transform-origin: 440px {{ f.lensOy }}px; transform: scale({{ f.lensScale }}); filter: blur(1.4px) saturate(1.35) brightness(1.08);">
+            </div>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); background: linear-gradient(180deg, #000000 0px, #000000 32px, rgba(0,0,0,0) 76px), rgba(8,12,22,{{ f.tint }});"></div>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); opacity: {{ f.content }}; filter: blur({{ f.contentBlur }}px);">
+              <div style="position: absolute; left: 128px; top: 40px; width: 430px; height: 200px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; gap: 12px;"><div style="width: 62px; height: 62px; border-radius: 12px; background: #E8743B;"></div><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px;"><div style="width: 150px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.9);"></div><div style="width: 210px; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.55);"></div></div></div>
+                <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2);"><div style="width: 38%; height: 6px; border-radius: 3px; background: #FFFFFF;"></div></div>
+                <div style="display: flex; gap: 10px; margin-top: auto;"><div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div><div style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF;"></div><div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div></div>
+              </div>
+              <div style="position: absolute; left: 568px; top: 40px; width: 184px; height: 200px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; justify-content: center; gap: 10px;"><div style="width: 90px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.9);"></div><div style="width: 130px; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.55);"></div></div>
+            </div>
+            <svg aria-hidden="true" width="880" height="330" viewBox="0 0 880 330" style="position: absolute; left: 0; top: 0;">
+              <defs>
+                <clipPath id="clip{{ f.key }}"><path d="{{ f.d }}"></path></clipPath>
+                <linearGradient id="heat{{ f.key }}" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="{{ f.heatY2 }}">
+                  <stop offset="0" stop-color="#E2531A" stop-opacity="0"></stop>
+                  <stop offset="0.45" stop-color="#F26A1F" stop-opacity="0.55"></stop>
+                  <stop offset="0.78" stop-color="#FFAA3D" stop-opacity="0.9"></stop>
+                  <stop offset="1" stop-color="#FFF1C4" stop-opacity="1"></stop>
+                </linearGradient>
+                <linearGradient id="caustic{{ f.key }}" gradientUnits="userSpaceOnUse" x1="0" y1="{{ f.causticY1 }}" x2="0" y2="{{ f.causticY2 }}">
+                  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop>
+                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.75"></stop>
+                </linearGradient>
+              </defs>
+              <g mask="url(#belowBand)">
+                <g clip-path="url(#clip{{ f.key }})">
+                  <path d="{{ f.d }}" fill="none" stroke="url(#heat{{ f.key }})" stroke-width="28" filter="url(#glow7)" opacity="{{ f.heat }}"></path>
+                  <path d="{{ f.d }}" fill="none" stroke="#A9E8DC" stroke-width="13" filter="url(#soft4)" opacity="{{ f.aqua }}"></path>
+                  <path d="{{ f.d }}" fill="none" stroke="url(#caustic{{ f.key }})" stroke-width="4" filter="url(#soft1)" opacity="{{ f.caustic }}"></path>
+                  <ellipse cx="{{ f.specX }}" cy="{{ f.specY }}" rx="{{ f.specRx }}" ry="{{ f.specRy }}" fill="#FFFFFF" filter="url(#soft4)" opacity="{{ f.spec }}" transform="rotate(-4 {{ f.specX }} {{ f.specY }})"></ellipse>
+                  <ellipse cx="{{ f.glintX }}" cy="{{ f.glintY }}" rx="{{ f.glintRx }}" ry="2.2" fill="#FFFFFF" opacity="{{ f.glint }}" transform="rotate(-4 {{ f.specX }} {{ f.specY }})"></ellipse>
+                  <path d="{{ f.dropGlints }}" fill="#FFFFFF" opacity="0.9"></path>
+                </g>
+                <path d="{{ f.d }}" fill="none" stroke="url(#rimGrad)" stroke-width="1.6" opacity="{{ f.rim }}"></path>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; font-size: 12.5px;"><span style="font-weight: 700; font-variant-numeric: tabular-nums; color: #FFB877;">{{ f.ms }}</span><span style="color: rgba(255,255,255,0.85);">{{ f.label }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 10px;">
+    <span style="font-size: 16px; font-weight: 700;">Closing</span>
+    <span style="font-size: 12.5px; color: rgba(255,255,255,0.72);">820 ms · the glass heats and sags, drips neck and pinch off, and surface tension pulls it all back into the notch</span>
+  </div>
+  <div style="display: flex; gap: 16px;">
+    <sc-for list="{{ closeFrames }}" as="f" hint-placeholder-count="5">
+      <div style="width: 352px; display: flex; flex-direction: column; gap: 7px;">
+        <div role="img" aria-label="{{ f.alt }}" style="width: 352px; height: 132px; border-radius: 10px; overflow: hidden; position: relative; box-shadow: 0 0 0 1px rgba(255,255,255,0.12);">
+          <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; transform: scale(0.4); transform-origin: 0 0;">
+            <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; object-fit: cover; object-position: center top;">
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 32px; background: rgba(10,14,34,0.3);"></div>
+            <svg aria-hidden="true" width="880" height="330" viewBox="0 0 880 330" style="position: absolute; left: 0; top: 0;"><path d="{{ f.d }}" transform="translate(0 18)" fill="{{ f.castColor }}" filter="url(#castBlur)" opacity="{{ f.cast }}"></path></svg>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); overflow: hidden;">
+              <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; object-fit: cover; object-position: center top; transform-origin: 440px {{ f.lensOy }}px; transform: scale({{ f.lensScale }}); filter: blur(1.4px) saturate(1.35) brightness(1.08);">
+            </div>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); background: linear-gradient(180deg, #000000 0px, #000000 32px, rgba(0,0,0,0) 76px), rgba(8,12,22,{{ f.tint }});"></div>
+            <div style="position: absolute; left: 0; top: 0; width: 880px; height: 330px; clip-path: path('{{ f.d }}'); opacity: {{ f.content }}; filter: blur({{ f.contentBlur }}px);">
+              <div style="position: absolute; left: 128px; top: 40px; width: 430px; height: 200px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; gap: 12px;"><div style="width: 62px; height: 62px; border-radius: 12px; background: #E8743B;"></div><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px;"><div style="width: 150px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.9);"></div><div style="width: 210px; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.55);"></div></div></div>
+                <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,0.2);"><div style="width: 38%; height: 6px; border-radius: 3px; background: #FFFFFF;"></div></div>
+                <div style="display: flex; gap: 10px; margin-top: auto;"><div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div><div style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF;"></div><div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.18);"></div></div>
+              </div>
+              <div style="position: absolute; left: 568px; top: 40px; width: 184px; height: 200px; box-sizing: border-box; padding: 16px; border-radius: 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; justify-content: center; gap: 10px;"><div style="width: 90px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.9);"></div><div style="width: 130px; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.55);"></div></div>
+            </div>
+            <svg aria-hidden="true" width="880" height="330" viewBox="0 0 880 330" style="position: absolute; left: 0; top: 0;">
+              <defs>
+                <clipPath id="clip{{ f.key }}"><path d="{{ f.d }}"></path></clipPath>
+                <linearGradient id="heat{{ f.key }}" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="{{ f.heatY2 }}">
+                  <stop offset="0" stop-color="#E2531A" stop-opacity="0"></stop>
+                  <stop offset="0.45" stop-color="#F26A1F" stop-opacity="0.55"></stop>
+                  <stop offset="0.78" stop-color="#FFAA3D" stop-opacity="0.9"></stop>
+                  <stop offset="1" stop-color="#FFF1C4" stop-opacity="1"></stop>
+                </linearGradient>
+                <linearGradient id="caustic{{ f.key }}" gradientUnits="userSpaceOnUse" x1="0" y1="{{ f.causticY1 }}" x2="0" y2="{{ f.causticY2 }}">
+                  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop>
+                  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.75"></stop>
+                </linearGradient>
+              </defs>
+              <g mask="url(#belowBand)">
+                <g clip-path="url(#clip{{ f.key }})">
+                  <path d="{{ f.d }}" fill="none" stroke="url(#heat{{ f.key }})" stroke-width="28" filter="url(#glow7)" opacity="{{ f.heat }}"></path>
+                  <path d="{{ f.d }}" fill="none" stroke="#A9E8DC" stroke-width="13" filter="url(#soft4)" opacity="{{ f.aqua }}"></path>
+                  <path d="{{ f.d }}" fill="none" stroke="url(#caustic{{ f.key }})" stroke-width="4" filter="url(#soft1)" opacity="{{ f.caustic }}"></path>
+                  <ellipse cx="{{ f.specX }}" cy="{{ f.specY }}" rx="{{ f.specRx }}" ry="{{ f.specRy }}" fill="#FFFFFF" filter="url(#soft4)" opacity="{{ f.spec }}" transform="rotate(-4 {{ f.specX }} {{ f.specY }})"></ellipse>
+                  <ellipse cx="{{ f.glintX }}" cy="{{ f.glintY }}" rx="{{ f.glintRx }}" ry="2.2" fill="#FFFFFF" opacity="{{ f.glint }}" transform="rotate(-4 {{ f.specX }} {{ f.specY }})"></ellipse>
+                  <path d="{{ f.dropGlints }}" fill="#FFFFFF" opacity="0.9"></path>
+                </g>
+                <path d="{{ f.d }}" fill="none" stroke="url(#rimGrad)" stroke-width="1.6" opacity="{{ f.rim }}"></path>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; font-size: 12.5px;"><span style="font-weight: 700; font-variant-numeric: tabular-nums; color: #FFB877;">{{ f.ms }}</span><span style="color: rgba(255,255,255,0.85);">{{ f.label }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["Molten glass","Clear glass"],"default":"Molten glass","section":"Melt"},"$preview":{"width":1888,"height":470}}'>
+class Component extends DCLogic {
+  static seg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+  static lerp(a, b, x) { return a + (b - a) * x; }
+  static easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+  static easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+  static spring(ts, zeta, omega) {
+    if (ts <= 0) return 0;
+    const wd = omega * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * omega * ts) * (Math.cos(wd * ts) + (zeta * omega / wd) * Math.sin(wd * ts));
+  }
+
+  static openState(t) {
+    const C = Component;
+    const ts = t * 0.88;
+    const fall = C.seg(ts, 0, 0.2);
+    const absorb = C.easeInOut(C.seg(ts, 0.18, 0.42));
+    const finish = C.seg(t, 0.9, 1);
+    const W = C.lerp(200 + 480 * C.spring(ts - 0.12, 0.52, 12), 680, finish);
+    const Wb = 200 + 480 * C.spring(ts - 0.2, 0.68, 9);
+    const H = C.lerp(32 + 222 * C.spring(ts - 0.1, 0.58, 11), 254, finish);
+    const grow = C.easeOutCubic(C.seg(ts, 0.12, 0.6));
+    return {
+      W: W, H: H,
+      e: C.lerp(6, 14, grow),
+      r: C.lerp(11, 30, grow),
+      taper: Math.max(0, (W - Wb) / 2) * (1 - C.seg(t, 0.8, 1)),
+      wave: { amp: 13 * Math.exp(-3.2 * Math.max(0, ts - 0.14)) * C.seg(ts, 0.1, 0.22) * (1 - C.seg(t, 0.85, 1)), dir: 1, ts: ts },
+      drips: [{ x: 0.5, len: 40 * fall * fall * (1 - absorb), w: 20 }],
+      drops: [],
+      heat: Math.exp(-2.4 * ts) * (1 - C.seg(t, 0.75, 1)),
+      content: C.easeOutCubic(C.seg(t, 0.62, 0.96)),
+    };
+  }
+
+  static closeState(t) {
+    const C = Component;
+    const ts = t * 0.82;
+    const finish = C.seg(t, 0.92, 1);
+    const g = C.seg(ts, 0.06, 0.36);
+    const pull = C.spring(ts - 0.3, 0.7, 11);
+    const W = C.lerp(680 - 480 * pull, 200, finish);
+    const Wb = 680 - 480 * C.spring(ts - 0.22, 0.7, 12);
+    const H = C.lerp(254 - 222 * C.spring(ts - 0.26, 0.66, 11) + 12 * Math.sin(Math.PI * C.seg(ts, 0.02, 0.32)), 32, finish) + 3 * Math.sin(Math.PI * C.seg(t, 0.9, 1));
+    const e = C.lerp(14, 6, Math.min(1, pull));
+    const taper = Math.max(0, (W - Math.max(Wb, 200)) / 2) * (1 - C.seg(t, 0.85, 1));
+    const bodyW = W - 2 * e - 2 * taper;
+    const pinch = C.seg(ts, 0.33, 0.38);
+    const stub = 1 - C.easeInOut(C.seg(ts, 0.36, 0.56));
+    const spots = [{ x: 0.3, max: 30, r: 6.5 }, { x: 0.52, max: 48, r: 9 }, { x: 0.73, max: 26, r: 5.5 }];
+    const dropT = C.seg(ts, 0.36, 0.7);
+    const drops = (ts > 0.35 && dropT < 1) ? spots.map((s) => {
+      const suck = C.seg(dropT, 0.25, 1);
+      return {
+        x: 440 + (s.x - 0.5) * bodyW,
+        y: H + s.max + 8 + 12 * C.seg(dropT, 0, 0.25) - (s.max + 22) * suck * suck,
+        r: s.r * C.seg(ts, 0.34, 0.39) * (1 - C.seg(dropT, 0.85, 1)),
+      };
+    }) : [];
+    const splash = ts > 0.58 ? 7 * Math.exp(-10 * (ts - 0.58)) : 0;
+    return {
+      W: W, H: H, e: e, taper: taper,
+      r: C.lerp(30, 11, C.easeInOut(C.seg(ts, 0.3, 0.7))),
+      wave: { amp: 6 * Math.sin(Math.PI * C.seg(ts, 0.05, 0.7)) + splash, dir: -1, ts: ts },
+      drips: spots.map((s) => ({ x: s.x, len: s.max * g * g * stub, w: 16 - 7 * pinch })),
+      drops: drops,
+      heat: 0.9 * Math.sin(Math.PI * C.seg(ts, 0.04, 0.8)),
+      content: 1 - C.easeOutCubic(C.seg(ts, 0, 0.14)),
+    };
+  }
+
+  static path(s) {
+    const f = (n) => n.toFixed(1);
+    const x0 = 440 - s.W / 2;
+    const x1 = 440 + s.W / 2;
+    const e = Math.min(s.e, s.W / 4, s.H / 2);
+    const L = x0 + e;
+    const R = x1 - e;
+    const tl = L + s.taper;
+    const tr = R - s.taper;
+    const r = Math.max(0, Math.min(s.r, (tr - tl) / 2, s.H - e));
+    const k = (2 * Math.PI) / 150;
+    const yb = (x) => {
+      const u = Math.min(1, Math.max(0, (x - tl) / Math.max(1, tr - tl)));
+      let y = s.H + s.wave.amp * Math.sin(Math.PI * u) * Math.sin(k * Math.abs(x - 440) - s.wave.dir * 20 * s.wave.ts);
+      for (const d of s.drips) {
+        const dx = (x - (tl + d.x * (tr - tl))) / d.w;
+        y += d.len * Math.exp(-dx * dx);
+      }
+      return y;
+    };
+    let p = 'M' + f(x0) + ',0 Q' + f(L) + ',0 ' + f(L) + ',' + f(e);
+    p += ' L' + f(tl) + ',' + f(s.H - r);
+    p += ' Q' + f(tl) + ',' + f(s.H) + ' ' + f(tl + r) + ',' + f(yb(tl + r));
+    const n = 64;
+    for (let i = 1; i <= n; i++) {
+      const x = tl + r + (tr - tl - 2 * r) * i / n;
+      p += ' L' + f(x) + ',' + f(yb(x));
+    }
+    p += ' Q' + f(tr) + ',' + f(s.H) + ' ' + f(tr) + ',' + f(s.H - r);
+    p += ' L' + f(R) + ',' + f(e) + ' Q' + f(R) + ',0 ' + f(x1) + ',0 Z';
+    for (const d of s.drops) {
+      if (d.r < 0.4) continue;
+      p += ' M' + f(d.x - d.r) + ',' + f(d.y) + ' a' + f(d.r) + ',' + f(d.r) + ' 0 1,0 ' + f(2 * d.r) + ',0 a' + f(d.r) + ',' + f(d.r) + ' 0 1,0 ' + f(-2 * d.r) + ',0 Z';
+    }
+    return p;
+  }
+
+  static visuals(st, molten, pointerX) {
+    const f = (n) => n.toFixed(1);
+    const depth = Math.min(1, Math.max(0, (st.H - 32) / 50));
+    const heat = molten ? Math.max(0, st.heat) : 0;
+    const specX = 440 - st.W * 0.5 + st.W * 0.22 + pointerX * 28;
+    const specY = Math.max(46, st.H * 0.36);
+    const specRx = Math.max(10, st.W * 0.15);
+    let glints = '';
+    for (const d of st.drops) {
+      if (d.r < 1) continue;
+      const gr = d.r * 0.3;
+      const gx = d.x - d.r * 0.35;
+      const gy = d.y - d.r * 0.38;
+      glints += ' M' + f(gx - gr) + ',' + f(gy) + ' a' + f(gr) + ',' + f(gr) + ' 0 1,0 ' + f(2 * gr) + ',0 a' + f(gr) + ',' + f(gr) + ' 0 1,0 ' + f(-2 * gr) + ',0 Z';
+    }
+    return {
+      d: Component.path(st),
+      lensOy: Math.round(st.H * 0.5),
+      lensScale: (1.06 + 0.03 * depth).toFixed(3),
+      tint: (0.16 + 0.28 * st.content).toFixed(3),
+      heat: heat.toFixed(3),
+      heatY2: Math.round(st.H + 50),
+      aqua: (molten ? 0.22 + 0.4 * (1 - heat) : 0.6).toFixed(3),
+      caustic: (0.35 + 0.45 * depth).toFixed(3),
+      causticY1: Math.round(st.H * 0.55),
+      causticY2: Math.round(st.H + 40),
+      cast: (0.1 + 0.2 * depth).toFixed(3),
+      castColor: heat > 0.2 ? '#FFB565' : '#D3F6EE',
+      spec: (0.5 * depth).toFixed(3),
+      specX: f(specX), specY: f(specY), specRx: f(specRx), specRy: f(5 + st.H * 0.02),
+      glint: (0.85 * depth).toFixed(3),
+      glintX: f(specX - specRx * 0.55), glintY: f(specY - 1), glintRx: f(specRx * 0.24),
+      dropGlints: glints || 'M0,0 Z',
+      rim: (0.85 * depth).toFixed(3),
+      content: st.content.toFixed(3),
+      contentBlur: ((1 - st.content) * 8).toFixed(1),
+    };
+  }
+
+  renderVals() {
+    const C = Component;
+    const molten = (this.props.palette ?? 'Molten glass') === 'Molten glass';
+    const build = (state, key, ms, label) => Object.assign(C.visuals(state, molten, 0), {
+      key: key,
+      ms: ms + ' ms',
+      label: label,
+      alt: label + ' at ' + ms + ' milliseconds',
+    });
+    const opening = [
+      [0, 'Collapsed notch'],
+      [140, 'A hot bead drips out'],
+      [300, 'It floods sideways, rippling'],
+      [520, 'Waves settle, the glass cools'],
+      [880, 'Open: clear glass, content in'],
+    ];
+    const closing = [
+      [0, 'Open'],
+      [200, 'The glass heats, sags and drips'],
+      [330, 'Drips neck and pinch off'],
+      [470, 'Drops are pulled back up'],
+      [820, 'Melted into the notch'],
+    ];
+    return {
+      openFrames: opening.map(([ms, label], i) => build(C.openState(ms / 880), 'o' + i, ms, label)),
+      closeFrames: closing.map(([ms, label], i) => build(C.closeState(ms / 820), 'c' + i, ms, label)),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Build products
+.build/
+build/
+DerivedData/
+*.dmg
+
+# Xcode and SwiftPM state
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Signing and notarization secrets: never commit these
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+.env
+sparkle-private-key*

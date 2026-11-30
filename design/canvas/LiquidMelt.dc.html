@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NotchDeck · Melt transition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF9F43}a:hover{color:#FFC28A}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div onMouseMove="{{ pointerMove }}" style="width: 880px; height: 460px; position: relative; overflow: hidden; background: #1C2A6B; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;">
+  <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 460px; object-fit: cover; object-position: center top;">
+
+  <div style="position: absolute; left: 0; top: 0; width: 880px; height: 32px; box-sizing: border-box; padding: 0 16px; background: rgba(10,14,34,0.3); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.92);">
+    <div style="display: flex; gap: 18px;"><span>Window</span><span>Help</span></div>
+    <div style="display: flex; gap: 12px; align-items: center;"><span>9:41</span></div>
+  </div>
+
+  <svg aria-hidden="true" width="880" height="460" viewBox="0 0 880 460" style="position: absolute; left: 0; top: 0; pointer-events: none;">
+    <defs>
+      <filter id="castBlur" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="14"></feGaussianBlur></filter>
+    </defs>
+    <path d="{{d}}" transform="translate(0 18)" fill="{{castColor}}" filter="url(#castBlur)" opacity="{{cast}}"></path>
+  </svg>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 880px; height: 460px; clip-path: path('{{d}}'); overflow: hidden;">
+    <img src="/_blob/6a0e480428eb5430e3ab1da444e8e3ed" alt="" style="position: absolute; left: 0; top: 0; width: 880px; height: 460px; object-fit: cover; object-position: center top; transform-origin: 440px {{lensOy}}px; transform: scale({{lensScale}}); filter: blur(1.4px) saturate(1.35) brightness(1.08);">
+  </div>
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 880px; height: 460px; clip-path: path('{{d}}'); background: linear-gradient(180deg, #000000 0px, #000000 32px, rgba(0,0,0,0) 76px), rgba(8,12,22,{{tint}});"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 880px; height: 460px; clip-path: path('{{d}}'); opacity: {{content}}; filter: blur({{contentBlur}}px); pointer-events: none;">
+    <div style="position: absolute; left: 128px; top: 0; width: 624px; height: 240px; display: flex; flex-direction: column; gap: 8px;">
+      <div style="height: 32px; display: flex; align-items: center;">
+        <div style="flex: 1 1 0; display: flex; gap: 3px; align-items: center;">
+          <span style="width: 26px; height: 24px; border-radius: 9px; background: rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"></path><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"></path></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="1.6" fill="rgba(255,255,255,0.55)"></circle><path d="M8.5 17.5a5 5 0 1 1 7 0"></path><path d="M5.6 20.4a9 9 0 1 1 12.8 0"></path></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4V3h6v1"></path><path d="M9 10h6M9 14h6"></path></svg></span>
+          <span style="width: 26px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></span>
+        </div>
+        <div style="width: 200px;"></div>
+        <div style="flex: 1 1 0; display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+          <span style="font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.75);">82%</span>
+          <span style="width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"></span>
+          <span style="width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"></span>
+        </div>
+      </div>
+      <div style="height: 200px; display: flex; gap: 10px;">
+        <div style="flex: 1 1 0; box-sizing: border-box; padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.13); display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div style="width: 62px; height: 62px; border-radius: 12px; background: #E8743B; position: relative; overflow: hidden;">
+              <div style="position: absolute; left: 20px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: #F6C177;"></div>
+              <div style="position: absolute; left: 0; top: 40px; width: 62px; height: 22px; background: #2E4A62;"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 3px;">
+              <span style="font-size: 14px; font-weight: 600;">Low Tide</span>
+              <span style="font-size: 11.5px; color: rgba(255,255,255,0.75);">Saltwater Radio — Harbour Lights</span>
+            </div>
+          </div>
+          <div style="height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2);"><div style="width: 38%; height: 4px; border-radius: 2px; background: #FFFFFF;"></div></div>
+          <div style="display: flex; gap: 10px; align-items: center; margin-top: auto;">
+            <span style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"></span>
+            <span style="width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF;"></span>
+            <span style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);"></span>
+          </div>
+        </div>
+        <div style="width: 184px; box-sizing: border-box; padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.09); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.13); display: flex; flex-direction: column; justify-content: center; gap: 4px;">
+          <span style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, sans-serif; font-size: 30px; font-weight: 600;">9:41</span>
+          <span style="font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.75);">Thursday, 26 November</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg aria-hidden="true" width="880" height="460" viewBox="0 0 880 460" style="position: absolute; left: 0; top: 0; pointer-events: none;">
+    <defs>
+      <clipPath id="liquidInside"><path d="{{d}}"></path></clipPath>
+      <filter id="glow7" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
+      <filter id="soft4" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+      <filter id="soft1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.9"></feGaussianBlur></filter>
+      <linearGradient id="heatGrad" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="0" y2="{{heatY2}}">
+        <stop offset="0" stop-color="#E2531A" stop-opacity="0"></stop>
+        <stop offset="0.45" stop-color="#F26A1F" stop-opacity="0.55"></stop>
+        <stop offset="0.78" stop-color="#FFAA3D" stop-opacity="0.9"></stop>
+        <stop offset="1" stop-color="#FFF1C4" stop-opacity="1"></stop>
+      </linearGradient>
+      <linearGradient id="causticGrad" gradientUnits="userSpaceOnUse" x1="0" y1="{{causticY1}}" x2="0" y2="{{causticY2}}">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.75"></stop>
+      </linearGradient>
+      <linearGradient id="rimGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="320">
+        <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"></stop>
+        <stop offset="0.1" stop-color="#FFFFFF" stop-opacity="0"></stop>
+        <stop offset="0.2" stop-color="#FFFFFF" stop-opacity="0.9"></stop>
+        <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.45"></stop>
+      </linearGradient>
+      <linearGradient id="bandFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="60">
+        <stop offset="0" stop-color="#000000"></stop>
+        <stop offset="0.55" stop-color="#000000"></stop>
+        <stop offset="1" stop-color="#FFFFFF"></stop>
+      </linearGradient>
+      <mask id="belowBand"><rect x="0" y="0" width="880" height="460" fill="url(#bandFade)"></rect></mask>
+    </defs>
+    <g mask="url(#belowBand)">
+      <g clip-path="url(#liquidInside)">
+        <path d="{{d}}" fill="none" stroke="url(#heatGrad)" stroke-width="28" filter="url(#glow7)" opacity="{{heat}}"></path>
+        <path d="{{d}}" fill="none" stroke="#A9E8DC" stroke-width="13" filter="url(#soft4)" opacity="{{aqua}}"></path>
+        <path d="{{d}}" fill="none" stroke="url(#causticGrad)" stroke-width="4" filter="url(#soft1)" opacity="{{caustic}}"></path>
+        <ellipse cx="{{specX}}" cy="{{specY}}" rx="{{specRx}}" ry="{{specRy}}" fill="#FFFFFF" filter="url(#soft4)" opacity="{{spec}}" transform="rotate(-4 {{specX}} {{specY}})"></ellipse>
+        <ellipse cx="{{glintX}}" cy="{{glintY}}" rx="{{glintRx}}" ry="2.2" fill="#FFFFFF" opacity="{{glint}}" transform="rotate(-4 {{specX}} {{specY}})"></ellipse>
+        <path d="{{dropGlints}}" fill="#FFFFFF" opacity="0.9"></path>
+      </g>
+      <path d="{{d}}" fill="none" stroke="url(#rimGrad)" stroke-width="1.3" opacity="{{rim}}"></path>
+    </g>
+  </svg>
+
+  <div aria-hidden="true" onMouseEnter="{{ hoverIn }}" onMouseLeave="{{ hoverOut }}" style="position: absolute; top: 0; left: {{hitLeft}}px; width: {{hitW}}px; height: {{hitH}}px;"></div>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 16px; display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button onClick="{{ playOpen }}" style="border: 0; padding: 7px 14px; border-radius: 999px; background: rgba(10,14,34,0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); color: #FFFFFF; font-size: 12px; font-weight: 600;">Open</button>
+      <button onClick="{{ playClose }}" style="border: 0; padding: 7px 14px; border-radius: 999px; background: rgba(10,14,34,0.5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); color: #FFFFFF; font-size: 12px; font-weight: 600;">Close</button>
+      <button onClick="{{ toggleLoop }}" aria-pressed="{{ loopPressed }}" style="border: 0; padding: 7px 14px; border-radius: 999px; background: {{ loopBg }}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); color: #FFFFFF; font-size: 12px; font-weight: 600;">{{ loopLabel }}</button>
+      <button onClick="{{ toggleSlow }}" aria-pressed="{{ slowPressed }}" style="border: 0; padding: 7px 14px; border-radius: 999px; background: {{ slowBg }}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); color: #FFFFFF; font-size: 12px; font-weight: 600;">{{ slowLabel }}</button>
+      <div style="flex: 1 1 0;"></div>
+      <span style="font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(10,14,34,0.55); color: #FFFFFF;">{{ stageLabel }}</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(10,14,34,0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);">
+      <div role="group" aria-label="Timeline to scrub" style="display: flex; padding: 2px; border-radius: 999px; background: rgba(255,255,255,0.1);">
+        <button onClick="{{ scrubOpening }}" aria-pressed="{{ openingPressed }}" style="border: 0; padding: 4px 10px; border-radius: 999px; background: {{ openingBg }}; color: #FFFFFF; font-size: 11.5px; font-weight: 600;">Opening</button>
+        <button onClick="{{ scrubClosing }}" aria-pressed="{{ closingPressed }}" style="border: 0; padding: 4px 10px; border-radius: 999px; background: {{ closingBg }}; color: #FFFFFF; font-size: 11.5px; font-weight: 600;">Closing</button>
+      </div>
+      <label for="meltScrub" style="font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.88);">Scrub</label>
+      <input id="meltScrub" type="range" min="0" max="100" step="1" value="{{ scrub }}" onChange="{{ scrubInput }}" style="flex: 1 1 0; accent-color: #FF9F43;">
+      <span style="width: 92px; text-align: right; font-size: 11.5px; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.88);">{{ timeLabel }}</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","options":["Molten glass","Clear glass"],"default":"Molten glass","section":"Melt"},"$preview":{"width":880,"height":460}}'>
+class Component extends DCLogic {
+  static seg(t, a, b) { return Math.min(1, Math.max(0, (t - a) / (b - a))); }
+  static lerp(a, b, x) { return a + (b - a) * x; }
+  static easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+  static easeInOut(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+  // Damped spring step (0 → 1) for time in seconds: overshoots and wobbles like a viscous liquid.
+  static spring(ts, zeta, omega) {
+    if (ts <= 0) return 0;
+    const wd = omega * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * omega * ts) * (Math.cos(wd * ts) + (zeta * omega / wd) * Math.sin(wd * ts));
+  }
+
+  // Opening, 880 ms. A hot bead drips out (gravity: length grows with t²), the sheet floods sideways
+  // on springs, its lower edge lags behind (viscosity), ripples run outward and die away, and the
+  // glass cools from incandescent to clear.
+  static openState(t) {
+    const C = Component;
+    const ts = t * 0.88;
+    const fall = C.seg(ts, 0, 0.2);
+    const absorb = C.easeInOut(C.seg(ts, 0.18, 0.42));
+    const finish = C.seg(t, 0.9, 1);
+    const W = C.lerp(200 + 480 * C.spring(ts - 0.12, 0.52, 12), 680, finish);
+    const Wb = 200 + 480 * C.spring(ts - 0.2, 0.68, 9);
+    const H = C.lerp(32 + 222 * C.spring(ts - 0.1, 0.58, 11), 254, finish);
+    const grow = C.easeOutCubic(C.seg(ts, 0.12, 0.6));
+    return {
+      W: W, H: H,
+      e: C.lerp(6, 14, grow),
+      r: C.lerp(11, 30, grow),
+      taper: Math.max(0, (W - Wb) / 2) * (1 - C.seg(t, 0.8, 1)),
+      wave: { amp: 13 * Math.exp(-3.2 * Math.max(0, ts - 0.14)) * C.seg(ts, 0.1, 0.22) * (1 - C.seg(t, 0.85, 1)), dir: 1, ts: ts },
+      drips: [{ x: 0.5, len: 40 * fall * fall * (1 - absorb), w: 20 }],
+      drops: [],
+      heat: Math.exp(-2.4 * ts) * (1 - C.seg(t, 0.75, 1)),
+      content: C.easeOutCubic(C.seg(t, 0.62, 0.96)),
+    };
+  }
+
+  // Closing, 820 ms. Content dissolves; the glass heats and sags; drips accelerate down and neck;
+  // drops pinch off, fall a little, then surface tension sucks them up (accelerating) and they
+  // splash into the body as it contracts back into the notch.
+  static closeState(t) {
+    const C = Component;
+    const ts = t * 0.82;
+    const finish = C.seg(t, 0.92, 1);
+    const g = C.seg(ts, 0.06, 0.36);
+    const pull = C.spring(ts - 0.3, 0.7, 11);
+    const W = C.lerp(680 - 480 * pull, 200, finish);
+    const Wb = 680 - 480 * C.spring(ts - 0.22, 0.7, 12);
+    const H = C.lerp(254 - 222 * C.spring(ts - 0.26, 0.66, 11) + 12 * Math.sin(Math.PI * C.seg(ts, 0.02, 0.32)), 32, finish) + 3 * Math.sin(Math.PI * C.seg(t, 0.9, 1));
+    const e = C.lerp(14, 6, Math.min(1, pull));
+    const taper = Math.max(0, (W - Math.max(Wb, 200)) / 2) * (1 - C.seg(t, 0.85, 1));
+    const bodyW = W - 2 * e - 2 * taper;
+    const pinch = C.seg(ts, 0.33, 0.38);
+    const stub = 1 - C.easeInOut(C.seg(ts, 0.36, 0.56));
+    const spots = [{ x: 0.3, max: 30, r: 6.5 }, { x: 0.52, max: 48, r: 9 }, { x: 0.73, max: 26, r: 5.5 }];
+    const dropT = C.seg(ts, 0.36, 0.7);
+    const drops = (ts > 0.35 && dropT < 1) ? spots.map((s) => {
+      const suck = C.seg(dropT, 0.25, 1);
+      return {
+        x: 440 + (s.x - 0.5) * bodyW,
+        y: H + s.max + 8 + 12 * C.seg(dropT, 0, 0.25) - (s.max + 22) * suck * suck,
+        r: s.r * C.seg(ts, 0.34, 0.39) * (1 - C.seg(dropT, 0.85, 1)),
+      };
+    }) : [];
+    const splash = ts > 0.58 ? 7 * Math.exp(-10 * (ts - 0.58)) : 0;
+    return {
+      W: W, H: H, e: e, taper: taper,
+      r: C.lerp(30, 11, C.easeInOut(C.seg(ts, 0.3, 0.7))),
+      wave: { amp: 6 * Math.sin(Math.PI * C.seg(ts, 0.05, 0.7)) + splash, dir: -1, ts: ts },
+      drips: spots.map((s) => ({ x: s.x, len: s.max * g * g * stub, w: 16 - 7 * pinch })),
+      drops: drops,
+      heat: 0.9 * Math.sin(Math.PI * C.seg(ts, 0.04, 0.8)),
+      content: 1 - C.easeOutCubic(C.seg(ts, 0, 0.14)),
+    };
+  }
+
+  // Liquid outline: concave ears at the screen edge, sides that taper as the lower edge lags,
+  // a bottom edge with travelling ripples and gravity drips, plus detached drops (same winding as
+  // the body, so they merge with it when they touch).
+  static path(s) {
+    const f = (n) => n.toFixed(1);
+    const x0 = 440 - s.W / 2;
+    const x1 = 440 + s.W / 2;
+    const e = Math.min(s.e, s.W / 4, s.H / 2);
+    const L = x0 + e;
+    const R = x1 - e;
+    const tl = L + s.taper;
+    const tr = R - s.taper;
+    const r = Math.max(0, Math.min(s.r, (tr - tl) / 2, s.H - e));
+    const k = (2 * Math.PI) / 150;
+    const yb = (x) => {
+      const u = Math.min(1, Math.max(0, (x - tl) / Math.max(1, tr - tl)));
+      let y = s.H + s.wave.amp * Math.sin(Math.PI * u) * Math.sin(k * Math.abs(x - 440) - s.wave.dir * 20 * s.wave.ts);
+      for (const d of s.drips) {
+        const dx = (x - (tl + d.x * (tr - tl))) / d.w;
+        y += d.len * Math.exp(-dx * dx);
+      }
+      return y;
+    };
+    let p = 'M' + f(x0) + ',0 Q' + f(L) + ',0 ' + f(L) + ',' + f(e);
+    p += ' L' + f(tl) + ',' + f(s.H - r);
+    p += ' Q' + f(tl) + ',' + f(s.H) + ' ' + f(tl + r) + ',' + f(yb(tl + r));
+    const n = 64;
+    for (let i = 1; i <= n; i++) {
+      const x = tl + r + (tr - tl - 2 * r) * i / n;
+      p += ' L' + f(x) + ',' + f(yb(x));
+    }
+    p += ' Q' + f(tr) + ',' + f(s.H) + ' ' + f(tr) + ',' + f(s.H - r);
+    p += ' L' + f(R) + ',' + f(e) + ' Q' + f(R) + ',0 ' + f(x1) + ',0 Z';
+    for (const d of s.drops) {
+      if (d.r < 0.4) continue;
+      p += ' M' + f(d.x - d.r) + ',' + f(d.y) + ' a' + f(d.r) + ',' + f(d.r) + ' 0 1,0 ' + f(2 * d.r) + ',0 a' + f(d.r) + ',' + f(d.r) + ' 0 1,0 ' + f(-2 * d.r) + ',0 Z';
+    }
+    return p;
+  }
+
+  // Everything the layers need: refraction lens, tint, heat, natural aqua edge, caustic, highlights.
+  static visuals(st, molten, pointerX) {
+    const f = (n) => n.toFixed(1);
+    const depth = Math.min(1, Math.max(0, (st.H - 32) / 50));
+    const heat = molten ? Math.max(0, st.heat) : 0;
+    const specX = 440 - st.W * 0.5 + st.W * 0.22 + pointerX * 28;
+    const specY = Math.max(46, st.H * 0.36);
+    const specRx = Math.max(10, st.W * 0.15);
+    let glints = '';
+    for (const d of st.drops) {
+      if (d.r < 1) continue;
+      const gr = d.r * 0.3;
+      const gx = d.x - d.r * 0.35;
+      const gy = d.y - d.r * 0.38;
+      glints += ' M' + f(gx - gr) + ',' + f(gy) + ' a' + f(gr) + ',' + f(gr) + ' 0 1,0 ' + f(2 * gr) + ',0 a' + f(gr) + ',' + f(gr) + ' 0 1,0 ' + f(-2 * gr) + ',0 Z';
+    }
+    return {
+      d: Component.path(st),
+      lensOy: Math.round(st.H * 0.5),
+      lensScale: (1.06 + 0.03 * depth).toFixed(3),
+      tint: (0.16 + 0.28 * st.content).toFixed(3),
+      heat: heat.toFixed(3),
+      heatY2: Math.round(st.H + 50),
+      aqua: (molten ? 0.22 + 0.4 * (1 - heat) : 0.6).toFixed(3),
+      caustic: (0.35 + 0.45 * depth).toFixed(3),
+      causticY1: Math.round(st.H * 0.55),
+      causticY2: Math.round(st.H + 40),
+      cast: (0.1 + 0.2 * depth).toFixed(3),
+      castColor: heat > 0.2 ? '#FFB565' : '#D3F6EE',
+      spec: (0.5 * depth).toFixed(3),
+      specX: f(specX), specY: f(specY), specRx: f(specRx), specRy: f(5 + st.H * 0.02),
+      glint: (0.85 * depth).toFixed(3),
+      glintX: f(specX - specRx * 0.55), glintY: f(specY - 1), glintRx: f(specRx * 0.24),
+      dropGlints: glints || 'M0,0 Z',
+      rim: (0.85 * depth).toFixed(3),
+      content: st.content.toFixed(3),
+      contentBlur: ((1 - st.content) * 8).toFixed(1),
+    };
+  }
+
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'open', t: 1, loop: true, slow: false, px: 0 };
+    this.raf = 0;
+    this.timer = null;
+    this.hoverTimer = null;
+  }
+
+  componentDidMount() {
+    this.timer = setTimeout(() => this.play('close'), 900);
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.timer);
+    clearTimeout(this.hoverTimer);
+  }
+
+  play(mode) {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.timer);
+    const duration = (mode === 'open' ? 880 : 820) * (this.state.slow ? 3.3 : 1);
+    const start = performance.now();
+    this.setState({ mode: mode, t: 0 });
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      this.setState({ t: t });
+      if (t < 1) {
+        this.raf = requestAnimationFrame(tick);
+      } else if (this.state.loop) {
+        this.timer = setTimeout(() => this.play(mode === 'open' ? 'close' : 'open'), mode === 'open' ? 1300 : 800);
+      }
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+
+  stopLoop() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.timer);
+  }
+
+  renderVals() {
+    const C = Component;
+    const s = this.state;
+    const molten = (this.props.palette ?? 'Molten glass') === 'Molten glass';
+    const st = s.mode === 'open' ? C.openState(s.t) : C.closeState(s.t);
+    const v = C.visuals(st, molten, s.px);
+    const duration = s.mode === 'open' ? 880 : 820;
+    const ms = Math.round(s.t * duration);
+    const isOpenish = (s.mode === 'open' && s.t > 0.5) || (s.mode === 'close' && s.t < 0.5);
+    let stage;
+    if (s.mode === 'open') {
+      stage = s.t <= 0 ? 'Collapsed' : ms < 180 ? 'A hot bead drips out' : ms < 420 ? 'It floods sideways, rippling' : ms < 700 ? 'Waves settle, the glass cools' : s.t < 1 ? 'Content condenses in' : 'Open';
+    } else {
+      stage = s.t <= 0 ? 'Open' : ms < 120 ? 'Content dissolves' : ms < 300 ? 'It heats, sags and drips' : ms < 460 ? 'Drops pinch off' : s.t < 1 ? 'Surface tension pulls it home' : 'Melted into the notch';
+    }
+    const active = 'rgba(255,159,67,0.55)';
+    const idle = 'rgba(10,14,34,0.5)';
+    return Object.assign(v, {
+      hitLeft: isOpenish ? 100 : 340,
+      hitW: isOpenish ? 680 : 200,
+      hitH: isOpenish ? 260 : 34,
+      stageLabel: stage,
+      timeLabel: (s.mode === 'open' ? 'Opening ' : 'Closing ') + ms + ' ms',
+      scrub: Math.round(s.t * 100),
+      loopLabel: s.loop ? 'Loop: on' : 'Loop: off',
+      loopPressed: s.loop ? 'true' : 'false',
+      loopBg: s.loop ? active : idle,
+      slowLabel: s.slow ? 'Slow motion: on' : 'Slow motion: off',
+      slowPressed: s.slow ? 'true' : 'false',
+      slowBg: s.slow ? active : idle,
+      openingBg: s.mode === 'open' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0)',
+      closingBg: s.mode === 'close' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0)',
+      openingPressed: s.mode === 'open' ? 'true' : 'false',
+      closingPressed: s.mode === 'close' ? 'true' : 'false',
+      pointerMove: (event) => {
+        const el = event.currentTarget;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width) return;
+        const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        if (Math.abs(x - this.state.px) > 0.02) this.setState({ px: x });
+      },
+      playOpen: () => { this.setState({ loop: false }); this.play('open'); },
+      playClose: () => { this.setState({ loop: false }); this.play('close'); },
+      toggleLoop: () => {
+        const loop = !this.state.loop;
+        this.setState({ loop: loop });
+        if (loop) this.play(this.state.mode === 'open' && this.state.t >= 1 ? 'close' : 'open');
+        else this.stopLoop();
+      },
+      toggleSlow: () => this.setState({ slow: !this.state.slow }),
+      scrubOpening: () => { this.stopLoop(); this.setState({ loop: false, mode: 'open' }); },
+      scrubClosing: () => { this.stopLoop(); this.setState({ loop: false, mode: 'close' }); },
+      scrubInput: (event) => {
+        this.stopLoop();
+        this.setState({ loop: false, t: Number(event.target.value) / 100 });
+      },
+      hoverIn: () => {
+        clearTimeout(this.hoverTimer);
+        if (this.state.mode === 'close') { this.setState({ loop: false }); this.play('open'); }
+      },
+      hoverOut: () => {
+        clearTimeout(this.hoverTimer);
+        this.hoverTimer = setTimeout(() => {
+          if (this.state.mode === 'open') { this.setState({ loop: false }); this.play('close'); }
+        }, 350);
+      },
+    });
+  }
+}
+</script>
+</body>
+</html>

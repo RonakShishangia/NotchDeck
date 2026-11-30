@@ -1,0 +1,48 @@
+# Lint, test and build on every push and pull request. Mirrors `make check`.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, test, build
+    runs-on: macos-26 # Xcode 26 (macOS 26 SDK) is required for the Liquid Glass APIs
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the build number is the commit count
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Lint
+        run: make lint
+
+      - name: Test
+        run: swift test --parallel
+
+      - name: Build app (ad-hoc signed)
+        run: ./build.sh
+
+      - name: Package
+        run: ditto -c -k --keepParent build/NotchDeck.app build/NotchDeck.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotchDeck-${{ github.sha }}
+          path: build/NotchDeck.zip
+          retention-days: 14

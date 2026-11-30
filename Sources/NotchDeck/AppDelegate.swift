@@ -1,0 +1,302 @@
+import AppKit
+import Carbon.HIToolbox
+import Combine
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model = NotchModel()
+    let media = MediaController()
+    let apps = AppsController()
+    let camera = CameraController()
+    let shelf = ShelfStore()
+    let clipboard = ClipboardStore()
+    let timer = TimerController()
+    let stats = SystemStats()
+    let actions = QuickActions()
+    let airdrop = AirDropService()
+    let pointer = PointerTracker()
+    let melt = MeltDriver()
+    let updates = UpdateController()
+
+    private var notch: NotchWindowController?
+    private var settings: SettingsWindowController?
+    private var statusItem: NSStatusItem?
+    private var updateItem: NSMenuItem?
+    private var hotKey: HotKey?
+    private var cancellables = Set<AnyCancellable>()
+
+    private static let hasLaunchedKey = "hasLaunchedBefore"
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+            if DebugSnapshot.runIfRequested(self) {
+                NSApp.terminate(nil)
+                return
+            }
+        #endif
+
+        let root = NotchRootView()
+            .environmentObject(model)
+            .environmentObject(media)
+            .environmentObject(apps)
+            .environmentObject(camera)
+            .environmentObject(shelf)
+            .environmentObject(clipboard)
+            .environmentObject(timer)
+            .environmentObject(stats)
+            .environmentObject(actions)
+            .environmentObject(airdrop)
+            .environmentObject(pointer)
+            .environmentObject(melt)
+
+        notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
+        settings = SettingsWindowController { [unowned self] in
+            AnyView(
+                SettingsView()
+                    .environmentObject(self.model)
+                    .environmentObject(self.clipboard)
+                    .environmentObject(self.updates)
+            )
+        }
+        model.openSettings = { [weak self] in self?.showSettings() }
+        bindServices()
+        installStatusItem()
+        updates.start()
+
+        // ⌃⌥N toggles the notch from anywhere.
+        hotKey = HotKey(keyCode: UInt32(kVK_ANSI_N), modifiers: UInt32(controlKey | optionKey)) { [weak self] in
+            MainActor.assumeIsolated { self?.notch?.toggle() }
+        }
+        if hotKey == nil {
+            model.hotKeyAvailable = false
+            Log.app.notice("⌃⌥N is already registered by another app")
+        }
+
+        showFirstLaunchHint()
+        Log.app.info("NotchDeck \(AppInfo.version, privacy: .public) (\(AppInfo.build, privacy: .public)) launched")
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Leave nothing behind: no display-sleep assertion, no running camera.
+        actions.releaseKeepAwake()
+        camera.setActive(false)
+    }
+
+    /// On the very first launch, a short pop-up points at the notch so people know where the app lives.
+    private func showFirstLaunchHint() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Self.hasLaunchedKey) else { return }
+        defaults.set(true, forKey: Self.hasLaunchedKey)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.model.showPeek(
+                    Peek(symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N"),
+                    duration: 7
+                )
+            }
+        }
+    }
+
+    private func showSettings() {
+        notch?.collapse()
+        settings?.show()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        notch?.expand(manual: true)
+        return false
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.filter { $0.scheme == "notchdeck" }.forEach(handle)
+    }
+
+    // MARK: - Wiring
+
+    private func bindServices() {
+        Publishers.CombineLatest3(media.$nowPlaying, timer.$isRunning, model.$showLiveActivity)
+            .map { nowPlaying, timerRunning, enabled -> LiveActivity in
+                guard enabled else { return .none }
+                if timerRunning { return .timer }
+                if nowPlaying?.isPlaying == true { return .media }
+                return .none
+            }
+            .removeDuplicates()
+            .assign(to: &model.$liveActivity)
+
+        // Melt the notch open and closed. Reduce Motion keeps the plain spring and fade.
+        model.$isExpanded
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] expanded in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+                        self.melt.cancel()
+                        return
+                    }
+                    // `$isExpanded` fires before the value changes, so this is the collapsed shape
+                    // the melt starts from (opening) or returns to (closing).
+                    let collapsed = self.model.collapsedSize
+                    if expanded {
+                        self.melt.open(collapsed: collapsed)
+                    } else {
+                        self.melt.close(collapsed: collapsed)
+                    }
+                }
+            }
+            .store(in: &cancellables)
+
+        // The camera only runs while the Mirror tab is actually on screen.
+        Publishers.CombineLatest(model.$isExpanded, model.$tab)
+            .map { $0 && $1 == .camera }
+            .removeDuplicates()
+            .sink { [weak self] active in MainActor.assumeIsolated { self?.camera.setActive(active) } }
+            .store(in: &cancellables)
+
+        Publishers.CombineLatest(model.$isExpanded, model.$tab)
+            .map { $0 && $1 == .home }
+            .removeDuplicates()
+            .sink { [weak self] visible in MainActor.assumeIsolated { self?.media.isHomeVisible = visible } }
+            .store(in: &cancellables)
+
+        // CPU, memory and battery are only shown in the open notch, so only sample them then.
+        model.$isExpanded
+            .removeDuplicates()
+            .sink { [weak self] expanded in MainActor.assumeIsolated { self?.stats.isVisible = expanded } }
+            .store(in: &cancellables)
+
+        media.onTrackChange = { [weak self] track in
+            guard let self, self.model.showLiveActivity else { return }
+            self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist), duration: 2.6)
+        }
+
+        airdrop.onFinish = { [weak self] record in
+            switch record.outcome {
+            case .sent:
+                self?.model.showPeek(
+                    Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white),
+                    duration: 3
+                )
+            case .failed(let message):
+                self?.model.showPeek(
+                    Peek(
+                        symbol: "exclamationmark", title: "AirDrop didn't send", subtitle: message,
+                        tint: Color(red: 1, green: 0.271, blue: 0.227), glyph: .white),
+                    duration: 4
+                )
+            case .sending, .cancelled:
+                break
+            }
+        }
+
+        timer.onFinish = { [weak self] in
+            NSSound(named: "Glass")?.play()
+            self?.model.showPeek(Peek(symbol: "timer", title: "Time's up", subtitle: "Your timer has finished"), duration: 5)
+        }
+    }
+
+    private func handle(_ url: URL) {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let tab = items.first(where: { $0.name == "tab" })?.value.flatMap(NotchTab.init(rawValue:))
+        let pin = items.first(where: { $0.name == "pin" })?.value == "1"
+
+        switch url.host {
+        case "open":
+            notch?.expand(tab: tab, manual: true)
+            if pin { model.isPinned = true }
+        case "close":
+            model.isPinned = false
+            notch?.collapse()
+        case "toggle":
+            notch?.toggle()
+        default:
+            break
+        }
+    }
+
+    // MARK: - Menu bar item
+
+    private func installStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "NotchDeck")
+
+        let menu = NSMenu()
+        let open = NSMenuItem(title: "Open NotchDeck", action: #selector(openFromMenu), keyEquivalent: "n")
+        open.keyEquivalentModifierMask = [.control, .option]
+        open.target = self
+        menu.addItem(open)
+        menu.addItem(.separator())
+
+        for tab in NotchTab.allCases {
+            let entry = NSMenuItem(title: tab.title, action: #selector(openTab(_:)), keyEquivalent: "")
+            entry.target = self
+            entry.representedObject = tab.rawValue
+            entry.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
+            menu.addItem(entry)
+        }
+
+        menu.addItem(.separator())
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+        let about = NSMenuItem(title: "About NotchDeck", action: #selector(showAbout), keyEquivalent: "")
+        about.target = self
+        menu.addItem(about)
+        let update = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdatesFromMenu), keyEquivalent: "")
+        update.target = self
+        menu.addItem(update)
+        updateItem = update
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(title: "Quit NotchDeck", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        item.menu = menu
+        statusItem = item
+
+        // A background check that found an update doesn't steal focus; the menu offers it instead.
+        updates.$hasPendingUpdate
+            .removeDuplicates()
+            .sink { [weak self] pending in
+                MainActor.assumeIsolated {
+                    self?.updateItem?.title = pending ? "Update Available…" : "Check for Updates…"
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    @objc private func checkForUpdatesFromMenu() {
+        updates.checkForUpdates()
+    }
+
+    @objc private func openSettingsFromMenu() {
+        showSettings()
+    }
+
+    @objc private func showAbout() {
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: NSAttributedString(
+                string: "Your MacBook notch, made liquid.",
+                attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]
+            )
+        ])
+    }
+
+    @objc private func openFromMenu() {
+        notch?.expand(manual: true)
+    }
+
+    @objc private func openTab(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let tab = NotchTab(rawValue: raw) else { return }
+        notch?.expand(tab: tab, manual: true)
+    }
+}
+
+extension AppDelegate: NSMenuItemValidation {
+    /// "Check for Updates…" is disabled while a check is running, and in builds without an update feed.
+    /// "Update Available…" stays enabled: it brings the update Sparkle already found to the front.
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        guard menuItem.action == #selector(checkForUpdatesFromMenu) else { return true }
+        return updates.canCheckForUpdates || updates.hasPendingUpdate
+    }
+}

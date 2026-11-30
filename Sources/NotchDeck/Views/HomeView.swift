@@ -1,0 +1,224 @@
+import SwiftUI
+
+struct HomeView: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            NowPlayingCard()
+            VStack(spacing: 10) {
+                ClockCard()
+                StatusCard()
+            }
+            .frame(width: 184)
+        }
+    }
+}
+
+struct NowPlayingCard: View {
+    @EnvironmentObject var media: MediaController
+
+    private var isPlaying: Bool { media.nowPlaying?.isPlaying ?? false }
+
+    private var subtitle: String {
+        if let denied = media.deniedSource {
+            return "Allow control of \(denied.displayName) in Privacy & Security › Automation"
+        }
+        guard let track = media.nowPlaying else { return "Play something in Music or Spotify" }
+        return [track.artist, track.album].filter { !$0.isEmpty }.joined(separator: " — ")
+    }
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    Button {
+                        media.openPlayer()
+                    } label: {
+                        ArtworkView(image: media.artwork, size: 62, corner: 12)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .help("Open player")
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(media.nowPlaying?.title ?? "Nothing playing")
+                            .font(.system(size: 14, weight: .semibold))
+                            .lineLimit(1)
+                        Text(subtitle)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Theme.secondary)
+                            .lineLimit(2)
+                        if let source = media.nowPlaying?.source {
+                            HStack(spacing: 5) {
+                                if let icon = source.icon {
+                                    Image(nsImage: icon).resizable().frame(width: 12, height: 12)
+                                }
+                                Text(source.displayName)
+                                    .font(.system(size: 10, weight: .medium))
+                                    .foregroundStyle(Theme.tertiary)
+                            }
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if media.nowPlaying != nil {
+                        EqualizerBars(isAnimating: isPlaying)
+                    }
+                }
+
+                if let track = media.nowPlaying, track.duration > 0 {
+                    PlaybackProgress(track: track) { media.seek(to: $0) }
+                } else {
+                    Text("No player open? The buttons below send media keys to whatever is playing, like a browser.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Theme.tertiary)
+                        .lineLimit(1)
+                        .frame(height: 14)
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(spacing: 8) {
+                    IconButton(symbol: "backward.fill", help: "Previous track") { media.send(.previous) }
+                    IconButton(
+                        symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
+                        help: isPlaying ? "Pause" : "Play"
+                    ) {
+                        media.send(.playPause)
+                    }
+                    IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) }
+                    Spacer(minLength: 10)
+                    VolumeControl()
+                }
+            }
+        }
+    }
+}
+
+struct PlaybackProgress: View {
+    let track: NowPlaying
+    let onSeek: (Double) -> Void
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let position = track.position(at: context.date)
+            let fraction = track.duration > 0 ? position / track.duration : 0
+            HStack(spacing: 8) {
+                Text(Self.format(position)).frame(width: 34, alignment: .leading)
+                ThinSlider(value: fraction, onCommit: { onSeek($0 * track.duration) })
+                Text("-" + Self.format(max(0, track.duration - position))).frame(width: 38, alignment: .trailing)
+            }
+            .font(.system(size: 10, weight: .medium).monospacedDigit())
+            .foregroundStyle(Theme.secondary)
+        }
+    }
+
+    static func format(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
+        let whole = Int(seconds)
+        return String(format: "%d:%02d", whole / 60, whole % 60)
+    }
+}
+
+struct VolumeControl: View {
+    @EnvironmentObject var media: MediaController
+
+    private var symbol: String {
+        if media.isMuted || media.volume == 0 { return "speaker.slash.fill" }
+        if media.volume < 0.34 { return "speaker.wave.1.fill" }
+        if media.volume < 0.67 { return "speaker.wave.2.fill" }
+        return "speaker.wave.3.fill"
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                media.toggleMute()
+            } label: {
+                Image(systemName: symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.secondary)
+                    .frame(width: 18)
+            }
+            .buttonStyle(.plain)
+            .help(media.isMuted ? "Unmute" : "Mute")
+
+            ThinSlider(
+                value: media.isMuted ? 0 : media.volume,
+                onChange: { media.setVolume($0) },
+                onEditingChanged: { media.isAdjustingVolume = $0 }
+            )
+            .frame(width: 92)
+        }
+    }
+}
+
+struct ClockCard: View {
+    var body: some View {
+        Card {
+            TimelineView(.everyMinute) { context in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(context.date, format: .dateTime.hour().minute())
+                        .font(.rounded(30))
+                        .monospacedDigit()
+                    Text(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.secondary)
+                        .lineLimit(1)
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+struct StatusCard: View {
+    @EnvironmentObject var stats: SystemStats
+    @EnvironmentObject var timer: TimerController
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        Card(padding: 11) {
+            VStack(alignment: .leading, spacing: 9) {
+                HStack(spacing: 6) {
+                    if let battery = stats.battery {
+                        Image(systemName: battery.symbol)
+                            .font(.system(size: 13))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(battery.isCharging ? Color.green : Color.white)
+                        Text("\(battery.percent)%")
+                            .font(.system(size: 12, weight: .semibold))
+                            .monospacedDigit()
+                        Spacer(minLength: 0)
+                        Text(battery.isCharging ? "Charging" : (battery.isPluggedIn ? "Plugged in" : "On battery"))
+                            .font(.system(size: 10))
+                            .foregroundStyle(Theme.tertiary)
+                    } else {
+                        Image(systemName: "powerplug.fill").font(.system(size: 12))
+                        Text("Power adapter").font(.system(size: 12, weight: .semibold))
+                        Spacer(minLength: 0)
+                    }
+                }
+
+                Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+
+                Button {
+                    if timer.isRunning { model.tab = .tools } else { timer.start(minutes: 5) }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "timer")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
+                        Text(timer.isRunning ? "Timer · \(timer.remainingText)" : "Start 5 min timer")
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .monospacedDigit()
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(Theme.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+}

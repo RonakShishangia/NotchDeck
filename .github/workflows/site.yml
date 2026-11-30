@@ -1,0 +1,54 @@
+# Publishes the launch page to GitHub Pages: site/ plus web-sized copies of the app's renders, built by
+# Scripts/build-site.sh. It shares the gh-pages branch with the Sparkle appcast that release.yml maintains,
+# and never touches appcast.xml.
+#
+# One-time setup: Settings › Pages › Build and deployment › Deploy from a branch › gh-pages, / (root).
+name: Launch page
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "media/**", "Scripts/build-site.sh", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to gh-pages
+
+concurrency:
+  group: gh-pages # one writer at a time, shared with release.yml
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: macos-15 # sips converts the renders; no Xcode needed
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the page
+        run: Scripts/build-site.sh "$RUNNER_TEMP/site"
+
+      - name: Publish to gh-pages
+        run: |
+          pages="$RUNNER_TEMP/gh-pages"
+          if git fetch --quiet origin gh-pages 2>/dev/null; then
+            git worktree add -B gh-pages "$pages" FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages "$pages"
+          fi
+
+          # Replace the page and keep the appcast.
+          find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name appcast.xml -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/site/." "$pages/"
+          touch "$pages/.nojekyll"
+
+          cd "$pages"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The launch page hasn't changed."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Launch page: ${GITHUB_SHA::7}"
+          git push origin gh-pages
