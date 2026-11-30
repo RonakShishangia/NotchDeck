@@ -18,6 +18,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 - **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
   - The hero notch melts open like the app.
   - The tabs are shown with the app's own renders.
+  - Redesigned with a dusk atmosphere and molten light. The navigation is shaped like the closed notch and drops in as you scroll. Liquid Glass panels hold the tabs and privacy facts, and the closed-notch moments are cropped to the notch so they read at full size. The type is the system font, with no web fonts to download.
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed

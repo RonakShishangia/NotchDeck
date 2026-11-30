@@ -213,7 +213,7 @@ Upload the DMG to the release before you push the appcast.
 
 ### Launch page
 
-The website lives in [site/](site/) (HTML, CSS, JS and the Fraunces font). [Scripts/build-site.sh](Scripts/build-site.sh) adds web-sized copies of the renders in `media/`. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
+The website lives in [site/](site/) (HTML, CSS and JS; type is the system font, so there are no web fonts). [Scripts/build-site.sh](Scripts/build-site.sh) adds web-sized copies of the renders in `media/`. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
 
 ## Project layout
 
