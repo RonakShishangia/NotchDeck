@@ -7,6 +7,12 @@
 
 The only third-party dependency is [Sparkle](https://sparkle-project.org), for in-app updates. Don't add another unless it's clearly worth its cost, and discuss it first.
 
+## Branches
+
+- **Where to open pull requests:** against `main`, from a short-lived branch named for the change, such as `fix/…`, `feat/…` or `docs/…`. GitHub deletes the branch once it's merged.
+- **Protected branches:** `main` and every `release/*` branch. Nothing is pushed to them directly, and the "Lint, test, build" check must pass before a merge.
+- **Release branches:** `release/<major>.<minor>` is where maintainers ship a version line from. See [Branches and versions](README.md#branches-and-versions).
+
 ## Before opening a pull request
 
 Run `make check`. It runs exactly what CI runs: a strict formatting check, the unit tests, and a full app build. Then:

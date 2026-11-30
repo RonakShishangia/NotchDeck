@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release receives security fixes.
+Only the latest release of the newest version line receives security fixes. Releases ship from that line's `release/<major>.<minor>` branch, currently `release/1.0`. See [Branches and versions](README.md#branches-and-versions).
 
 ## Reporting a vulnerability
 
