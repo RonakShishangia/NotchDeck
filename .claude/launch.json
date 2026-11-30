@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "launch-page",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "Scripts/build-site.sh build/site >/dev/null && exec python3 -I -m http.server 8777 --bind 127.0.0.1 --directory build/site"
+      ],
+      "port": 8777
+    }
+  ]
+}
