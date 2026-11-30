@@ -201,6 +201,13 @@ for (const tab of tabs) {
   });
 }
 
+// ── Notch navigation ─────────────────────────────────────────────────────────────────────────
+// The section links hang from the top of the window like a closed notch once the hero's notch has
+// scrolled out of view.
+new IntersectionObserver(([entry]) => {
+  document.documentElement.classList.toggle("past-hero", !entry.isIntersecting);
+}).observe(deck);
+
 // ── Download buttons ─────────────────────────────────────────────────────────────────────────
 // The release list (not /releases/latest) answers 200 with an empty list before the first release.
 // A full release wins; before there is one, the newest preview is offered with how to open it.
@@ -212,12 +219,16 @@ fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`, { headers: { 
     const release = published.find((candidate) => !candidate.prerelease) ?? published[0];
     const dmg = dmgOf(release);
     const links = document.querySelectorAll("[data-download]");
+    const shortLinks = document.querySelectorAll("[data-download-href]"); // keep their short label
     const notes = document.querySelectorAll("[data-download-note]");
     if (dmg) {
       const version = release.tag_name.replace(/^v/, "");
       links.forEach((link) => {
         link.href = dmg.browser_download_url;
         link.textContent = release.prerelease ? `Download preview ${version}` : `Download NotchDeck ${version}`;
+      });
+      shortLinks.forEach((link) => {
+        link.href = dmg.browser_download_url;
       });
       if (release.prerelease) {
         notes.forEach((note) => {
