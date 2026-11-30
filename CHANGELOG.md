@@ -20,6 +20,11 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed
+- **Clipboard history records images** ([#3](https://github.com/RonakShishangia/NotchDeck/issues/3)):
+  - Screenshots copied to the clipboard and other copied images now show up, with a thumbnail and their size.
+  - Clicking one copies the image again.
+  - Text still wins when a copy has both, so copying a file in Finder or cells in a spreadsheet records text, as before.
+  - Up to 10 images are kept among the last 30 items, in memory only.
 - The log commands in the README and the bug report template now use `/usr/bin/log`, because in zsh `log` is a shell builtin.
 
 ### Security and privacy

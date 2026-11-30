@@ -28,9 +28,15 @@ struct ClipboardView: View {
                 if clipboard.items.isEmpty {
                     VStack(spacing: 6) {
                         Image(systemName: "doc.on.clipboard").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.secondary)
-                        Text(clipboard.isPaused ? "Paused — new copies aren't recorded." : "Copy some text and it shows up here.")
+                        Text(clipboard.isPaused ? "Paused — new copies aren't recorded." : "Copy text or an image and it shows up here.")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Theme.secondary)
+                        if !clipboard.isPaused {
+                            // Screenshots are saved as files by default, so they never reach the clipboard.
+                            Text("To copy a screenshot instead of saving it, press ⌃⇧⌘4.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(Theme.tertiary)
+                        }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -67,7 +73,7 @@ struct ClipboardView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Clipboard history").font(.system(size: 16, weight: .semibold))
                 Text(
-                    "Keeps the last 30 pieces of text you copy, in memory only. Items marked as passwords by your password manager are skipped. macOS may ask you to allow NotchDeck to paste from other apps."
+                    "Keeps the last 30 things you copy, including up to 10 images, in memory only. Items marked as passwords by your password manager are skipped. macOS may ask you to allow NotchDeck to paste from other apps."
                 )
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.secondary)
@@ -100,23 +106,36 @@ struct ClipCard: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.preview)
-                    .font(.system(size: 11.5))
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack {
-                    TimelineView(.everyMinute) { context in
-                        Text(Self.age(of: item.date, now: context.date))
-                            .font(.system(size: 9.5))
-                            .foregroundStyle(Theme.tertiary)
-                    }
-                    Spacer()
-                    if copied {
-                        Label("Copied", systemImage: "checkmark")
-                            .font(.system(size: 9.5, weight: .bold))
-                            .foregroundStyle(Theme.accent)
-                            .labelStyle(.titleAndIcon)
+            HStack(spacing: 8) {
+                if case .image(let image) = item.content {
+                    Image(decorative: image.thumbnail, scale: 2)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 46, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .strokeBorder(Theme.cardStroke, lineWidth: 1)
+                        )
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.preview)
+                        .font(.system(size: 11.5))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack {
+                        TimelineView(.everyMinute) { context in
+                            Text(Self.age(of: item.date, now: context.date))
+                                .font(.system(size: 9.5))
+                                .foregroundStyle(Theme.tertiary)
+                        }
+                        Spacer()
+                        if copied {
+                            Label("Copied", systemImage: "checkmark")
+                                .font(.system(size: 9.5, weight: .bold))
+                                .foregroundStyle(Theme.accent)
+                                .labelStyle(.titleAndIcon)
+                        }
                     }
                 }
             }

@@ -16,14 +16,16 @@
             model.notchSize = CGSize(width: 191, height: 32)  // 179pt MacBook Air notch + ears
             delegate.media.debugShowSample()
             delegate.clipboard.isEnabled = true
-            delegate.clipboard.debugShowSample([
+            var clips: [ClipItem.Content] = [
                 "git commit -m \"Add drag-out support to Shelf\"",
                 "developer.apple.com/documentation/appkit/nspanel",
                 "Design review moved to 3:30, same room",
                 "#FF9F43",
                 "swift build -c release && ./build.sh",
                 "Order 48213-A ships Friday",
-            ])
+            ].map { .text($0) }
+            if let screenshot = sampleScreenshot() { clips.insert(.image(screenshot), at: 1) }
+            delegate.clipboard.debugShowSample(clips)
             delegate.shelf.debugShowSample([
                 URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
                 URL(fileURLWithPath: "/Library/Desktop Pictures"),
@@ -115,6 +117,14 @@
             }
             delegate.melt.debugFrame = nil
             return true
+        }
+
+        /// A made-up screenshot for the Clipboard tab: the snapshot wallpaper at a MacBook Air's resolution.
+        private static func sampleScreenshot() -> ClipImage? {
+            let renderer = ImageRenderer(content: SnapshotWallpaper().frame(width: 756, height: 491))
+            renderer.scale = 2
+            guard let image = renderer.cgImage, let png = ClipImage.pngData(from: image) else { return nil }
+            return ClipImage(data: png)
         }
     }
 
