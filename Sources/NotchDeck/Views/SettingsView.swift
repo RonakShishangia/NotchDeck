@@ -7,6 +7,8 @@ struct SettingsView: View {
         TabView {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+            MediaSettings()
+                .tabItem { Label("Media", systemImage: "play.rectangle") }
             AppearanceSettings()
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
             PermissionSettings()
@@ -66,6 +68,30 @@ private struct GeneralSettings: View {
         return updates.automaticallyChecksForUpdates
             ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
             : "NotchDeck only contacts \(host) when you click Check Now."
+    }
+}
+
+private struct MediaSettings: View {
+    @EnvironmentObject var media: MediaController
+
+    var body: some View {
+        Form {
+            Section("Now playing") {
+                Toggle("Show what's playing in other apps", isOn: $media.showsOtherApps)
+                    .disabled(!media.otherAppsAvailable)
+                Text(footnote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var footnote: String {
+        guard media.otherAppsAvailable else { return "This version of macOS doesn't report which app is playing sound." }
+        return media.showsOtherApps
+            ? "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
+            : "The Home tile shows Music and Spotify only."
     }
 }
 

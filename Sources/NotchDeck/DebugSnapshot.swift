@@ -116,6 +116,11 @@
                 render("m-close-\(Int(ms))ms", expanded: false, tab: .home, size: meltSize)
             }
             delegate.melt.debugFrame = nil
+
+            // Another app playing sound, with Music paused behind it.
+            delegate.media.debugShowOtherApp(name: "Safari", bundleID: "com.apple.Safari", appPath: "/Applications/Safari.app")
+            render("15-home-other-app", expanded: true, tab: .home, size: expandedSize)
+            render("16-live-other-app", expanded: false, activity: .media, size: collapsedSize)
             return true
         }
 

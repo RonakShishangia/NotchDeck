@@ -8,6 +8,7 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | --- | --- | --- |
 | Camera video | Only while the Mirror tab is on screen | Displayed live; never recorded, saved or sent anywhere |
 | Now playing (title, artist, album, artwork) | While Music or Spotify is running | Shown in the notch. For Spotify, the artwork image is downloaded from the address Spotify provides |
+| Which app is playing sound | While NotchDeck runs, unless you turn it off in Settings › Media | The app's name and icon only, read from macOS audio with no permission. Never titles, web addresses or the audio itself. Not stored. Calls and meetings are never shown |
 | Clipboard text and images | Only if you turn on clipboard history | Kept in memory (last 30 items, up to 10 of them images) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |

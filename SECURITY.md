@@ -22,7 +22,9 @@ Please report vulnerabilities privately, not in a public issue. Use the reposito
   Library validation stays on in releases. Only local ad-hoc builds turn it off, because they have no Team ID to match the embedded Sparkle.framework against.
 - **Not sandboxed:** NotchDeck controls other apps, posts media keys and locks the screen, none of which the App Sandbox allows. It is distributed directly, not through the Mac App Store.
 - **System permissions:** macOS asks before NotchDeck uses the camera, controls another app or posts media keys. Each can be revoked in System Settings › Privacy & Security.
-- **Private API:** Lock Screen calls `SACLockScreenImmediate` from the system `login` framework, loaded at runtime. If it's missing, NotchDeck sleeps the display instead.
+- **Private APIs:** two, both looked up at runtime with a fallback.
+  - Lock Screen calls `SACLockScreenImmediate` from the system `login` framework. If it's missing, NotchDeck sleeps the display instead.
+  - The Home tile calls `responsibility_get_pid_responsible_for_pid` (libsystem) to find which app a sound-playing helper process belongs to, such as Safari for WebKit's shared audio process. It only returns a process ID. If it's missing, NotchDeck matches helpers by bundle ID, and sound from WebKit's shared process isn't shown.
 - **Updates:** NotchDeck updates itself with [Sparkle 2](https://sparkle-project.org).
   - **Feed:** fetched over HTTPS from the appcast in `SUFeedURL` (GitHub Pages).
   - **Signature:** every DMG is signed with an EdDSA (Ed25519) key. Sparkle refuses an update whose signature doesn't verify with the public key built into the app (`SUPublicEDKey`), and checks the new app's Apple code signature too.

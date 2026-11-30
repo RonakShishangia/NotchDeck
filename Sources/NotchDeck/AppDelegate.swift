@@ -57,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.model)
                     .environmentObject(self.clipboard)
                     .environmentObject(self.updates)
+                    .environmentObject(self.media)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -115,11 +116,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Wiring
 
     private func bindServices() {
-        Publishers.CombineLatest3(media.$nowPlaying, timer.$isRunning, model.$showLiveActivity)
-            .map { nowPlaying, timerRunning, enabled -> LiveActivity in
+        // Music, or another app that holds the tile. A stopped app keeps the tile but not the closed notch.
+        let mediaIsPlaying = media.$nowPlaying.combineLatest(media.$otherApp)
+            .map { nowPlaying, otherApp in otherApp.map(\.isPlaying) ?? (nowPlaying?.isPlaying == true) }
+        Publishers.CombineLatest3(mediaIsPlaying, timer.$isRunning, model.$showLiveActivity)
+            .map { mediaIsPlaying, timerRunning, enabled -> LiveActivity in
                 guard enabled else { return .none }
                 if timerRunning { return .timer }
-                if nowPlaying?.isPlaying == true { return .media }
+                if mediaIsPlaying { return .media }
                 return .none
             }
             .removeDuplicates()
