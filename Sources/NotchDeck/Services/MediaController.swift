@@ -63,12 +63,15 @@ final class MediaController: ObservableObject {
         }
     }
     var otherAppsAvailable: Bool { audio.isAvailable }
+    /// The other app's window, live in the tile (opt-in, Screen Recording).
+    let liveVideo = LiveVideo()
 
     var isAdjustingVolume = false
     var isHomeVisible = false {
         didSet {
             guard isHomeVisible != oldValue else { return }
             audio.isFast = isHomeVisible
+            liveVideo.update(app: otherApp, visible: isHomeVisible)
             if isHomeVisible {
                 refreshVolume()
                 poll()
@@ -120,6 +123,7 @@ final class MediaController: ObservableObject {
             if let previous = otherApp?.bundleID { keyMisses.remove(previous) }
         }
         if app != otherApp { otherApp = app }
+        liveVideo.update(app: app, visible: isHomeVisible)
         if arbiter.backTo != backToMusic { backToMusic = arbiter.backTo }
         let canPlayPause = app.map { !keyMisses.contains($0.bundleID) } ?? true
         if canPlayPause != otherAppCanPlayPause { otherAppCanPlayPause = canPlayPause }
@@ -474,6 +478,11 @@ final class MediaController: ObservableObject {
             // Resolve the symlink first, or the icon gets an alias arrow.
             otherAppIcon = NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: appPath).resolvingSymlinksInPath().path)
             backToMusic = .music
+        }
+
+        /// The tile with Live video on, for `--snapshot` renders (a stand-in frame; nothing is captured).
+        func debugShowLiveVideo() {
+            liveVideo.debugShowLive()
         }
     }
 #endif

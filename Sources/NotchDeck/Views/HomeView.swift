@@ -120,7 +120,7 @@ private struct OtherAppContent: View {
                 Button {
                     media.openOtherApp()
                 } label: {
-                    AppIconView(image: media.otherAppIcon, size: 62)
+                    OtherAppArtwork(live: media.liveVideo, icon: media.otherAppIcon)
                 }
                 .buttonStyle(PressableStyle())
                 .help("Open \(app.name)")
@@ -147,6 +147,7 @@ private struct OtherAppContent: View {
                             BackToMusicButton(source: music) { media.showMusicInstead() }
                         }
                     }
+                    LiveVideoPermissionHint(live: media.liveVideo)
                 }
                 Spacer(minLength: 0)
                 EqualizerBars(isAnimating: app.isPlaying, color: .white)
@@ -168,6 +169,88 @@ private struct OtherAppContent: View {
                 VolumeControl()
             }
         }
+    }
+}
+
+/// The app's window live, cropped to its video, when Live video is on and capturing; otherwise the app's icon.
+private struct OtherAppArtwork: View {
+    @ObservedObject var live: LiveVideo
+    let icon: NSImage?
+    @Environment(\.isSnapshotRendering) private var isSnapshot
+
+    var body: some View {
+        if live.state == .live {
+            Group {
+                if isSnapshot {
+                    // ImageRenderer can't draw the capture layer; a stand-in frame keeps the layout honest.
+                    LinearGradient(
+                        colors: [Color(red: 0.12, green: 0.15, blue: 0.3), Color(red: 0.55, green: 0.3, blue: 0.45)],
+                        startPoint: .top, endPoint: .bottom)
+                } else {
+                    LiveVideoView(live: live)
+                }
+            }
+            .frame(width: 196, height: 110)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            .accessibilityLabel("Live video")
+        } else {
+            AppIconView(image: icon, size: 62)
+        }
+    }
+}
+
+/// Shown under the title when Live video is on but Screen Recording isn't allowed yet.
+private struct LiveVideoPermissionHint: View {
+    @ObservedObject var live: LiveVideo
+
+    var body: some View {
+        if live.state == .needsPermission {
+            Button {
+                PrivacyPane.screenRecording.open()
+            } label: {
+                Text("Allow Screen Recording to see the video")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .help("Opens Privacy & Security › Screen & System Audio Recording")
+        }
+    }
+}
+
+/// Hosts the live video layer. Frames are set on the layer directly, never through SwiftUI.
+private struct LiveVideoView: NSViewRepresentable {
+    let live: LiveVideo
+
+    func makeNSView(context: Context) -> LiveVideoHostView { LiveVideoHostView(videoLayer: live.layer) }
+    func updateNSView(_ view: LiveVideoHostView, context: Context) {}
+    static func dismantleNSView(_ view: LiveVideoHostView, coordinator: ()) { view.detach() }
+}
+
+final class LiveVideoHostView: NSView {
+    private let videoLayer: CALayer
+
+    init(videoLayer: CALayer) {
+        self.videoLayer = videoLayer
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.addSublayer(videoLayer)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        videoLayer.frame = bounds
+        CATransaction.commit()
+    }
+
+    func detach() {
+        if videoLayer.superlayer === layer { videoLayer.removeFromSuperlayer() }
     }
 }
 

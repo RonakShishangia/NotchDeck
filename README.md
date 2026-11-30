@@ -10,7 +10,7 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video. Also system volume and mute, clock, battery, quick 5-minute timer |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
@@ -75,6 +75,7 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Automation › Music / Spotify | Reading the current track; play, pause, skip, seek |
 | Automation › System Events | Dark Mode toggle |
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
+| Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development
 

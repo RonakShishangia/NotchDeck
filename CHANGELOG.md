@@ -13,6 +13,10 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - Play/pause sends the media key, then checks that the app's sound changed. If it didn't, the button is removed and "Open Chrome" stays.
   - The closed notch shows the app's icon and a white level meter, with no title.
   - New Media tab in Settings to turn it off.
+- **Live video in the notch** (opt-in, Settings › Media):
+  - While the notch is open on Home, the tile shows the playing app's window live, cropped automatically to the part that's moving, which is the video.
+  - It needs Screen Recording, captures only while you're looking at Home, and stops when the notch closes or you switch tabs. Nothing is recorded, saved or sent, and the closed notch never shows video.
+  - Protected video, such as Netflix, shows black.
 - **In-app updates** with Sparkle 2:
   - "Check for Updates…" in the menu bar menu.
   - Automatic checks, which you can turn on or off in Settings › General.

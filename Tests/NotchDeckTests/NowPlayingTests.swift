@@ -1,3 +1,4 @@
+import CoreVideo
 import Foundation
 import Testing
 
@@ -152,5 +153,106 @@ struct AudioActivityTests {
         #expect(AudioActivityMonitor.appBundleID(forHelper: "com.anthropic.claudefordesktop.Helper") == "com.anthropic.claudefordesktop")
         #expect(AudioActivityMonitor.appBundleID(forHelper: "com.apple.Safari") == nil)
         #expect(AudioActivityMonitor.appBundleID(forHelper: ".helper") == nil)
+    }
+}
+
+@Suite("Live video")
+struct LiveVideoTests {
+    /// A grid where only the cells inside `box` (in grid cells) change between frames.
+    private func frames(changing box: (x: Range<Int>, y: Range<Int>), count: Int) -> [[UInt8]] {
+        (0..<count).map { frame in
+            (0..<(MotionCrop.rows * MotionCrop.columns)).map { index in
+                let x = index % MotionCrop.columns
+                let y = index / MotionCrop.columns
+                return box.x.contains(x) && box.y.contains(y) ? UInt8((frame * 40) % 256) : 100
+            }
+        }
+    }
+
+    @Test func theCropFindsTheMovingVideo() throws {
+        var motion = MotionCrop()
+        // A 16:9-ish video in the left two-thirds of a browser window, below the toolbar.
+        for (index, grid) in frames(changing: (2..<32, 4..<21), count: 60).enumerated() {
+            motion.add(grid)
+            if index % 15 == 14 { motion.evaluate() }
+        }
+        let crop = try #require(motion.crop)
+        #expect(abs(crop.minX - 2.0 / 48) < 0.001)
+        #expect(abs(crop.maxX - 32.0 / 48) < 0.001)
+        #expect(abs(crop.minY - 4.0 / 27) < 0.001)
+        #expect(abs(crop.maxY - 21.0 / 27) < 0.001)
+    }
+
+    @Test func noMotionOrTinyMotionKeepsTheWholeWindow() {
+        var motion = MotionCrop()
+        for grid in frames(changing: (0..<0, 0..<0), count: 30) { motion.add(grid) }
+        motion.evaluate()
+        motion.evaluate()
+        #expect(motion.crop == nil)
+
+        // A small spinner is not a video.
+        for (index, grid) in frames(changing: (20..<23, 10..<13), count: 60).enumerated() {
+            motion.add(grid)
+            if index % 15 == 14 { motion.evaluate() }
+        }
+        #expect(motion.crop == nil)
+    }
+
+    @Test func aFullScreenVideoShowsTheWholeWindow() {
+        var motion = MotionCrop()
+        for (index, grid) in frames(changing: (0..<48, 0..<27), count: 60).enumerated() {
+            motion.add(grid)
+            if index % 15 == 14 { motion.evaluate() }
+        }
+        #expect(motion.crop == nil)
+    }
+
+    @Test func gridSamplesBrightnessFromAFrame() throws {
+        var buffer: CVPixelBuffer?
+        CVPixelBufferCreate(kCFAllocatorDefault, 96, 54, kCVPixelFormatType_32BGRA, nil, &buffer)
+        let pixelBuffer = try #require(buffer)
+        CVPixelBufferLockBaseAddress(pixelBuffer, [])
+        let base = try #require(CVPixelBufferGetBaseAddress(pixelBuffer)).assumingMemoryBound(to: UInt8.self)
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
+        for y in 0..<54 {
+            for x in 0..<96 {
+                // White left half, black right half.
+                let value: UInt8 = x < 48 ? 255 : 0
+                let pixel = base + y * bytesPerRow + x * 4
+                pixel[0] = value
+                pixel[1] = value
+                pixel[2] = value
+                pixel[3] = 255
+            }
+        }
+        CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
+        let grid = try #require(MotionCrop.grid(from: pixelBuffer))
+        #expect(grid.count == MotionCrop.rows * MotionCrop.columns)
+        #expect(grid[0] > 250)
+        #expect(grid[MotionCrop.columns - 1] < 5)
+    }
+
+    @Test func theLargestNormalWindowOnScreenIsChosen() {
+        let chrome = "com.google.Chrome"
+        let windows = [
+            LiveVideo.WindowCandidate(
+                id: 1, bundleID: chrome, frame: CGRect(x: 0, y: 0, width: 1400, height: 900), layer: 0, isOnScreen: false),
+            LiveVideo.WindowCandidate(
+                id: 2, bundleID: chrome, frame: CGRect(x: 0, y: 0, width: 1000, height: 700), layer: 0, isOnScreen: true),
+            LiveVideo.WindowCandidate(
+                id: 3, bundleID: chrome, frame: CGRect(x: 0, y: 0, width: 300, height: 30), layer: 0, isOnScreen: true),
+            LiveVideo.WindowCandidate(
+                id: 4, bundleID: chrome, frame: CGRect(x: 0, y: 0, width: 1600, height: 1000), layer: 3, isOnScreen: true),
+            LiveVideo.WindowCandidate(
+                id: 5, bundleID: "com.apple.Safari", frame: CGRect(x: 0, y: 0, width: 1800, height: 1100), layer: 0, isOnScreen: true),
+        ]
+        #expect(LiveVideo.bestWindow(windows, bundleID: chrome)?.id == 2)
+        #expect(LiveVideo.bestWindow(windows, bundleID: "org.videolan.vlc") == nil)
+    }
+
+    @Test func theCropIsFlippedForCoreAnimation() {
+        // Core Animation measures contentsRect from the bottom of the image.
+        let top = CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.3)
+        #expect(LiveVideo.layerContentsRect(forTopLeft: top) == CGRect(x: 0.1, y: 0.5, width: 0.5, height: 0.3))
     }
 }

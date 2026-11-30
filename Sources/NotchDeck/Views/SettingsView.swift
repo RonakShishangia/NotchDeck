@@ -83,6 +83,7 @@ private struct MediaSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            LiveVideoSettings(live: media.liveVideo, isAvailable: media.showsOtherApps && media.otherAppsAvailable)
         }
         .formStyle(.grouped)
     }
@@ -92,6 +93,38 @@ private struct MediaSettings: View {
         return media.showsOtherApps
             ? "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
             : "The Home tile shows Music and Spotify only."
+    }
+}
+
+private struct LiveVideoSettings: View {
+    @ObservedObject var live: LiveVideo
+    let isAvailable: Bool
+    @State private var hasPermission = LiveVideo.hasPermission
+
+    var body: some View {
+        Section("Live video") {
+            Toggle("Show the video live in the notch", isOn: $live.isEnabled)
+                .disabled(!isAvailable)
+            Text(
+                "While the notch is open on Home, the tile shows the playing app's window live, cropped to the part that's moving. Nothing is recorded, saved or sent, and it stops when the notch closes or you switch tabs. Needs Screen Recording. Protected video, such as Netflix, shows black."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            if live.isEnabled && !hasPermission {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Screen Recording isn't allowed yet. After you allow it, macOS may ask you to quit and reopen NotchDeck.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Open Settings") { PrivacyPane.screenRecording.open() }
+                }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            hasPermission = LiveVideo.hasPermission
+            live.refresh()
+        }
+        .onChange(of: live.isEnabled) { _, _ in hasPermission = LiveVideo.hasPermission }
     }
 }
 
@@ -129,11 +162,15 @@ private struct PermissionSettings: View {
     @State private var music = Permissions.automation(bundleID: MediaSource.music.bundleID)
     @State private var spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
     @State private var systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
+    @State private var screenRecording = Permissions.screenRecording
 
     var body: some View {
         Form {
             Section {
                 PermissionRow(title: "Camera", detail: "Mirror tab", state: camera, pane: .camera)
+                PermissionRow(
+                    title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
+                    pane: .screenRecording)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -157,6 +194,7 @@ private struct PermissionSettings: View {
         music = Permissions.automation(bundleID: MediaSource.music.bundleID)
         spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
         systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
+        screenRecording = Permissions.screenRecording
     }
 }
 
