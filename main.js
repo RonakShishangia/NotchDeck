@@ -202,9 +202,11 @@ for (const tab of tabs) {
 }
 
 // ── Download buttons ─────────────────────────────────────────────────────────────────────────
-fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
-  .then((response) => (response.ok ? response.json() : null))
-  .then((release) => {
+// The release list (not /releases/latest) answers 200 with an empty list before the first release.
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } })
+  .then((response) => (response.ok ? response.json() : []))
+  .then((releases) => {
+    const release = releases.find((candidate) => !candidate.draft && !candidate.prerelease);
     const dmg = release?.assets?.find((asset) => asset.name.endsWith(".dmg"));
     const links = document.querySelectorAll("[data-download]");
     const notes = document.querySelectorAll("[data-download-note]");
