@@ -154,7 +154,9 @@ final class MediaController: ObservableObject {
     /// The play/pause key goes wherever macOS sends it, which may not be the app on the tile. Watch that app's sound
     /// for a few seconds; if it never changes, stop offering a button that doesn't reach it.
     private func togglePlayback(of app: AudioApp) {
-        MediaKeys.post(.playPause)
+        // Without Accessibility no key is sent (macOS asks instead), so there's nothing to check yet. Judging the
+        // key then would wrongly remove the button.
+        guard MediaKeys.post(.playPause) else { return }
         verifyKey(reached: app.bundleID, wasPlaying: app.isPlaying, attempt: 1)
     }
 
@@ -482,8 +484,10 @@ enum MediaKeys {
     private static let next: Int32 = 17
     private static let previous: Int32 = 18
 
-    static func post(_ command: MediaCommand) {
-        guard isTrusted(prompt: true) else { return }
+    /// Returns false when nothing was sent because NotchDeck doesn't have Accessibility yet (macOS asks then).
+    @discardableResult
+    static func post(_ command: MediaCommand) -> Bool {
+        guard isTrusted(prompt: true) else { return false }
         let key: Int32
         switch command {
         case .playPause: key = play
@@ -505,6 +509,7 @@ enum MediaKeys {
             )
             event?.cgEvent?.post(tap: .cghidEventTap)
         }
+        return true
     }
 
     @discardableResult
