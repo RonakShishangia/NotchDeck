@@ -15,21 +15,30 @@ struct AirDropRecord: Identifiable, Equatable {
 /// What's on the general pasteboard, judged from its types only. Reading the types never
 /// triggers macOS's paste-privacy prompt; the contents are read only when the user taps Send.
 enum ClipboardKind: Equatable {
-    case files, link, text, empty
+    case files, image, link, text, empty
 
     static var current: ClipboardKind { detect(in: .general) }
 
+    /// An image counts only when the copy has no text, as in clipboard history: cells copied from a
+    /// spreadsheet carry a picture of themselves, but it's the text people mean to send.
     static func detect(in pasteboard: NSPasteboard) -> ClipboardKind {
         let types = pasteboard.types ?? []
         if types.contains(.fileURL) { return .files }
+        if !types.contains(.string), types.contains(.png) || types.contains(.tiff) { return .image }
         if types.contains(.URL) { return .link }
         if types.contains(.string) { return .text }
         return .empty
     }
 
+    /// The copied image's bytes, preferring PNG. Reading them is what macOS's paste-privacy prompt guards.
+    static func imageData(in pasteboard: NSPasteboard) -> Data? {
+        pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff)
+    }
+
     var title: String {
         switch self {
         case .files: "Copied files"
+        case .image: "Copied image"
         case .link: "Copied link"
         case .text: "Copied text"
         case .empty: "Clipboard"
@@ -39,6 +48,7 @@ enum ClipboardKind: Equatable {
     var subtitle: String {
         switch self {
         case .files: "Sends the files you copied in Finder"
+        case .image: "Arrives as a PNG image"
         case .link: "Opens on the other device"
         case .text: "Arrives as a text file"
         case .empty: "Copy something to send it"
@@ -48,6 +58,7 @@ enum ClipboardKind: Equatable {
     var symbol: String {
         switch self {
         case .files: "doc.on.doc.fill"
+        case .image: "photo"
         case .link: "link"
         case .text: "text.alignleft"
         case .empty: "doc.on.clipboard"
@@ -76,10 +87,36 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
         send(items: [url as NSURL], summary: url.host ?? "Link")
     }
 
-    /// AirDrop on the Mac can't send a bare string, so text goes as a temporary .txt file.
-    func sendText(_ text: String) {
+    /// A copied image goes as a temporary PNG file, like text, so it arrives as a picture on the other device.
+    func sendImage(_ data: Data) {
+        do {
+            let file = try Self.writeImage(data, in: Self.temporaryFolder(), date: Date())
+            send(items: [file as NSURL], summary: "Image")
+        } catch {
+            record(.failed("Couldn't prepare the image to send"), summary: "Image")
+        }
+    }
+
+    /// Writes copied image data as `Copied image <date> at <time>.png`, re-encoding TIFF as PNG.
+    nonisolated static func writeImage(_ data: Data, in folder: URL, date: Date) throws -> URL {
+        guard let png = ClipImage.pngData(from: data) else { throw CocoaError(.fileWriteUnknown) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+        let file = folder.appendingPathComponent("Copied image \(formatter.string(from: date)).png")
+        try png.write(to: file, options: .atomic)
+        return file
+    }
+
+    private static func temporaryFolder() -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("NotchDeck AirDrop", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    /// AirDrop on the Mac can't send a bare string, so text goes as a temporary .txt file.
+    func sendText(_ text: String) {
+        let folder = Self.temporaryFolder()
 
         let firstLine = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "Text"
         let allowed = firstLine.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }
@@ -95,11 +132,15 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
         }
     }
 
-    /// Sends whatever was copied last: files, a link, or text.
+    /// Sends whatever was copied last: files, an image, a link, or text.
     func sendClipboard() {
         let pasteboard = NSPasteboard.general
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
             send(files: urls)
+            return
+        }
+        if ClipboardKind.detect(in: pasteboard) == .image, let data = ClipboardKind.imageData(in: pasteboard) {
+            sendImage(data)
             return
         }
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL],

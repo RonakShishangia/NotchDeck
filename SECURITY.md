@@ -35,4 +35,4 @@ Please report vulnerabilities privately, not in a public issue. Use the reposito
   - Sparkle's update check, plus the update download when the user installs one.
 
   There's no analytics or telemetry.
-- **Stored data:** preferences, pinned app paths and Shelf file paths are kept in the app's own defaults. Clipboard history stays in memory and is never written to disk. Text sent by AirDrop is written to a temporary file in the app's temporary directory.
+- **Stored data:** preferences, pinned app paths and Shelf file paths are kept in the app's own defaults. Clipboard history stays in memory and is never written to disk. Copied text and images sent by AirDrop are written to temporary files in the app's temporary directory.

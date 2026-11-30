@@ -25,6 +25,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - Clicking one copies the image again.
   - Text still wins when a copy has both, so copying a file in Finder or cells in a spreadsheet records text, as before.
   - Up to 10 images are kept among the last 30 items, in memory only.
+- **AirDrop sends copied images:** with an image on the clipboard, such as a screenshot, the AirDrop tab's clipboard row now offers "Copied image" and sends it as a PNG. It used to say "Copy something to send it".
 - The log commands in the README and the bug report template now use `/usr/bin/log`, because in zsh `log` is a shell builtin.
 
 ### Security and privacy
