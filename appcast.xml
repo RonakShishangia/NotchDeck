@@ -4,6 +4,40 @@
         <title>NotchDeck</title>
         <language>en</language>
         <item>
+            <title>NotchDeck 1.0.0-preview.2</title>
+            <pubDate>Mon, 30 Nov 2026 09:07:34 +0000</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-preview.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/RonakShishangia/NotchDeck/releases/tag/v1.0.0-preview.2</sparkle:fullReleaseNotesLink>
+            <description sparkle:format="markdown"><![CDATA[Copied images now show up in clipboard history.
+
+## New in this preview
+
+- **Clipboard:** images you copy now appear in the history with a thumbnail and their size. Click one to copy it again.
+- **Screenshots:** macOS saves screenshots as files unless you ask for a copy, so press **⌃⇧⌘4** to copy one instead and it appears in the history.
+- **Limits:** up to 10 images are kept among your last 30 copies, in memory only, like text.
+
+## Updating from preview 1
+
+Choose **Check for Updates…** in the menu bar menu, or wait for the daily check. After the update, macOS may ask again for camera, automation or accessibility access, because preview builds aren't signed with a Developer ID.
+
+## New to NotchDeck?
+
+This preview isn't notarized by Apple yet, so macOS stops it the first time you open it:
+
+1. Download **NotchDeck-1.0.0-preview.2.dmg**, open it, and drag NotchDeck to Applications.
+2. Open NotchDeck. When macOS says it can't verify the app, click **Done**, not Move to Trash.
+3. Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway** next to NotchDeck. Confirm with your password or Touch ID.
+
+You only do this once. Later versions arrive through **Check for Updates…**
+
+NotchDeck needs macOS 14 Sonoma or later on a Mac with Apple silicon. Clipboard history is off until you turn it on in **Settings › General**. Everything else in this preview is described in the [preview 1 notes](https://github.com/RonakShishangia/NotchDeck/releases/tag/v1.0.0-preview.1).
+
+See the [full changelog](https://github.com/RonakShishangia/NotchDeck/blob/main/CHANGELOG.md).]]></description>
+            <enclosure url="https://github.com/RonakShishangia/NotchDeck/releases/download/v1.0.0-preview.2/NotchDeck-1.0.0-preview.2.dmg" length="2374797" type="application/octet-stream" sparkle:edSignature="LwqNJhPJubv4oKYL+VnomIcAArLyQoV2EB3p3yFYjtg1ioI5KNC4jTUzkwT7hlYD2FN7lFA6N34ovKc3BoglCA=="/>
+        </item>
+        <item>
             <title>NotchDeck 1.0.0-preview.1</title>
             <pubDate>Mon, 30 Nov 2026 06:53:41 +0000</pubDate>
             <sparkle:version>3</sparkle:version>
