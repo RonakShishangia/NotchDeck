@@ -5,81 +5,60 @@
         <language>en</language>
         <item>
             <title>NotchDeck 1.0.0-preview.1</title>
-            <pubDate>Mon, 30 Nov 2026 06:52:01 +0000</pubDate>
+            <pubDate>Mon, 30 Nov 2026 06:53:41 +0000</pubDate>
             <sparkle:version>3</sparkle:version>
             <sparkle:shortVersionString>1.0.0-preview.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <sparkle:fullReleaseNotesLink>https://github.com/RonakShishangia/NotchDeck/releases/tag/v1.0.0-preview.1</sparkle:fullReleaseNotesLink>
-            <description sparkle:format="markdown"><![CDATA[**Preview build.** It isn't notarized by Apple yet, so macOS blocks it the first time you open it.
-Go to System Settings › Privacy & Security, click **Open Anyway**, then open NotchDeck again.
-Updates are signed and checked as usual, and later releases update it in place.
+            <description sparkle:format="markdown"><![CDATA[The first public build of NotchDeck: your MacBook notch, made liquid. Hover the notch and it melts open into a Liquid Glass control deck. Move away and it melts back.
 
-## New in this preview
+## Opening it the first time
 
-### Added
-- **In-app updates** with Sparkle 2:
-  - "Check for Updates…" in the menu bar menu.
-  - Automatic checks, which you can turn on or off in Settings › General.
-  - Updates found by a background check don't interrupt you; the menu offers "Update Available…" instead.
-- **Release pipeline:**
-  - Sparkle.framework is embedded and signed inside-out.
-  - Each DMG is signed with an EdDSA key, checked against the app's public key, and added to an appcast on GitHub Pages.
-  - Preview releases (`v<version>-preview.<n>` tags): ad-hoc signed and not notarized, for before a Developer ID exists.
-- **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
-  - The hero notch melts open like the app.
-  - The tabs are shown with the app's own renders.
-  - It's published from `site/` with GitHub Pages.
+This is a preview, and Apple hasn't notarized it yet, so macOS stops it the first time you open it:
 
-### Fixed
-- The log commands in the README and the bug report template now use `/usr/bin/log`, because in zsh `log` is a shell builtin.
+1. Download **NotchDeck-1.0.0-preview.1.dmg**, open it, and drag NotchDeck to Applications.
+2. Open NotchDeck. When macOS says it can't verify the app, click **Done**.
+3. Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway** next to NotchDeck. Confirm with your password or Touch ID.
 
-### Security and privacy
-- **New network requests:** the update check, which sends no personal data, and the update download. Both are HTTPS and go to GitHub.
-- **Privacy manifest:** declares the required-reason APIs Sparkle uses.
+You only do this once. Later versions arrive through **Check for Updates…** and install in place.
 
+## What's in it
 
-## NotchDeck 1.0.0
-
-### Added
-- **Notch panel:**
-  - Opens on hover over the notch, with ⌃⌥N, from the menu bar icon, or through the `notchdeck://` URL scheme.
-  - Shows on every Space, including full-screen apps, and never takes keyboard focus.
-- **Home:** now playing from Music and Spotify (artwork, seek, play/pause/skip), volume and mute, clock, battery, quick timer. Media keys are the fallback for other players.
-- **Apps:** switch, hide, quit and force quit running apps; pinned launchers; drop an app to pin it.
-- **Mirror:** live camera preview with a camera picker. The camera runs only while the tab is visible.
-- **Shelf:** park files in the notch, drag them out, open them, reveal them, or AirDrop them.
-- **AirDrop:**
-  - Shelf and AirDrop drop zones appear when files are dragged onto the notch.
-  - Quick send for the Shelf, the clipboard (text goes as a .txt file) or files chosen in Finder.
-  - "Receive" opens Finder's AirDrop window, and a pop-up confirms when a send finishes.
-- **Clipboard:** opt-in, in-memory history of the last 30 text copies. Items password managers mark as concealed are skipped.
+- **Home:** now playing from Music or Spotify with artwork and controls, plus volume, the clock, battery and a quick five-minute timer.
+- **Apps:** switch to, hide, quit or force quit running apps, and pin apps to use as a launcher.
+- **Mirror:** a live camera preview that runs only while the tab is open.
+- **Shelf:** drop files on the notch to park them, then drag them out wherever you need them.
+- **AirDrop:** drop files on the notch to send them, or send what's on your Shelf or clipboard.
+- **Clipboard:** an opt-in history of your last 30 text copies, kept in memory only.
 - **Tools:**
   - A timer with presets.
   - CPU, memory, battery and thermal meters.
   - Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off and Mission Control.
-- **In the closed notch:** music and timer indicators beside the camera; pop-ups for track changes, finished timers and AirDrop results.
-- **Liquid Glass:**
-  - System Liquid Glass material on macOS 26 and later, or a frosted blur on macOS 14–15.
-  - Rim light and a pointer-following light.
-  - A glass lens that slides between tabs, and buttons that squash when pressed.
-- **Melt transition:** the notch melts open (0.88 s) and closed (0.82 s) as molten or clear glass, and reverses smoothly when interrupted.
-- **Settings window:**
-  - General options and appearance (Liquid Glass, Clear Glass, Frosted, Solid).
-  - Melt colour.
-  - Permissions status, read without triggering any prompts.
-  - About.
-- **First launch:** a hint pointing at the notch.
-- **Accessibility:** Reduce Transparency and Reduce Motion are respected.
+- **While it's closed:**
+  - Album art and a level meter while music plays.
+  - A countdown while a timer runs.
+  - Short pop-ups when the track changes or an AirDrop finishes.
+- **Updates:** **Check for Updates…** is in the menu bar menu. You can turn automatic checks off in **Settings › General**.
 
-### Security and privacy
-- Hardened runtime with only the camera and Apple Events entitlements; Developer ID signing and notarization pipeline.
-- Privacy manifest; no tracking or analytics; nothing leaves the Mac except Spotify album artwork, fetched over HTTPS from Spotify's own servers.
+Press **⌃⌥N** to open the notch from anywhere. On macOS 26 and later the panel is Liquid Glass; on macOS 14 and 15 it's frosted.
 
-### Performance
-- No timers run while the notch is idle.
-- **Now playing:** updates come from the players' own change notifications.
-- **Mouse fallback:** the pointer is polled only while a mouse button is held.
-- **System stats:** sampled only while the notch is open.]]></description>
+## Privacy
+
+NotchDeck has no accounts, analytics or tracking. It goes online for only two things:
+
+- **Album art** for the song playing in Spotify.
+- **The update check,** which sends nothing about you.
+
+macOS asks before NotchDeck uses the camera or controls Music, Spotify or System Events. Read the [privacy policy](https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md).
+
+## Requirements and known limits
+
+- **Requirements:** macOS 14 Sonoma or later on Apple silicon. NotchDeck is made for MacBooks with a notch; other displays get a notch-shaped pill at the top of the screen.
+- **Other players:** now playing reads Music and Spotify directly. Other players, such as a browser, get media keys instead.
+- **Clipboard:** history records text only.
+- **Permissions after updates:** preview builds aren't signed with a Developer ID, so after an update macOS may ask again for camera, automation or accessibility access.
+
+See the [full changelog](https://github.com/RonakShishangia/NotchDeck/blob/main/CHANGELOG.md).]]></description>
             <enclosure url="https://github.com/RonakShishangia/NotchDeck/releases/download/v1.0.0-preview.1/NotchDeck-1.0.0-preview.1.dmg" length="2353746" type="application/octet-stream" sparkle:edSignature="/bJfHTwaub6Bgsx4taAZX36st41pHOGlDW1J9UYzozGcGKMXFzN2FjfTr8OXWdMKecFv+vsch/KEMzMq+FS+AQ=="/>
         </item>
     </channel>
