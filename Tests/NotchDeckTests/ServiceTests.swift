@@ -167,17 +167,20 @@ struct ClipboardTests {
         return (ClipboardStore(pasteboard: pasteboard), pasteboard)
     }
 
-    /// A solid image as PNG, or as TIFF like Preview and some browsers copy.
-    private func imageData(width: Int, height: Int, tiff: Bool = false) -> Data {
-        let context = CGContext(
-            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        context.setFillColor(CGColor(red: 0.95, green: 0.6, blue: 0.38, alpha: 1))
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        let image = context.makeImage()!
-        return tiff ? NSBitmapImageRep(cgImage: image).tiffRepresentation! : ClipImage.pngData(from: image)!
-    }
 }
+
+/// A solid image as PNG, or as TIFF like Preview and some browsers copy.
+private func imageData(width: Int, height: Int, tiff: Bool = false) -> Data {
+    let context = CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    context.setFillColor(CGColor(red: 0.95, green: 0.6, blue: 0.38, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    let image = context.makeImage()!
+    return tiff ? NSBitmapImageRep(cgImage: image).tiffRepresentation! : ClipImage.pngData(from: image)!
+}
+
+private let pngSignature: [UInt8] = [0x89, 0x50, 0x4E, 0x47]
 
 @Suite("AirDrop")
 struct AirDropTests {
@@ -188,6 +191,56 @@ struct AirDropTests {
     @Test func summaryCountsSeveralFiles() {
         let urls = (1...3).map { URL(fileURLWithPath: "/tmp/\($0).png") }
         #expect(AirDropService.summary(for: urls) == "3 files")
+    }
+
+    @Test func aCopiedImageIsOfferedAsAnImage() {
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("app.notchdeck.tests.\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+
+        pasteboard.clearContents()
+        let png = imageData(width: 40, height: 20)
+        pasteboard.setData(png, forType: .png)
+        #expect(ClipboardKind.detect(in: pasteboard) == .image)
+        #expect(ClipboardKind.imageData(in: pasteboard) == png)
+
+        pasteboard.clearContents()
+        pasteboard.setData(imageData(width: 40, height: 20, tiff: true), forType: .tiff)
+        #expect(ClipboardKind.detect(in: pasteboard) == .image)
+
+        // Text wins: cells copied from a spreadsheet carry a picture of themselves.
+        pasteboard.clearContents()
+        let cells = NSPasteboardItem()
+        cells.setString("Total 42", forType: .string)
+        cells.setData(imageData(width: 40, height: 20, tiff: true), forType: .tiff)
+        pasteboard.writeObjects([cells])
+        #expect(ClipboardKind.detect(in: pasteboard) == .text)
+
+        // Files win: a file copied in Finder also carries its icon.
+        pasteboard.clearContents()
+        let file = NSPasteboardItem()
+        file.setString(URL(fileURLWithPath: "/etc/hosts").absoluteString, forType: .fileURL)
+        file.setData(imageData(width: 32, height: 32, tiff: true), forType: .tiff)
+        pasteboard.writeObjects([file])
+        #expect(ClipboardKind.detect(in: pasteboard) == .files)
+    }
+
+    @Test func aCopiedImageIsWrittenAsAPNGFile() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("NotchDeckTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let png = imageData(width: 60, height: 40)
+        let fromPNG = try AirDropService.writeImage(png, in: folder, date: Date(timeIntervalSince1970: 0))
+        #expect(fromPNG.lastPathComponent.hasPrefix("Copied image "))
+        #expect(fromPNG.pathExtension == "png")
+        #expect(try Data(contentsOf: fromPNG) == png)
+
+        let fromTIFF = try AirDropService.writeImage(
+            imageData(width: 60, height: 40, tiff: true), in: folder, date: Date(timeIntervalSince1970: 60))
+        #expect(try Data(contentsOf: fromTIFF).starts(with: pngSignature))
+        #expect(fromTIFF != fromPNG)
+
+        #expect(throws: (any Error).self) { try AirDropService.writeImage(Data("not an image".utf8), in: folder, date: Date()) }
     }
 }
 

@@ -30,16 +30,18 @@ struct ClipImage: Equatable, @unchecked Sendable {
                 ] as CFDictionary)
         else { return nil }
 
-        if CGImageSourceGetType(source) as String? == UTType.png.identifier {
-            png = data
-        } else {
-            guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil), let encoded = Self.pngData(from: image) else {
-                return nil
-            }
-            png = encoded
-        }
+        guard let png = Self.pngData(from: data) else { return nil }
+        self.png = png
         pixelSize = CGSize(width: width, height: height)
         self.thumbnail = thumbnail
+    }
+
+    /// PNG bytes for copied image data: PNG is kept as it is, anything else (usually TIFF) is re-encoded.
+    static func pngData(from data: Data) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 0 else { return nil }
+        if CGImageSourceGetType(source) as String? == UTType.png.identifier { return data }
+        guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        return pngData(from: image)
     }
 
     static func pngData(from image: CGImage) -> Data? {
