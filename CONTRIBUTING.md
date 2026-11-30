@@ -4,6 +4,7 @@
 
 - **Toolchain:** Xcode 26 or later, with the command-line tools selected (`xcode-select -p`).
 - **First run:** `make help` lists every command; `make run` builds and launches the app.
+- **Claude Code:** [CLAUDE.md](CLAUDE.md) has the commands and rules for the repo. `.claude/settings.json` allows the routine commands, and formats each Swift file after Claude edits it. Put personal settings in `.claude/settings.local.json`, which git ignores.
 
 The only third-party dependency is [Sparkle](https://sparkle-project.org), for in-app updates. Don't add another unless it's clearly worth its cost, and discuss it first.
 

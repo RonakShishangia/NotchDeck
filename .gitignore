@@ -20,3 +20,7 @@ xcuserdata/
 *.mobileprovision
 .env
 sparkle-private-key*
+
+# Claude Code: personal settings and notes stay local (shared ones are .claude/settings.json and CLAUDE.md)
+.claude/settings.local.json
+CLAUDE.local.md
