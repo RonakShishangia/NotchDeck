@@ -138,7 +138,7 @@ Keep every claim in the film to this list.
 - **Mirror:** a live camera preview. The camera runs only while this tab is open.
 - **Shelf:** park files in the notch, drag them out anywhere, or AirDrop them.
 - **AirDrop:** drag files onto the notch to get Shelf and AirDrop drop zones. You can also send the Shelf, whatever you copied, or files picked in Finder. macOS's own picker chooses the device.
-- **Clipboard:** opt-in history of the last 30 text copies, kept in memory only. Items that password managers mark as concealed are skipped.
+- **Clipboard:** opt-in history of the last 30 things you copy, text and images (up to 10 images), kept in memory only. Items that password managers mark as concealed are skipped.
 - **Tools:** a timer, CPU/memory/battery meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off and Mission Control.
 - **Look:** liquid glass on macOS 26 and later, a frosted blur on earlier versions, plus Clear and Solid options. Reduce Transparency and Reduce Motion are respected.
 
