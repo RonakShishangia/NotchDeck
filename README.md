@@ -116,7 +116,11 @@ make site        # build the launch page into build/site
 
    This produces `build/NotchDeck-<version>.dmg`. It's signed with the hardened runtime and a secure timestamp, notarized, stapled, and checked with `spctl`. The build number is the git commit count.
 
-4. **Or let CI do it:** push a tag `v<version>`. [.github/workflows/release.yml](.github/workflows/release.yml) builds, notarizes and publishes the DMG to a GitHub release, signs it for Sparkle, and adds it to the appcast on GitHub Pages. It needs the repository secrets listed at the top of that file.
+4. **Or let CI do it:** push a tag `v<version>`. [.github/workflows/release.yml](.github/workflows/release.yml) builds, notarizes and publishes the DMG to a GitHub release, signs it for Sparkle, and adds it to the appcast on GitHub Pages. It needs the repository secrets listed at the top of that file. To upload them all at once, export the Developer ID certificate from Keychain Access as a `.p12`, then run:
+
+   ```bash
+   Scripts/set-release-secrets.sh DeveloperID.p12 AuthKey_<KEYID>.p8 <issuer-id>
+   ```
 
 5. **Preview releases, before a Developer ID exists:** push a tag `v<version>-preview.<n>`, for example `v1.0.0-preview.1`. The workflow builds an ad-hoc signed DMG, publishes it as a GitHub prerelease, and adds it to the appcast. It isn't notarized, so the first time people open it macOS blocks it until they click **Open Anyway** in System Settings › Privacy & Security. Only `SPARKLE_ED_PRIVATE_KEY` is needed. Once a full release exists, preview tags are refused, so nobody gets updated from a notarized build to a preview. Previews update to later full releases in place. To build one locally:
 
