@@ -32,9 +32,11 @@ private struct GeneralSettings: View {
             }
             Section {
                 Toggle("Keep clipboard history", isOn: $clipboard.isEnabled)
-                Text("The last 30 pieces of copied text, kept in memory only. Items password managers mark as concealed are skipped.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "The last 30 things you copy, including up to 10 images, kept in memory only. Items password managers mark as concealed are skipped."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             Section {
                 LabeledContent("Toggle the notch") {

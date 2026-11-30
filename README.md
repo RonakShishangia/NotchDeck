@@ -15,7 +15,7 @@
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
-| **Clipboard** | Opt-in history of the last 30 text copies, kept in memory only. Items password managers mark as concealed are skipped |
+| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
 
 **In the closed notch:**
@@ -205,4 +205,4 @@ build.sh       Build, embed and sign Sparkle, package, notarize · Makefile wrap
 
 - **Now playing:** supports Music and Spotify directly. Since macOS 15.4, apps can't read system-wide now-playing info, so other players get media keys instead.
 - **Lock Screen:** uses a private login-framework call, and falls back to sleeping the display. This is one reason the app isn't Mac App Store–compatible.
-- **Clipboard history:** only records text.
+- **Clipboard history:** records plain text and images (PNG and TIFF), up to 10 images at a time. Formatting, and other kinds of content such as PDFs, aren't kept.
