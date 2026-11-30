@@ -24,7 +24,7 @@ jobs:
     runs-on: macos-15 # sips converts the renders; no Xcode needed
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Build the page
         run: Scripts/build-site.sh "$RUNNER_TEMP/site"
