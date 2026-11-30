@@ -107,7 +107,7 @@ make site        # build the launch page into build/site
    xcrun notarytool store-credentials notchdeck --apple-id <apple-id> --team-id <TEAMID>
    ```
 
-2. **Version:** bump [VERSION](VERSION) and add a [CHANGELOG](CHANGELOG.md) entry.
+2. **Version:** bump [VERSION](VERSION) and add a [CHANGELOG](CHANGELOG.md) entry. For the release page and Sparkle's update window, write notes for people installing the app in `release-notes/v<version>.md` (see [release-notes/](release-notes/)). Without that file, the workflow uses the CHANGELOG section.
 3. **Build:**
 
    ```bash

@@ -115,8 +115,15 @@ jobs:
           MARKETING_VERSION: ${{ env.VERSION }}
         run: ./build.sh --preview
 
-      - name: Release notes from CHANGELOG.md
+      # release-notes/<tag>.md, written for people installing the app, wins. Without one, the notes are the
+      # matching CHANGELOG.md section (and, for a preview, the Unreleased section with how to open it).
+      - name: Release notes
         run: |
+          notes="$RUNNER_TEMP/notes.md"
+          if [ -f "release-notes/$GITHUB_REF_NAME.md" ]; then
+            cp "release-notes/$GITHUB_REF_NAME.md" "$notes"
+            exit 0
+          fi
           section() {
             awk -v v="$1" '
               $0 ~ "^## \\[" v "\\]" { found = 1; next }
@@ -124,7 +131,6 @@ jobs:
               found { print }
             ' CHANGELOG.md
           }
-          notes="$RUNNER_TEMP/notes.md"
           : > "$notes"
           if [ "$PREVIEW" = true ]; then
             {
