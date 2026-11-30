@@ -101,6 +101,44 @@ make site        # build the launch page into build/site
 
 ## Release
 
+### Branches and versions
+
+| Branch | What it's for |
+| --- | --- |
+| `main` | Where all work lands, through pull requests. The launch page is published from here. |
+| `release/<major>.<minor>` | One per version line, for example `release/1.0` for 1.0.0, its previews and 1.0.x fixes. Every release tag is cut from it. |
+| `fix/…`, `feat/…`, `docs/…` | Short-lived branches for pull requests into `main`. GitHub deletes them once they're merged. |
+| `gh-pages` | The published launch page and `appcast.xml`. Only the workflows write to it. |
+
+`main` and every `release/*` branch are protected: changes arrive through pull requests, CI must pass, and force pushes and deletion are blocked. Tags are `v<version>`, such as `v1.0.0` or `v1.0.0-preview.3`.
+
+**Shipping from a release branch:**
+
+1. **Land the work on `main`,** with a CHANGELOG entry and the notes in `release-notes/v<version>.md`.
+2. **Update the release branch:** open a pull request from `main` into `release/<major>.<minor>`, and merge it with **Create a merge commit**. If `main` has already moved on to the next version line, cherry-pick just the fix into a branch and open the pull request from that instead.
+3. **Tag the head of the release branch:**
+
+   ```bash
+   git fetch origin
+   git tag -a v1.0.0-preview.3 -m "NotchDeck 1.0.0-preview.3" origin/release/1.0
+   git push origin v1.0.0-preview.3
+   ```
+
+**Starting a new version line:** bump [VERSION](VERSION) on `main`, then create its branch from `main`. The branch rules apply to it straight away:
+
+```bash
+git push origin origin/main:refs/heads/release/1.1
+```
+
+**Two checks guard every release.** [release.yml](.github/workflows/release.yml) refuses:
+
+- **A tag that isn't on its version's release branch,** for example a 1.0 tag that isn't on `release/1.0`.
+- **A build number that isn't higher than every build already in the appcast.**
+
+Sparkle offers whichever update has the highest build number (`CFBundleVersion`, the git commit count), whatever its version. So only the newest version line receives updates.
+
+### Building and publishing
+
 1. **One-time setup:** install a *Developer ID Application* certificate, then store notarization credentials:
 
    ```bash
@@ -116,13 +154,13 @@ make site        # build the launch page into build/site
 
    This produces `build/NotchDeck-<version>.dmg`. It's signed with the hardened runtime and a secure timestamp, notarized, stapled, and checked with `spctl`. The build number is the git commit count.
 
-4. **Or let CI do it:** push a tag `v<version>`. [.github/workflows/release.yml](.github/workflows/release.yml) builds, notarizes and publishes the DMG to a GitHub release, signs it for Sparkle, and adds it to the appcast on GitHub Pages. It needs the repository secrets listed at the top of that file. To upload them all at once, export the Developer ID certificate from Keychain Access as a `.p12`, then run:
+4. **Or let CI do it:** push a tag `v<version>` from the release branch (see [Branches and versions](#branches-and-versions)). [.github/workflows/release.yml](.github/workflows/release.yml) builds, notarizes and publishes the DMG to a GitHub release, signs it for Sparkle, and adds it to the appcast on GitHub Pages. It needs the repository secrets listed at the top of that file. To upload them all at once, export the Developer ID certificate from Keychain Access as a `.p12`, then run:
 
    ```bash
    Scripts/set-release-secrets.sh DeveloperID.p12 AuthKey_<KEYID>.p8 <issuer-id>
    ```
 
-5. **Preview releases, before a Developer ID exists:** push a tag `v<version>-preview.<n>`, for example `v1.0.0-preview.1`. The workflow builds an ad-hoc signed DMG, publishes it as a GitHub prerelease, and adds it to the appcast. It isn't notarized, so the first time people open it macOS blocks it until they click **Open Anyway** in System Settings › Privacy & Security. Only `SPARKLE_ED_PRIVATE_KEY` is needed. Once a full release exists, preview tags are refused, so nobody gets updated from a notarized build to a preview. Previews update to later full releases in place. To build one locally:
+5. **Preview releases, before a Developer ID exists:** push a tag `v<version>-preview.<n>` from the release branch, for example `v1.0.0-preview.3`. The workflow builds an ad-hoc signed DMG, publishes it as a GitHub prerelease, and adds it to the appcast. It isn't notarized, so the first time people open it macOS blocks it until they click **Open Anyway** in System Settings › Privacy & Security. Only `SPARKLE_ED_PRIVATE_KEY` is needed. Once a full release exists, preview tags are refused, so nobody gets updated from a notarized build to a preview. Previews update to later full releases in place. To build one locally:
 
    ```bash
    MARKETING_VERSION=1.0.0-preview.1 ./build.sh --preview
@@ -171,7 +209,7 @@ swift Scripts/appcast.swift --appcast <gh-pages checkout>/appcast.xml --app buil
 
 Upload the DMG to the release before you push the appcast.
 
-**Build numbers:** Sparkle orders releases by `CFBundleVersion`, the git commit count. Always release from the same branch so it only grows.
+**Build numbers:** Sparkle orders releases by `CFBundleVersion`, the git commit count of the tagged commit, not by version. The release workflow refuses a build that isn't higher than the newest one in the appcast (see [Branches and versions](#branches-and-versions)).
 
 ### Launch page
 

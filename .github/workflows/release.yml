@@ -6,6 +6,9 @@
 #                           notarized, so macOS asks people to confirm opening it. Previews are refused once a
 #                           full release exists, so nobody is ever updated from a notarized build to a preview.
 #
+# Tags are cut from the version line's release branch: v1.0.0 and v1.0.0-preview.<n> from release/1.0. See the
+# README's Release section.
+#
 # Repository secrets:
 #   SPARKLE_ED_PRIVATE_KEY      the EdDSA private key that signs updates: the one line in the file written by
 #                               `generate_keys -x <file>`. Its public key is SUPublicEDKey in Resources/Info.plist.
@@ -59,6 +62,25 @@ jobs:
             echo "PREVIEW=$preview"
             echo "DMG=build/NotchDeck-$tag.dmg"
           } >> "$GITHUB_ENV"
+
+      # Sparkle offers whichever update has the highest build number (the git commit count), whatever its
+      # version, so a build that doesn't outnumber everything in the appcast would never reach installed copies.
+      - name: Check the release branch and build number
+        run: |
+          branch="release/${BASE_VERSION%.*}"
+          if ! git branch -r --contains "$GITHUB_SHA" | grep -qx "  origin/$branch"; then
+            echo "::error::Tag $GITHUB_REF_NAME must be on $branch. Bring that branch up to date from main, then tag its head."
+            exit 1
+          fi
+          build="$(git rev-list --count HEAD)"
+          newest="$(git show origin/gh-pages:appcast.xml 2>/dev/null \
+            | sed -n 's:.*<sparkle\:version>\([0-9]*\)</sparkle\:version>.*:\1:p' | sort -n | tail -1)"
+          if [ -n "$newest" ] && [ "$build" -le "$newest" ]; then
+            echo "::error::Build $build isn't newer than build $newest in the appcast, so installed copies wouldn't be offered it."
+            exit 1
+          fi
+          echo "Releasing build $build from $branch (newest in the appcast: ${newest:-none})"
+          echo "BUILD_NUMBER=$build" >> "$GITHUB_ENV"
 
       - name: Refuse a preview after a full release
         if: env.PREVIEW == 'true'

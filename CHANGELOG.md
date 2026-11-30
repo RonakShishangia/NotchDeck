@@ -14,6 +14,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - Each DMG is signed with an EdDSA key, checked against the app's public key, and added to an appcast on GitHub Pages.
   - Preview releases (`v<version>-preview.<n>` tags): ad-hoc signed and not notarized, for before a Developer ID exists.
   - Release notes written for users come from `release-notes/<tag>.md`, with the CHANGELOG as the fallback.
+  - Release branches: each version line ships from `release/<major>.<minor>`, starting with `release/1.0`. The workflow refuses a tag that isn't on its release branch, and a build that isn't newer than every build in the appcast. CI also runs on release branches.
 - **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
   - The hero notch melts open like the app.
   - The tabs are shown with the app's own renders.
