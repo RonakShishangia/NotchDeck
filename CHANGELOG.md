@@ -12,7 +12,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 - **Release pipeline:**
   - Sparkle.framework is embedded and signed inside-out.
   - Each DMG is signed with an EdDSA key, checked against the app's public key, and added to an appcast on GitHub Pages.
-
+  - Preview releases (`v<version>-preview.<n>` tags): ad-hoc signed and not notarized, for before a Developer ID exists.
 - **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
   - The hero notch melts open like the app.
   - The tabs are shown with the app's own renders.

@@ -11,6 +11,10 @@ Please report vulnerabilities privately, not in a public issue. Use the reposito
 ## Security model
 
 - **Code signing:** releases are signed with Developer ID, use the **hardened runtime** with a secure timestamp, and are **notarized** by Apple. Gatekeeper verifies them on first launch.
+- **Preview builds** (GitHub prereleases named `-preview.<n>`) are the exception, published before a Developer ID exists:
+  - **Signing:** ad-hoc signed and not notarized, so macOS asks before opening them.
+  - **Library validation:** off, as in every ad-hoc build.
+  - **Updates:** still EdDSA-signed and verified by Sparkle.
 - **Entitlements:** only two.
   - `com.apple.security.device.camera`, for the Mirror tab.
   - `com.apple.security.automation.apple-events`, for Music, Spotify and System Events.

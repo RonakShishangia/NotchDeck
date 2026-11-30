@@ -203,19 +203,29 @@ for (const tab of tabs) {
 
 // ── Download buttons ─────────────────────────────────────────────────────────────────────────
 // The release list (not /releases/latest) answers 200 with an empty list before the first release.
-fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, { headers: { Accept: "application/vnd.github+json" } })
+// A full release wins; before there is one, the newest preview is offered with how to open it.
+const dmgOf = (release) => release?.assets?.find((asset) => asset.name.endsWith(".dmg"));
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=20`, { headers: { Accept: "application/vnd.github+json" } })
   .then((response) => (response.ok ? response.json() : []))
   .then((releases) => {
-    const release = releases.find((candidate) => !candidate.draft && !candidate.prerelease);
-    const dmg = release?.assets?.find((asset) => asset.name.endsWith(".dmg"));
+    const published = releases.filter((candidate) => !candidate.draft && dmgOf(candidate));
+    const release = published.find((candidate) => !candidate.prerelease) ?? published[0];
+    const dmg = dmgOf(release);
     const links = document.querySelectorAll("[data-download]");
     const notes = document.querySelectorAll("[data-download-note]");
     if (dmg) {
       const version = release.tag_name.replace(/^v/, "");
       links.forEach((link) => {
         link.href = dmg.browser_download_url;
-        link.textContent = `Download NotchDeck ${version}`;
+        link.textContent = release.prerelease ? `Download preview ${version}` : `Download NotchDeck ${version}`;
       });
+      if (release.prerelease) {
+        notes.forEach((note) => {
+          note.textContent =
+            "Free for macOS 14 and later on Apple silicon. This preview isn't notarized yet: the first time you open it, " +
+            "go to System Settings, Privacy & Security, and click Open Anyway.";
+        });
+      }
       return;
     }
     links.forEach((link) => {

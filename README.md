@@ -118,6 +118,12 @@ make site        # build the launch page into build/site
 
 4. **Or let CI do it:** push a tag `v<version>`. [.github/workflows/release.yml](.github/workflows/release.yml) builds, notarizes and publishes the DMG to a GitHub release, signs it for Sparkle, and adds it to the appcast on GitHub Pages. It needs the repository secrets listed at the top of that file.
 
+5. **Preview releases, before a Developer ID exists:** push a tag `v<version>-preview.<n>`, for example `v1.0.0-preview.1`. The workflow builds an ad-hoc signed DMG, publishes it as a GitHub prerelease, and adds it to the appcast. It isn't notarized, so the first time people open it macOS blocks it until they click **Open Anyway** in System Settings › Privacy & Security. Only `SPARKLE_ED_PRIVATE_KEY` is needed. Once a full release exists, preview tags are refused, so nobody gets updated from a notarized build to a preview. Previews update to later full releases in place. To build one locally:
+
+   ```bash
+   MARKETING_VERSION=1.0.0-preview.1 ./build.sh --preview
+   ```
+
 **Distribution is direct download (Developer ID), not the Mac App Store.** The App Sandbox would block controlling other apps, media keys and the Lock Screen call.
 
 ### In-app updates

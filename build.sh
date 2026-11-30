@@ -7,6 +7,8 @@
 #   ./build.sh --release        Developer ID signed + hardened runtime → build/NotchDeck-<version>.dmg,
 #                               notarized and stapled
 #   ./build.sh --release --no-notarize   Same, but skip notarization (for testing the pipeline)
+#   ./build.sh --preview        Ad-hoc signed, NOT notarized → build/NotchDeck-<version>.dmg, for preview
+#                               releases before a Developer ID exists. macOS asks users to confirm opening it.
 #
 # Release environment:
 #   DEVELOPER_ID     Signing identity, e.g. "Developer ID Application: Your Name (TEAMID)".
@@ -16,6 +18,8 @@
 #   or, for CI, an App Store Connect API key:
 #   NOTARY_KEY_PATH, NOTARY_KEY_ID, NOTARY_ISSUER
 #   BUILD_NUMBER     Overrides the build number (defaults to the git commit count, else a timestamp).
+#   MARKETING_VERSION  Overrides the version shown to users and in the DMG name (defaults to VERSION),
+#                    e.g. 1.0.0-preview.1.
 #
 # Releases also need SUFeedURL and SUPublicEDKey set in Resources/Info.plist (README › Release › In-app updates).
 # Sparkle.framework is embedded in Contents/Frameworks and signed inside-out before the app.
@@ -26,20 +30,22 @@ APP_NAME="NotchDeck"
 BUILD_DIR="build"
 APP="$BUILD_DIR/$APP_NAME.app"
 ENTITLEMENTS="Resources/NotchDeck.entitlements"
-VERSION="$(tr -d '[:space:]' < VERSION)"
+VERSION="${MARKETING_VERSION:-$(tr -d '[:space:]' < VERSION)}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || date +%Y%m%d%H%M)}"
 
 RELEASE=false
+PREVIEW=false
 NOTARIZE=true
 INSTALL=false
 RUN=false
 for arg in "$@"; do
   case "$arg" in
     --release) RELEASE=true ;;
+    --preview) PREVIEW=true ;;
     --no-notarize) NOTARIZE=false ;;
     --install) INSTALL=true ;;
     --run) RUN=true ;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (see --help)" >&2; exit 1 ;;
   esac
 done
@@ -47,8 +53,12 @@ done
 step() { printf '\033[1m› %s\033[0m\n' "$1"; }
 fail() { printf '\033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 
+PACKAGE=false
+if $RELEASE || $PREVIEW; then PACKAGE=true; fi
+if $RELEASE && $PREVIEW; then fail "Use --release or --preview, not both."; fi
+
 # --- Release preflight: Sparkle must point at a real feed and key ----------------------------
-if $RELEASE; then
+if $PACKAGE; then
   FEED_URL="$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' Resources/Info.plist 2>/dev/null || true)"
   ED_KEY="$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' Resources/Info.plist 2>/dev/null || true)"
   [[ "$FEED_URL" == https://* && "$FEED_URL" != *OWNER* ]] \
@@ -100,6 +110,9 @@ if $RELEASE; then
   IDENTITY="${DEVELOPER_ID:-$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Developer ID Application" | sed -E 's/.*"(.*)"/\1/' || true)}"
   [ -n "$IDENTITY" ] || fail "No Developer ID Application identity found. Install one or set DEVELOPER_ID."
   TIMESTAMP="--timestamp"
+elif $PREVIEW; then
+  IDENTITY="-" # an Apple Development signature wouldn't open on other Macs either
+  TIMESTAMP="--timestamp=none"
 else
   IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Apple Development" | sed -E 's/.*"(.*)"/\1/' || true)"
   IDENTITY="${IDENTITY:--}"
@@ -126,8 +139,8 @@ sign "$SPARKLE"
 sign --entitlements "$APP_ENTITLEMENTS" "$APP"
 codesign --verify --deep --strict --verbose=1 "$APP" 2>&1 | sed 's/^/  /'
 
-# --- Release: DMG, notarization, stapling ----------------------------------------------------
-if $RELEASE; then
+# --- Release or preview: DMG; releases are also signed, notarized and stapled -------------------
+if $PACKAGE; then
   DMG="$BUILD_DIR/$APP_NAME-$VERSION.dmg"
   step "Creating $DMG"
   STAGING="$(mktemp -d)"
@@ -136,9 +149,11 @@ if $RELEASE; then
   ln -s /Applications "$STAGING/Applications"
   rm -f "$DMG"
   hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING" -ov -format UDZO "$DMG" >/dev/null
-  codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+  if $RELEASE; then
+    codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+  fi
 
-  if $NOTARIZE; then
+  if $RELEASE && $NOTARIZE; then
     if [ -n "${NOTARY_PROFILE:-}" ]; then
       NOTARY_AUTH=(--keychain-profile "$NOTARY_PROFILE")
     elif [ -n "${NOTARY_KEY_PATH:-}" ] && [ -n "${NOTARY_KEY_ID:-}" ] && [ -n "${NOTARY_ISSUER:-}" ]; then
