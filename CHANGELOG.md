@@ -5,6 +5,23 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Pinned clips** in the Clipboard tab:
+  - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.
+  - Click a pin to copy it. Clear never removes pins, and new copies never push them out; right-click › Unpin removes one.
+  - Pins still show when clipboard history is off.
+  - **Remember pinned clips** (Settings › General, on by default) saves only the pins in `~/Library/Application Support/NotchDeck/Pins`, so they survive quitting. Turning it off deletes that folder.
+- **The Home tile shows what's playing in other apps:**
+  - When a browser or another app plays sound, the tile says "Playing in Chrome" with the app's icon, instead of "Nothing playing".
+  - It reads only which app is making sound, from macOS audio, with no permission. It never reads titles or web addresses.
+  - Whatever started playing most recently takes the tile after two seconds. A stopped app keeps it for 10 minutes or until it quits, and "‹ Spotify" puts your music back.
+  - Calls and meetings (FaceTime, Zoom, Teams and others, or any app using the microphone) never take the tile.
+  - Play/pause sends the media key, then checks that the app's sound changed. If it didn't, the button is removed and "Open Chrome" stays.
+  - The closed notch shows the app's icon and a white level meter, with no title.
+  - New Media tab in Settings to turn it off.
+- **Live video in the notch** (opt-in, Settings › Media):
+  - While the notch is open on Home, the tile shows the playing app's window live, cropped automatically to the part that's moving, which is the video.
+  - It needs Screen Recording, captures only while you're looking at Home, and stops when the notch closes or you switch tabs. Nothing is recorded, saved or sent, and the closed notch never shows video.
+  - Protected video, such as Netflix, shows black.
 - **In-app updates** with Sparkle 2:
   - "Check for Updates…" in the menu bar menu.
   - Automatic checks, which you can turn on or off in Settings › General.
@@ -18,6 +35,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 - **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
   - The hero notch melts open like the app.
   - The tabs are shown with the app's own renders.
+  - Redesigned with a dusk atmosphere and molten light. The navigation is shaped like the closed notch and drops in as you scroll. Liquid Glass panels hold the tabs and privacy facts, and the closed-notch moments are cropped to the notch so they read at full size. The type is the system font, with no web fonts to download.
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed

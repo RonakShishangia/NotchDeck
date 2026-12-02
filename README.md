@@ -10,12 +10,12 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), system volume and mute, clock, battery, quick 5-minute timer |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
-| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Items password managers mark as concealed are skipped |
+| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
 
 **In the closed notch:**
@@ -75,6 +75,7 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Automation › Music / Spotify | Reading the current track; play, pause, skip, seek |
 | Automation › System Events | Dark Mode toggle |
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
+| Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development
 
@@ -213,7 +214,7 @@ Upload the DMG to the release before you push the appcast.
 
 ### Launch page
 
-The website lives in [site/](site/) (HTML, CSS, JS and the Fraunces font). [Scripts/build-site.sh](Scripts/build-site.sh) adds web-sized copies of the renders in `media/`. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
+The website lives in [site/](site/) (HTML, CSS and JS; type is the system font, so there are no web fonts). [Scripts/build-site.sh](Scripts/build-site.sh) adds web-sized copies of the renders in `media/`. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
 
 ## Project layout
 
@@ -241,6 +242,6 @@ build.sh       Build, embed and sign Sparkle, package, notarize · Makefile wrap
 
 ## Known limitations
 
-- **Now playing:** supports Music and Spotify directly. Since macOS 15.4, apps can't read system-wide now-playing info, so other players get media keys instead.
+- **Now playing:** supports Music and Spotify in full detail. Since macOS 15.4, apps can't read system-wide now-playing info, so for other players the tile shows only which app is playing, and play/pause uses the media key.
 - **Lock Screen:** uses a private login-framework call, and falls back to sleeping the display. This is one reason the app isn't Mac App Store–compatible.
 - **Clipboard history:** records plain text and images (PNG and TIFF), up to 10 images at a time. Formatting, and other kinds of content such as PDFs, aren't kept.

@@ -8,9 +8,14 @@ struct ClipboardView: View {
 
     var body: some View {
         if !clipboard.isEnabled {
-            enablePrompt
+            // Pins are useful on their own, so they stay even with the history off.
+            VStack(alignment: .leading, spacing: 8) {
+                if !clipboard.pins.isEmpty { PinnedRow(copiedID: $copiedID) }
+                enablePrompt
+            }
         } else {
             VStack(alignment: .leading, spacing: 8) {
+                if !clipboard.pins.isEmpty { PinnedRow(copiedID: $copiedID) }
                 HStack(spacing: 6) {
                     SectionLabel(title: "Clipboard history")
                     Label("Passwords are never saved", systemImage: "lock.fill")
@@ -28,10 +33,10 @@ struct ClipboardView: View {
                 if clipboard.items.isEmpty {
                     VStack(spacing: 6) {
                         Image(systemName: "doc.on.clipboard").font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.secondary)
-                        Text(clipboard.isPaused ? "Paused — new copies aren't recorded." : "Copy text or an image and it shows up here.")
+                        Text(emptyMessage)
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Theme.secondary)
-                        if !clipboard.isPaused {
+                        if !clipboard.isPaused && !(clipboard.wasCleared && !clipboard.pins.isEmpty) {
                             // Screenshots are saved as files by default, so they never reach the clipboard.
                             Text("To copy a screenshot instead of saving it, press ⌃⇧⌘4.")
                                 .font(.system(size: 11))
@@ -43,24 +48,19 @@ struct ClipboardView: View {
                     AdaptiveScroll(axis: .vertical) {
                         LazyVGrid(columns: columns, spacing: 8) {
                             ForEach(clipboard.items) { item in
-                                ClipCard(item: item, copied: copiedID == item.id) {
-                                    clipboard.copy(item)
-                                    copiedID = clipboard.items.first?.id
-                                    let id = copiedID
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                                        if copiedID == id { copiedID = nil }
-                                    }
-                                }
-                                .contextMenu {
-                                    Button("Copy") { clipboard.copy(item) }
-                                    Button("Remove") { clipboard.remove(item) }
-                                }
+                                HistoryCard(item: item, copiedID: $copiedID)
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    private var emptyMessage: String {
+        if clipboard.isPaused { return "Paused — new copies aren't recorded." }
+        if clipboard.wasCleared && !clipboard.pins.isEmpty { return "Cleared. Your pins are still here." }
+        return "Copy text or an image and it shows up here."
     }
 
     private var enablePrompt: some View {
@@ -96,6 +96,139 @@ struct ClipboardView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
+    }
+}
+
+/// "Pinned" and one row of chips, newest pin first, scrolling sideways when there are more than fit.
+private struct PinnedRow: View {
+    @EnvironmentObject var clipboard: ClipboardStore
+    @Binding var copiedID: UUID?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                SectionLabel(title: "Pinned")
+                Text("\(clipboard.pins.count) of \(ClipboardStore.pinLimit)")
+                    .font(.system(size: 9))
+                    .foregroundStyle(Theme.tertiary)
+                    .monospacedDigit()
+            }
+            .fixedSize()
+            AdaptiveScroll(axis: .horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(clipboard.pins) { pin in
+                        PinChip(pin: pin, copied: copiedID == pin.id) {
+                            clipboard.copyPin(pin)
+                            copiedID = pin.id
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                                if copiedID == pin.id { copiedID = nil }
+                            }
+                        }
+                        .contextMenu {
+                            Button("Copy") { clipboard.copyPin(pin) }
+                            Button("Unpin") { clipboard.unpin(pin) }
+                        }
+                    }
+                }
+            }
+        }
+        .frame(height: 30)
+    }
+}
+
+private struct PinChip: View {
+    let pin: ClipItem
+    let copied: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: copied ? "checkmark" : "pin.fill")
+                    .font(.system(size: 8.5, weight: .bold))
+                    .foregroundStyle(Theme.accent)
+                if case .image(let image) = pin.content {
+                    Image(decorative: image.thumbnail, scale: 2)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 26, height: 18)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    Text("Image").font(.system(size: 11)).lineLimit(1)
+                } else {
+                    Text(pin.preview).font(.system(size: 11)).lineLimit(1)
+                }
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 10)
+            .frame(maxWidth: 170, minHeight: 28, maxHeight: 28)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.accent.opacity(copied ? 0.22 : 0.12)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Theme.accent.opacity(copied ? 0.9 : 0.4), lineWidth: 1)
+            )
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        .buttonStyle(PressableStyle())
+        .help(copied ? "Copied" : "Click to copy")
+    }
+}
+
+/// A history card with a pin button that appears on hover, and stays filled while the clip is pinned.
+private struct HistoryCard: View {
+    @EnvironmentObject var clipboard: ClipboardStore
+    let item: ClipItem
+    @Binding var copiedID: UUID?
+    @State private var isHovering = false
+
+    private var isPinned: Bool { clipboard.isPinned(item) }
+
+    var body: some View {
+        ClipCard(item: item, copied: copiedID == item.id) {
+            clipboard.copy(item)
+            copiedID = clipboard.items.first?.id
+            let id = copiedID
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                if copiedID == id { copiedID = nil }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if isHovering || isPinned { pinButton.padding(6) }
+        }
+        .onHover { isHovering = $0 }
+        .contextMenu {
+            Button("Copy") { clipboard.copy(item) }
+            if isPinned {
+                Button("Unpin") { clipboard.unpin(item) }
+            } else {
+                Button(clipboard.isPinnedFull ? "Pin (Pinned is full)" : "Pin") { clipboard.pin(item) }
+                    .disabled(!clipboard.canPin(item))
+            }
+            Divider()
+            Button("Remove") { clipboard.remove(item) }
+        }
+    }
+
+    private var pinButton: some View {
+        Button {
+            if isPinned { clipboard.unpin(item) } else { clipboard.pin(item) }
+        } label: {
+            Image(systemName: isPinned ? "pin.fill" : "pin")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(isPinned ? Color.black : Color.white)
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(isPinned ? Theme.accent : Color.white.opacity(0.16)))
+        }
+        .buttonStyle(PressableStyle())
+        .disabled(!isPinned && !clipboard.canPin(item))
+        .opacity(!isPinned && !clipboard.canPin(item) ? 0.4 : 1)
+        .help(helpText)
+        .accessibilityLabel(isPinned ? "Unpin" : "Pin")
+    }
+
+    private var helpText: String {
+        if isPinned { return "Unpin" }
+        if clipboard.isPinnedFull { return "Pinned is full (\(ClipboardStore.pinLimit)). Unpin one to pin this." }
+        if !clipboard.canPin(item) { return "This image is too large to pin." }
+        return "Pin"
     }
 }
 

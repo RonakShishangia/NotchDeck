@@ -146,7 +146,12 @@ struct CollapsedView: View {
     @ViewBuilder private var leading: some View {
         switch model.liveActivity {
         case .media:
-            ArtworkView(image: media.artwork, size: 22, corner: 6)
+            if media.otherApp != nil {
+                // Another app: its icon only. No title beside the camera, where screen shares can see it.
+                AppIconView(image: media.otherAppIcon, size: 22)
+            } else {
+                ArtworkView(image: media.artwork, size: 22, corner: 6)
+            }
         case .timer:
             Image(systemName: "timer")
                 .font(.system(size: 13, weight: .semibold))
@@ -159,7 +164,11 @@ struct CollapsedView: View {
     @ViewBuilder private var trailing: some View {
         switch model.liveActivity {
         case .media:
-            EqualizerBars(isAnimating: media.nowPlaying?.isPlaying ?? false, height: 14, barWidth: 2.5)
+            if let app = media.otherApp {
+                EqualizerBars(isAnimating: app.isPlaying, color: .white, height: 14, barWidth: 2.5)
+            } else {
+                EqualizerBars(isAnimating: media.nowPlaying?.isPlaying ?? false, height: 14, barWidth: 2.5)
+            }
         case .timer:
             Text(timer.remainingText)
                 .font(.rounded(12.5))
