@@ -39,6 +39,14 @@ private struct GeneralSettings: View {
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                Toggle("Remember pinned clips", isOn: $clipboard.remembersPins)
+                Text(
+                    clipboard.remembersPins
+                        ? "Saves only your pins on this Mac, so they're still there after NotchDeck quits. The history is never saved."
+                        : "Pins stay in memory until NotchDeck quits. Nothing from the clipboard is saved."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             Section {
                 LabeledContent("Toggle the notch") {

@@ -11,6 +11,7 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Which app is playing sound | While NotchDeck runs, unless you turn it off in Settings › Media | The app's name and icon only, read from macOS audio with no permission. Never titles, web addresses or the audio itself. Not stored. Calls and meetings are never shown |
 | A live picture of the playing app's window | Only if you turn on Live video in Settings › Media, and only while the notch is open on the Home tab | Shown live in the tile, cropped to the video. Never recorded, saved or sent. Needs Screen Recording; macOS shows its recording indicator while it runs |
 | Clipboard text and images | Only if you turn on clipboard history | Kept in memory (last 30 items, up to 10 of them images) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
+| Pinned clips | When you pin a clip | Saved on this Mac in `~/Library/Application Support/NotchDeck/Pins` so they survive quitting, unless you turn off **Remember pinned clips** in Settings › General (which deletes that folder). Only pins are saved, never the history. Never sent anywhere |
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |

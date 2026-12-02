@@ -164,7 +164,7 @@ struct ClipboardTests {
     @MainActor private func makeStore() -> (ClipboardStore, NSPasteboard) {
         let pasteboard = NSPasteboard(name: NSPasteboard.Name("app.notchdeck.tests.\(UUID().uuidString)"))
         pasteboard.clearContents()
-        return (ClipboardStore(pasteboard: pasteboard), pasteboard)
+        return (ClipboardStore(pasteboard: pasteboard, pinFolder: nil), pasteboard)
     }
 
 }
