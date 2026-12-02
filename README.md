@@ -21,6 +21,7 @@
 **In the closed notch:**
 - **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs.
 - **Pop-ups:** a short message drops down when the track changes, a timer ends, or an AirDrop finishes.
+- **Full screen:** an app in full screen doesn't put its own playback beside the notch, so a full-screen video stays uncluttered. Timers, other music and pop-ups still show.
 
 **Dragging files onto the notch** opens it with two drop zones: **Shelf** (keep them) and **AirDrop** (send them). On the Apps tab, a third zone pins dropped apps. AirDrop uses the macOS device picker, because apps can't list nearby devices themselves.
 
