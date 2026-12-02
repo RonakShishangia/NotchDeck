@@ -21,6 +21,7 @@ enum PrivacyPane: String {
     case camera = "Privacy_Camera"
     case accessibility = "Privacy_Accessibility"
     case automation = "Privacy_Automation"
+    case screenRecording = "Privacy_ScreenCapture"
 
     func open() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(rawValue)") else { return }
@@ -35,6 +36,11 @@ enum Permissions {
         case .notDetermined: .notDetermined
         default: .denied
         }
+    }
+
+    /// Needed only for Live video in the Home tile, which is off unless you turn it on.
+    static var screenRecording: PermissionState {
+        CGPreflightScreenCaptureAccess() ? .granted : .notDetermined
     }
 
     /// Needed only to send media keys to players other than Music and Spotify.

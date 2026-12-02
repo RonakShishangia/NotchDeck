@@ -10,7 +10,7 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), system volume and mute, clock, battery, quick 5-minute timer |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
@@ -75,6 +75,7 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Automation › Music / Spotify | Reading the current track; play, pause, skip, seek |
 | Automation › System Events | Dark Mode toggle |
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
+| Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development
 
@@ -241,6 +242,6 @@ build.sh       Build, embed and sign Sparkle, package, notarize · Makefile wrap
 
 ## Known limitations
 
-- **Now playing:** supports Music and Spotify directly. Since macOS 15.4, apps can't read system-wide now-playing info, so other players get media keys instead.
+- **Now playing:** supports Music and Spotify in full detail. Since macOS 15.4, apps can't read system-wide now-playing info, so for other players the tile shows only which app is playing, and play/pause uses the media key.
 - **Lock Screen:** uses a private login-framework call, and falls back to sleeping the display. This is one reason the app isn't Mac App Store–compatible.
 - **Clipboard history:** records plain text and images (PNG and TIFF), up to 10 images at a time. Formatting, and other kinds of content such as PDFs, aren't kept.

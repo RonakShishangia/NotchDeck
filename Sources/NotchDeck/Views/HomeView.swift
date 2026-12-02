@@ -16,79 +16,261 @@ struct HomeView: View {
 struct NowPlayingCard: View {
     @EnvironmentObject var media: MediaController
 
+    var body: some View {
+        Card {
+            if let app = media.otherApp {
+                OtherAppContent(app: app)
+            } else {
+                MusicContent()
+            }
+        }
+    }
+}
+
+/// Music and Spotify in full detail, or "Nothing playing".
+private struct MusicContent: View {
+    @EnvironmentObject var media: MediaController
+
     private var isPlaying: Bool { media.nowPlaying?.isPlaying ?? false }
 
     private var subtitle: String {
         if let denied = media.deniedSource {
             return "Allow control of \(denied.displayName) in Privacy & Security › Automation"
         }
-        guard let track = media.nowPlaying else { return "Play something in Music or Spotify" }
+        guard let track = media.nowPlaying else {
+            return media.showsOtherApps && media.otherAppsAvailable
+                ? "Play music or a video and it shows up here" : "Play something in Music or Spotify"
+        }
         return [track.artist, track.album].filter { !$0.isEmpty }.joined(separator: " — ")
     }
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    Button {
-                        media.openPlayer()
-                    } label: {
-                        ArtworkView(image: media.artwork, size: 62, corner: 12)
-                    }
-                    .buttonStyle(PressableStyle())
-                    .help("Open player")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Button {
+                    media.openPlayer()
+                } label: {
+                    ArtworkView(image: media.artwork, size: 62, corner: 12)
+                }
+                .buttonStyle(PressableStyle())
+                .help("Open player")
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(media.nowPlaying?.title ?? "Nothing playing")
-                            .font(.system(size: 14, weight: .semibold))
-                            .lineLimit(1)
-                        Text(subtitle)
-                            .font(.system(size: 11.5))
-                            .foregroundStyle(Theme.secondary)
-                            .lineLimit(2)
-                        if let source = media.nowPlaying?.source {
-                            HStack(spacing: 5) {
-                                if let icon = source.icon {
-                                    Image(nsImage: icon).resizable().frame(width: 12, height: 12)
-                                }
-                                Text(source.displayName)
-                                    .font(.system(size: 10, weight: .medium))
-                                    .foregroundStyle(Theme.tertiary)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(media.nowPlaying?.title ?? "Nothing playing")
+                        .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1)
+                    Text(subtitle)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Theme.secondary)
+                        .lineLimit(2)
+                    if let source = media.nowPlaying?.source {
+                        HStack(spacing: 5) {
+                            if let icon = source.icon {
+                                Image(nsImage: icon).resizable().frame(width: 12, height: 12)
                             }
+                            Text(source.displayName)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(Theme.tertiary)
                         }
                     }
-                    Spacer(minLength: 0)
-                    if media.nowPlaying != nil {
-                        EqualizerBars(isAnimating: isPlaying)
-                    }
                 }
-
-                if let track = media.nowPlaying, track.duration > 0 {
-                    PlaybackProgress(track: track) { media.seek(to: $0) }
-                } else {
-                    Text("No player open? The buttons below send media keys to whatever is playing, like a browser.")
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(Theme.tertiary)
-                        .lineLimit(1)
-                        .frame(height: 14)
-                }
-
                 Spacer(minLength: 0)
+                if media.nowPlaying != nil {
+                    EqualizerBars(isAnimating: isPlaying)
+                }
+            }
 
-                HStack(spacing: 8) {
-                    IconButton(symbol: "backward.fill", help: "Previous track") { media.send(.previous) }
+            if let track = media.nowPlaying, track.duration > 0 {
+                PlaybackProgress(track: track) { media.seek(to: $0) }
+            } else {
+                Text("No player open? The buttons below send media keys to whatever is playing, like a browser.")
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Theme.tertiary)
+                    .lineLimit(1)
+                    .frame(height: 14)
+            }
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 8) {
+                IconButton(symbol: "backward.fill", help: "Previous track") { media.send(.previous) }
+                IconButton(
+                    symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
+                    help: isPlaying ? "Pause" : "Play"
+                ) {
+                    media.send(.playPause)
+                }
+                IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) }
+                Spacer(minLength: 10)
+                VolumeControl()
+            }
+        }
+    }
+}
+
+/// Another app making sound. NotchDeck knows only which app it is, so the tile says just that, and offers only
+/// controls that are known to reach it.
+private struct OtherAppContent: View {
+    @EnvironmentObject var media: MediaController
+    let app: AudioApp
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Button {
+                    media.openOtherApp()
+                } label: {
+                    OtherAppArtwork(live: media.liveVideo, icon: media.otherAppIcon)
+                }
+                .buttonStyle(PressableStyle())
+                .help("Open \(app.name)")
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(app.isPlaying ? "Playing in \(app.name)" : "Paused in \(app.name)")
+                        .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1)
+                    Text(app.isPlaying ? "Sound is playing" : "Not playing right now")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Theme.secondary)
+                        .lineLimit(1)
+                    HStack(spacing: 8) {
+                        HStack(spacing: 5) {
+                            if let icon = media.otherAppIcon {
+                                Image(nsImage: icon).resizable().frame(width: 12, height: 12)
+                            }
+                            Text(app.name)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(Theme.tertiary)
+                                .lineLimit(1)
+                        }
+                        if let music = media.backToMusic {
+                            BackToMusicButton(source: music) { media.showMusicInstead() }
+                        }
+                    }
+                    LiveVideoPermissionHint(live: media.liveVideo)
+                }
+                Spacer(minLength: 0)
+                EqualizerBars(isAnimating: app.isPlaying, color: .white)
+            }
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 8) {
+                if media.otherAppCanPlayPause {
                     IconButton(
-                        symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
-                        help: isPlaying ? "Pause" : "Play"
+                        symbol: app.isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
+                        help: app.isPlaying ? "Pause \(app.name)" : "Play \(app.name)"
                     ) {
                         media.send(.playPause)
                     }
-                    IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) }
-                    Spacer(minLength: 10)
-                    VolumeControl()
                 }
+                PillButton(title: "Open \(app.name)", symbol: "arrow.up.forward.app") { media.openOtherApp() }
+                Spacer(minLength: 10)
+                VolumeControl()
             }
         }
+    }
+}
+
+/// The app's window live, cropped to its video, when Live video is on and capturing; otherwise the app's icon.
+private struct OtherAppArtwork: View {
+    @ObservedObject var live: LiveVideo
+    let icon: NSImage?
+    @Environment(\.isSnapshotRendering) private var isSnapshot
+
+    var body: some View {
+        if live.state == .live {
+            Group {
+                if isSnapshot {
+                    // ImageRenderer can't draw the capture layer; a stand-in frame keeps the layout honest.
+                    LinearGradient(
+                        colors: [Color(red: 0.12, green: 0.15, blue: 0.3), Color(red: 0.55, green: 0.3, blue: 0.45)],
+                        startPoint: .top, endPoint: .bottom)
+                } else {
+                    LiveVideoView(live: live)
+                }
+            }
+            .frame(width: 196, height: 110)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+            .accessibilityLabel("Live video")
+        } else {
+            AppIconView(image: icon, size: 62)
+        }
+    }
+}
+
+/// Shown under the title when Live video is on but Screen Recording isn't allowed yet.
+private struct LiveVideoPermissionHint: View {
+    @ObservedObject var live: LiveVideo
+
+    var body: some View {
+        if live.state == .needsPermission {
+            Button {
+                PrivacyPane.screenRecording.open()
+            } label: {
+                Text("Allow Screen Recording to see the video")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .help("Opens Privacy & Security › Screen & System Audio Recording")
+        }
+    }
+}
+
+/// Hosts the live video layer. Frames are set on the layer directly, never through SwiftUI.
+private struct LiveVideoView: NSViewRepresentable {
+    let live: LiveVideo
+
+    func makeNSView(context: Context) -> LiveVideoHostView { LiveVideoHostView(videoLayer: live.layer) }
+    func updateNSView(_ view: LiveVideoHostView, context: Context) {}
+    static func dismantleNSView(_ view: LiveVideoHostView, coordinator: ()) { view.detach() }
+}
+
+final class LiveVideoHostView: NSView {
+    private let videoLayer: CALayer
+
+    init(videoLayer: CALayer) {
+        self.videoLayer = videoLayer
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.addSublayer(videoLayer)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        videoLayer.frame = bounds
+        CATransaction.commit()
+    }
+
+    func detach() {
+        if videoLayer.superlayer === layer { videoLayer.removeFromSuperlayer() }
+    }
+}
+
+/// "‹ Spotify": puts the music back in the tile without starting it.
+private struct BackToMusicButton: View {
+    let source: MediaSource
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Image(systemName: "chevron.backward").font(.system(size: 8, weight: .bold))
+                Text(source.displayName).font(.system(size: 10, weight: .semibold))
+            }
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.white.opacity(0.14)))
+        }
+        .buttonStyle(PressableStyle())
+        .help("Show \(source.displayName) instead")
     }
 }
 

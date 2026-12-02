@@ -5,6 +5,18 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **The Home tile shows what's playing in other apps:**
+  - When a browser or another app plays sound, the tile says "Playing in Chrome" with the app's icon, instead of "Nothing playing".
+  - It reads only which app is making sound, from macOS audio, with no permission. It never reads titles or web addresses.
+  - Whatever started playing most recently takes the tile after two seconds. A stopped app keeps it for 10 minutes or until it quits, and "‹ Spotify" puts your music back.
+  - Calls and meetings (FaceTime, Zoom, Teams and others, or any app using the microphone) never take the tile.
+  - Play/pause sends the media key, then checks that the app's sound changed. If it didn't, the button is removed and "Open Chrome" stays.
+  - The closed notch shows the app's icon and a white level meter, with no title.
+  - New Media tab in Settings to turn it off.
+- **Live video in the notch** (opt-in, Settings › Media):
+  - While the notch is open on Home, the tile shows the playing app's window live, cropped automatically to the part that's moving, which is the video.
+  - It needs Screen Recording, captures only while you're looking at Home, and stops when the notch closes or you switch tabs. Nothing is recorded, saved or sent, and the closed notch never shows video.
+  - Protected video, such as Netflix, shows black.
 - **In-app updates** with Sparkle 2:
   - "Check for Updates…" in the menu bar menu.
   - Automatic checks, which you can turn on or off in Settings › General.

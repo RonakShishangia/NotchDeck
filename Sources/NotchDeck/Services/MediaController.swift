@@ -36,8 +36,9 @@ enum MediaCommand {
     case playPause, next, previous
 }
 
-/// Reads and controls Music and Spotify through AppleScript (Automation permission),
-/// and falls back to system media keys for everything else (Accessibility permission).
+/// Reads and controls Music and Spotify through AppleScript (Automation permission), and shows which other app is
+/// playing sound, from Core Audio (no permission). Other apps are controlled with system media keys
+/// (Accessibility permission).
 @MainActor
 final class MediaController: ObservableObject {
     @Published private(set) var nowPlaying: NowPlaying?
@@ -46,10 +47,31 @@ final class MediaController: ObservableObject {
     @Published private(set) var isMuted = false
     @Published private(set) var deniedSource: MediaSource?
 
+    /// Another app holding the tile: playing sound, or stopped a moment ago. Nil when the tile shows music.
+    @Published private(set) var otherApp: AudioApp?
+    @Published private(set) var otherAppIcon: NSImage?
+    /// Music behind the other app, offered as "Back to …".
+    @Published private(set) var backToMusic: MediaSource?
+    /// False once the play/pause key was seen not to reach the other app, so the tile stops offering it.
+    @Published private(set) var otherAppCanPlayPause = true
+    @Published var showsOtherApps: Bool = UserDefaults.standard.object(forKey: "showsOtherApps") as? Bool ?? true {
+        didSet {
+            guard showsOtherApps != oldValue else { return }
+            UserDefaults.standard.set(showsOtherApps, forKey: "showsOtherApps")
+            if showsOtherApps { audio.start() } else { audio.stop() }
+            arbitrate()
+        }
+    }
+    var otherAppsAvailable: Bool { audio.isAvailable }
+    /// The other app's window, live in the tile (opt-in, Screen Recording).
+    let liveVideo = LiveVideo()
+
     var isAdjustingVolume = false
     var isHomeVisible = false {
         didSet {
             guard isHomeVisible != oldValue else { return }
+            audio.isFast = isHomeVisible
+            liveVideo.update(app: otherApp, visible: isHomeVisible)
             if isHomeVisible {
                 refreshVolume()
                 poll()
@@ -67,11 +89,97 @@ final class MediaController: ObservableObject {
     private var tick = 0
     private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
+    private let audio = AudioActivityMonitor()
+    private var arbiter = TileArbiter()
+    private var deadlineTimer: Timer?
+    /// Apps the play/pause key didn't reach; their tile shows "Open" only.
+    private var keyMisses: Set<String> = []
+
     init() {
         schedulePolling()
         observePlayers()
         poll()
         refreshVolume()
+        audio.onChange = { [weak self] in self?.arbitrate() }
+        if showsOtherApps { audio.start() }
+    }
+
+    // MARK: - Music or another app
+
+    /// Applies the tile rules to the latest music state and Core Audio's list of apps making sound.
+    private func arbitrate() {
+        let music = nowPlaying.map { TileArbiter.Music(source: $0.source, isPlaying: $0.isPlaying) }
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        arbiter.update(
+            music: music, apps: audio.apps, running: running, enabled: showsOtherApps && audio.isAvailable, now: Date())
+        publishDecision()
+    }
+
+    private func publishDecision() {
+        var app: AudioApp?
+        if case .app(let current) = arbiter.decision { app = current }
+        if app?.bundleID != otherApp?.bundleID {
+            otherAppIcon = app.flatMap { NSRunningApplication(processIdentifier: $0.pid)?.icon }
+            if let previous = otherApp?.bundleID { keyMisses.remove(previous) }
+        }
+        if app != otherApp { otherApp = app }
+        liveVideo.update(app: app, visible: isHomeVisible)
+        if arbiter.backTo != backToMusic { backToMusic = arbiter.backTo }
+        let canPlayPause = app.map { !keyMisses.contains($0.bundleID) } ?? true
+        if canPlayPause != otherAppCanPlayPause { otherAppCanPlayPause = canPlayPause }
+        scheduleDeadline()
+    }
+
+    /// Re-runs the rules when something becomes due with no new input: an app reaching the switch delay, or a
+    /// stopped app expiring.
+    private func scheduleDeadline() {
+        deadlineTimer?.invalidate()
+        deadlineTimer = nil
+        guard let deadline = arbiter.nextDeadline(now: Date()) else { return }
+        let timer = Timer(fire: deadline.addingTimeInterval(0.05), interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.arbitrate() }
+        }
+        timer.tolerance = 0.2
+        RunLoop.main.add(timer, forMode: .common)
+        deadlineTimer = timer
+    }
+
+    /// "Back to Spotify": shows the music until another app starts playing with sound.
+    func showMusicInstead() {
+        arbiter.pinMusic(now: Date())
+        publishDecision()
+    }
+
+    func openOtherApp() {
+        guard let app = otherApp, let running = NSRunningApplication(processIdentifier: app.pid) else { return }
+        running.activate()
+    }
+
+    /// The play/pause key goes wherever macOS sends it, which may not be the app on the tile. Watch that app's sound
+    /// for a few seconds; if it never changes, stop offering a button that doesn't reach it.
+    private func togglePlayback(of app: AudioApp) {
+        // Without Accessibility no key is sent (macOS asks instead), so there's nothing to check yet. Judging the
+        // key then would wrongly remove the button.
+        guard MediaKeys.post(.playPause) else { return }
+        verifyKey(reached: app.bundleID, wasPlaying: app.isPlaying, attempt: 1)
+    }
+
+    private func verifyKey(reached bundleID: String, wasPlaying: Bool, attempt: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.audio.refresh { [weak self] in
+                guard let self else { return }
+                let isPlaying = self.audio.apps.first { $0.bundleID == bundleID }?.isPlaying ?? false
+                if isPlaying != wasPlaying {
+                    self.arbitrate()
+                } else if attempt < 6 {
+                    self.verifyKey(reached: bundleID, wasPlaying: wasPlaying, attempt: attempt + 1)
+                } else {
+                    Log.media.info("The play/pause key didn't reach \(bundleID, privacy: .public)")
+                    self.keyMisses.insert(bundleID)
+                    self.arbitrate()
+                }
+            }
+        }
     }
 
     // MARK: - Polling
@@ -212,6 +320,7 @@ final class MediaController: ObservableObject {
         hasPolledOnce = true
         if deniedSource != denied { deniedSource = denied }
         nowPlaying = track
+        arbitrate()
 
         guard let track else {
             lastTrackKey = nil
@@ -258,6 +367,11 @@ final class MediaController: ObservableObject {
     // MARK: - Commands
 
     func send(_ command: MediaCommand) {
+        if let app = otherApp {
+            // Another app holds the tile; it only gets play/pause, and only while the key is known to reach it.
+            if command == .playPause && otherAppCanPlayPause { togglePlayback(of: app) }
+            return
+        }
         guard let track = nowPlaying else {
             MediaKeys.post(command)
             return
@@ -297,6 +411,10 @@ final class MediaController: ObservableObject {
     }
 
     func openPlayer() {
+        if otherApp != nil {
+            openOtherApp()
+            return
+        }
         let url = nowPlaying?.source.appURL ?? MediaSource.music.appURL
         guard let url else { return }
         let configuration = NSWorkspace.OpenConfiguration()
@@ -339,11 +457,32 @@ final class MediaController: ObservableObject {
         /// Sample track for `--snapshot` renders.
         func debugShowSample() {
             pollTimer?.invalidate()
+            // Renders must not pick up whatever this Mac happens to be playing.
+            audio.onChange = nil
+            audio.stop()
+            otherApp = nil
+            backToMusic = nil
             nowPlaying = NowPlaying(
                 source: .music, title: "Low Tide", artist: "Saltwater Radio", album: "Harbour Lights",
                 duration: 217, position: 84, isPlaying: true, artworkURL: nil, fetchedAt: Date()
             )
             volume = 0.62
+        }
+
+        /// Another app playing, with Music paused behind it, for `--snapshot` renders.
+        func debugShowOtherApp(name: String, bundleID: String, appPath: String) {
+            audio.stop()
+            deadlineTimer?.invalidate()
+            nowPlaying?.isPlaying = false
+            otherApp = AudioApp(bundleID: bundleID, name: name, pid: 0, isPlaying: true, isRecording: false)
+            // Resolve the symlink first, or the icon gets an alias arrow.
+            otherAppIcon = NSWorkspace.shared.icon(forFile: URL(fileURLWithPath: appPath).resolvingSymlinksInPath().path)
+            backToMusic = .music
+        }
+
+        /// The tile with Live video on, for `--snapshot` renders (a stand-in frame; nothing is captured).
+        func debugShowLiveVideo() {
+            liveVideo.debugShowLive()
         }
     }
 #endif
@@ -354,8 +493,10 @@ enum MediaKeys {
     private static let next: Int32 = 17
     private static let previous: Int32 = 18
 
-    static func post(_ command: MediaCommand) {
-        guard isTrusted(prompt: true) else { return }
+    /// Returns false when nothing was sent because NotchDeck doesn't have Accessibility yet (macOS asks then).
+    @discardableResult
+    static func post(_ command: MediaCommand) -> Bool {
+        guard isTrusted(prompt: true) else { return false }
         let key: Int32
         switch command {
         case .playPause: key = play
@@ -377,6 +518,7 @@ enum MediaKeys {
             )
             event?.cgEvent?.post(tap: .cghidEventTap)
         }
+        return true
     }
 
     @discardableResult
