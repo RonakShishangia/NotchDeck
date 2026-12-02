@@ -5,6 +5,11 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Pinned clips** in the Clipboard tab:
+  - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.
+  - Click a pin to copy it. Clear never removes pins, and new copies never push them out; right-click › Unpin removes one.
+  - Pins still show when clipboard history is off.
+  - **Remember pinned clips** (Settings › General, on by default) saves only the pins in `~/Library/Application Support/NotchDeck/Pins`, so they survive quitting. Turning it off deletes that folder.
 - **The Home tile shows what's playing in other apps:**
   - When a browser or another app plays sound, the tile says "Playing in Chrome" with the app's icon, instead of "Nothing playing".
   - It reads only which app is making sound, from macOS audio, with no permission. It never reads titles or web addresses.

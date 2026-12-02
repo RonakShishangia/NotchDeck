@@ -119,16 +119,105 @@ final class ClipboardStore: ObservableObject {
         case image(Data)
     }
 
+    /// Pinned clips, newest pin first. Apart from the history: Clear and new copies never touch them.
+    @Published private(set) var pins: [ClipItem] = []
+    /// True right after Clear, so the empty history can say the pins are still there.
+    @Published private(set) var wasCleared = false
+    /// Saves pins on this Mac so they survive quitting. Off deletes the saved file at once.
+    @Published var remembersPins: Bool = UserDefaults.standard.object(forKey: "rememberPins") as? Bool ?? true {
+        didSet {
+            guard remembersPins != oldValue else { return }
+            UserDefaults.standard.set(remembersPins, forKey: "rememberPins")
+            if remembersPins { savePins() } else { deleteSavedPins() }
+        }
+    }
+
+    static let pinLimit = 20
+    /// Pinned images are written to disk, so very large ones are refused.
+    static let pinnedImageMaxBytes = 10 * 1024 * 1024
+
     private let pasteboard: NSPasteboard
     private var lastChangeCount: Int
     private var timer: Timer?
     /// Bumped by `clear()`, so an image that's still being decoded doesn't land in a history the user just cleared.
     private var generation = 0
+    private var pinFile: PinFile?
+    private let pinQueue = DispatchQueue(label: "app.notchdeck.pins", qos: .utility)
 
-    init(pasteboard: NSPasteboard = .general) {
+    /// `pinFolder` nil keeps pins in memory only (tests, snapshots).
+    init(pasteboard: NSPasteboard = .general, pinFolder: URL? = PinFile.defaultFolder) {
         self.pasteboard = pasteboard
         lastChangeCount = pasteboard.changeCount
+        pinFile = pinFolder.map(PinFile.init(folder:))
         updateTimer()
+        loadPins()
+    }
+
+    // MARK: - Pins
+
+    func isPinned(_ item: ClipItem) -> Bool {
+        pins.contains { $0.content == item.content }
+    }
+
+    var isPinnedFull: Bool { pins.count >= Self.pinLimit }
+
+    /// Whether this clip can be pinned now: not already pinned, room left, and not an oversized image.
+    func canPin(_ item: ClipItem) -> Bool {
+        guard !isPinned(item), !isPinnedFull else { return false }
+        if case .image(let image) = item.content { return image.png.count <= Self.pinnedImageMaxBytes }
+        return true
+    }
+
+    func pin(_ item: ClipItem) {
+        guard canPin(item) else { return }
+        pins.insert(ClipItem(content: item.content, date: Date()), at: 0)
+        savePins()
+    }
+
+    func unpin(_ item: ClipItem) {
+        let before = pins.count
+        pins.removeAll { $0.content == item.content }
+        if pins.count != before { savePins() }
+    }
+
+    /// Copies a pin without adding it to the history again.
+    func copyPin(_ pin: ClipItem) {
+        write(pin.content)
+    }
+
+    private func loadPins() {
+        guard let pinFile, remembersPins else { return }
+        pinQueue.async { [weak self] in
+            let loaded = pinFile.load()
+            Task { @MainActor in
+                guard let self, self.pinFile != nil, !loaded.isEmpty else { return }
+                // Keep anything pinned while loading, then the saved pins after it.
+                let extra = loaded.filter { pin in !self.pins.contains { $0.content == pin.content } }
+                self.pins = Array((self.pins + extra).prefix(Self.pinLimit))
+            }
+        }
+    }
+
+    private func savePins() {
+        guard let pinFile, remembersPins else { return }
+        let snapshot = pins
+        pinQueue.async {
+            do {
+                try pinFile.save(snapshot)
+            } catch {
+                Log.app.error("Pins couldn't be saved: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    private func deleteSavedPins() {
+        guard let pinFile else { return }
+        pinQueue.async { pinFile.delete() }
+    }
+
+    /// Waits until earlier saves and deletes have finished, for tests.
+    func waitForPinWrites() {
+        pinQueue.sync {}
     }
 
     /// Text wins over an image: a file copied in Finder also carries its icon, and cells copied from a
@@ -183,6 +272,7 @@ final class ClipboardStore: ObservableObject {
 
     /// Keeps the history newest first. Copying the same thing again moves it to the top instead of adding it twice.
     func add(_ content: ClipItem.Content, at date: Date) {
+        wasCleared = false
         items.removeAll { $0.content == content }
         let index = items.firstIndex { $0.date < date } ?? items.endIndex
         items.insert(ClipItem(content: content, date: date), at: index)
@@ -193,30 +283,39 @@ final class ClipboardStore: ObservableObject {
     }
 
     func copy(_ item: ClipItem) {
+        write(item.content)
+        items.removeAll { $0.id == item.id }
+        items.insert(ClipItem(content: item.content, date: Date()), at: 0)
+    }
+
+    /// Puts a clip on the pasteboard, marked as NotchDeck's own change so it isn't recorded again.
+    private func write(_ content: ClipItem.Content) {
         pasteboard.clearContents()
-        switch item.content {
+        switch content {
         case .text(let text): pasteboard.setString(text, forType: .string)
         case .image(let image): pasteboard.setData(image.png, forType: .png)
         }
         lastChangeCount = pasteboard.changeCount
-        items.removeAll { $0.id == item.id }
-        items.insert(ClipItem(content: item.content, date: Date()), at: 0)
     }
 
     func remove(_ item: ClipItem) {
         items.removeAll { $0.id == item.id }
     }
 
+    /// Empties the history. Pins stay.
     func clear() {
         generation += 1
         items.removeAll()
+        wasCleared = true
     }
 
     #if DEBUG
-        /// Sample history for `--snapshot` renders (memory only, never written to the pasteboard).
-        func debugShowSample(_ contents: [ClipItem.Content]) {
+        /// Sample history and pins for `--snapshot` renders (memory only, never written to the pasteboard or disk).
+        func debugShowSample(_ contents: [ClipItem.Content], pins pinned: [ClipItem.Content] = []) {
             timer?.invalidate()
+            pinFile = nil
             items = contents.enumerated().map { ClipItem(content: $1, date: Date().addingTimeInterval(-Double($0) * 400)) }
+            pins = pinned.map { ClipItem(content: $0, date: Date()) }
         }
     #endif
 }

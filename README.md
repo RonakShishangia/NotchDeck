@@ -15,7 +15,7 @@
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
-| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Items password managers mark as concealed are skipped |
+| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
 
 **In the closed notch:**

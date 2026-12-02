@@ -25,7 +25,8 @@
                 "Order 48213-A ships Friday",
             ].map { .text($0) }
             if let screenshot = sampleScreenshot() { clips.insert(.image(screenshot), at: 1) }
-            delegate.clipboard.debugShowSample(clips)
+            delegate.clipboard.debugShowSample(
+                clips, pins: [.text("14 Harbour Road, Flat 3B"), .text("git push origin HEAD"), .text("#FF9F43")])
             delegate.shelf.debugShowSample([
                 URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"),
                 URL(fileURLWithPath: "/Library/Desktop Pictures"),
