@@ -33,6 +33,24 @@ enum NotchTab: String, CaseIterable, Identifiable {
 /// What the collapsed notch shows on either side of the camera housing.
 enum LiveActivity: Equatable {
     case none, media, timer
+
+    /// The app whose playback the tile shows: Music, Spotify or another app playing sound.
+    struct Playback: Equatable {
+        var bundleID: String
+        var isPlaying: Bool
+    }
+
+    /// Picks the closed notch's activity. A running timer wins over playback.
+    ///
+    /// An app's own playback isn't shown while that app is in full screen, for example a video in a full-screen
+    /// browser: it would only repeat what's already on screen. Everything else still shows, including music from
+    /// another app.
+    static func resolve(playback: Playback?, timerRunning: Bool, enabled: Bool, fullScreenApps: Set<String>) -> LiveActivity {
+        guard enabled else { return .none }
+        if timerRunning { return .timer }
+        if let playback, playback.isPlaying, !fullScreenApps.contains(playback.bundleID) { return .media }
+        return .none
+    }
 }
 
 /// A short notification that grows out of the collapsed notch.

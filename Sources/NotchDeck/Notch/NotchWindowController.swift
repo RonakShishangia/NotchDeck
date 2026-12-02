@@ -81,9 +81,7 @@ final class NotchWindowController {
     // MARK: - Layout
 
     func positionWindow() {
-        guard let screen = NSScreen.screens.first(where: { $0.safeAreaInsets.top > 0 }) ?? NSScreen.main ?? NSScreen.screens.first else {
-            return
-        }
+        guard let screen = NSScreen.notchHost else { return }
         let frame = screen.frame
         let hasNotch = screen.safeAreaInsets.top > 0
 

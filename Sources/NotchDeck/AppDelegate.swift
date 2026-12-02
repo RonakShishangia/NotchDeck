@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let pointer = PointerTracker()
     let melt = MeltDriver()
     let updates = UpdateController()
+    let fullScreen = FullScreenMonitor()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -116,18 +117,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Wiring
 
     private func bindServices() {
-        // Music, or another app that holds the tile. A stopped app keeps the tile but not the closed notch.
-        let mediaIsPlaying = media.$nowPlaying.combineLatest(media.$otherApp)
-            .map { nowPlaying, otherApp in otherApp.map(\.isPlaying) ?? (nowPlaying?.isPlaying == true) }
-        Publishers.CombineLatest3(mediaIsPlaying, timer.$isRunning, model.$showLiveActivity)
-            .map { mediaIsPlaying, timerRunning, enabled -> LiveActivity in
-                guard enabled else { return .none }
-                if timerRunning { return .timer }
-                if mediaIsPlaying { return .media }
-                return .none
+        // Music, or another app that holds the tile. A stopped app keeps the tile but not the closed notch, and an
+        // app in full screen doesn't put its own playback beside the notch.
+        let playback = media.$nowPlaying.combineLatest(media.$otherApp)
+            .map { nowPlaying, otherApp -> LiveActivity.Playback? in
+                if let otherApp { return LiveActivity.Playback(bundleID: otherApp.bundleID, isPlaying: otherApp.isPlaying) }
+                return nowPlaying.map { LiveActivity.Playback(bundleID: $0.source.bundleID, isPlaying: $0.isPlaying) }
+            }
+        Publishers.CombineLatest4(playback, timer.$isRunning, model.$showLiveActivity, fullScreen.$bundleIDs)
+            .map { playback, timerRunning, enabled, fullScreenApps in
+                LiveActivity.resolve(playback: playback, timerRunning: timerRunning, enabled: enabled, fullScreenApps: fullScreenApps)
             }
             .removeDuplicates()
             .assign(to: &model.$liveActivity)
+        fullScreen.start()
 
         // Melt the notch open and closed. Reduce Motion keeps the plain spring and fade.
         model.$isExpanded
@@ -172,7 +175,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
 
         media.onTrackChange = { [weak self] track in
-            guard let self, self.model.showLiveActivity else { return }
+            // No pop-up over the player itself while it's in full screen.
+            guard let self, self.model.showLiveActivity, !self.fullScreen.bundleIDs.contains(track.source.bundleID) else {
+                return
+            }
             self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist), duration: 2.6)
         }
 
