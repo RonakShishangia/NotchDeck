@@ -117,7 +117,16 @@ make site        # build the launch page into build/site
 **Shipping from a release branch:**
 
 1. **Land the work on `main`,** with a CHANGELOG entry and the notes in `release-notes/v<version>.md`.
-2. **Update the release branch:** open a pull request from `main` into `release/<major>.<minor>`, and merge it with **Create a merge commit**. If `main` has already moved on to the next version line, cherry-pick just the fix into a branch and open the pull request from that instead.
+2. **Update the release branch** with a pull request from a branch that merges `main` into it. Don't open the pull request from `main` itself. A release branch only accepts a pull request whose branch already contains its newest commit, and `main` never gets the merge commits made on the release branch.
+
+   ```bash
+   git fetch origin
+   git switch -c chore/release-1.0-preview-6 origin/release/1.0
+   git merge --no-ff origin/main -m "Merge main into release/1.0 for v1.0.0-preview.6"
+   git push -u origin chore/release-1.0-preview-6
+   ```
+
+   Open a pull request from that branch into `release/1.0`. Once CI passes, merge it with **Create a merge commit**. If `main` has already moved on to the next version line, start the branch the same way, but cherry-pick just the fix instead of merging `main`.
 3. **Tag the head of the release branch:**
 
    ```bash
