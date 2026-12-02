@@ -39,6 +39,10 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed
+- **Full-screen video stays uncluttered** ([#15](https://github.com/RonakShishangia/NotchDeck/issues/15)):
+  - While an app is in full screen on the notch's display, the closed notch no longer shows that app's own playback. For example, a full-screen video in Chrome no longer puts Chrome's icon and a level meter beside the notch, and a full-screen Music or Spotify player gets no track pop-ups.
+  - Everything else still shows: a running timer, music from another app, and pop-ups for timers and AirDrop.
+  - It works for macOS full screen, Split View and apps with their own full-screen mode, and reads only window frames, so it needs no permission.
 - **Clipboard history records images** ([#3](https://github.com/RonakShishangia/NotchDeck/issues/3)):
   - Screenshots copied to the clipboard and other copied images now show up, with a thumbnail and their size.
   - Clicking one copies the image again.
