@@ -4,6 +4,48 @@
         <title>NotchDeck</title>
         <language>en</language>
         <item>
+            <title>NotchDeck 1.0.0-preview.4</title>
+            <pubDate>Wed, 02 Dec 2026 06:24:25 +0000</pubDate>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-preview.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:fullReleaseNotesLink>https://github.com/RonakShishangia/NotchDeck/releases/tag/v1.0.0-preview.4</sparkle:fullReleaseNotesLink>
+            <description sparkle:format="markdown"><![CDATA[Pin the clips you reuse, and see what's playing in any app.
+
+## New in this preview
+
+- **Pinned clips:** in the Clipboard tab, hover a clip and click the pin, or right-click › **Pin**.
+  - Pins stay in a row at the top, up to 20, text or images. Click one to copy it.
+  - **Clear** never removes them, and new copies never push them out. Right-click › **Unpin** removes one.
+  - Pins are saved on your Mac so they're still there after NotchDeck quits. To keep them in memory only, turn off **Settings › General › Remember pinned clips**.
+- **What's playing in other apps:** when a browser or another app plays a video or sound, the Home tile says **Playing in Chrome** with the app's icon, instead of "Nothing playing".
+  - Whatever you started most recently takes the tile after a couple of seconds. **‹ Spotify** puts your music back.
+  - Calls and meetings never take the tile.
+  - NotchDeck sees only which app is playing, never titles or web addresses. Turn it off in **Settings › Media**.
+- **Live video in the notch (optional):** turn on **Settings › Media › Show the video live in the notch** to see the playing video in the Home tile, cropped to the video.
+  - It needs Screen Recording, and runs only while the notch is open on Home.
+  - Nothing is recorded or saved. Protected video, such as Netflix, shows black.
+
+## Updating
+
+Choose **Check for Updates…** in the menu bar menu, or wait for the daily check. After the update, macOS may ask again for camera, automation or accessibility access, because preview builds aren't signed with a Developer ID. Screen Recording is only asked for if you turn on live video.
+
+## New to NotchDeck?
+
+This preview isn't notarized by Apple yet, so macOS stops it the first time you open it:
+
+1. Download **NotchDeck-1.0.0-preview.4.dmg**, open it, and drag NotchDeck to Applications.
+2. Open NotchDeck. When macOS says it can't verify the app, click **Done**, not Move to Trash.
+3. Open **System Settings › Privacy & Security**, scroll down, and click **Open Anyway** next to NotchDeck. Confirm with your password or Touch ID.
+
+You only do this once. Later versions arrive through **Check for Updates…**
+
+NotchDeck needs macOS 14 Sonoma or later on a Mac with Apple silicon. Clipboard history is off until you turn it on in **Settings › General**.
+
+See the [full changelog](https://github.com/RonakShishangia/NotchDeck/blob/main/CHANGELOG.md).]]></description>
+            <enclosure url="https://github.com/RonakShishangia/NotchDeck/releases/download/v1.0.0-preview.4/NotchDeck-1.0.0-preview.4.dmg" length="2545214" type="application/octet-stream" sparkle:edSignature="9XVdLbjoAfAgu4J/RKKQO7Vlw3w4Ji+Hi27ZX/l+CO8N72XYS/aqYJYl4Q2bA/Iah14XiThafA2ezOG3x4uiAw=="/>
+        </item>
+        <item>
             <title>NotchDeck 1.0.0-preview.3</title>
             <pubDate>Mon, 30 Nov 2026 09:30:38 +0000</pubDate>
             <sparkle:version>9</sparkle:version>
