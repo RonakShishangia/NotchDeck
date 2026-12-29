@@ -10,6 +10,7 @@ final class AgentServer: @unchecked Sendable {
         private let descriptor: Int32
         private let queue: DispatchQueue
         private var source: DispatchSourceRead?
+        private var isAnswered = false
 
         /// `onHangUp` runs if the hook goes away first, for example because you answered in the terminal.
         fileprivate init(descriptor: Int32, queue: DispatchQueue, onHangUp: @escaping @Sendable () -> Void) {
@@ -20,7 +21,7 @@ final class AgentServer: @unchecked Sendable {
             source.setEventHandler { [weak self] in
                 guard let self, self.source != nil else { return }
                 self.finish()
-                onHangUp()
+                if !self.isAnswered { onHangUp() }
             }
             source.setCancelHandler { close(descriptor) }
             self.source = source
@@ -31,13 +32,15 @@ final class AgentServer: @unchecked Sendable {
         deinit { source?.cancel() }
 
         /// False once it's been answered or the hook has gone.
-        var isOpen: Bool { queue.sync { source != nil } }
+        var isOpen: Bool { queue.sync { source != nil && !isAnswered } }
 
         func send(_ decision: AgentDecision) {
             queue.async {
-                guard self.source != nil else { return }
+                guard self.source != nil, !self.isAnswered else { return }
+                self.isAnswered = true
                 AgentSocket.writeLine(decision, to: self.descriptor)
-                self.finish()
+                // The hook checks who answered, which needs the connection open. It hangs up when it's done.
+                self.queue.asyncAfter(deadline: .now() + 2) { self.finish() }
             }
         }
 

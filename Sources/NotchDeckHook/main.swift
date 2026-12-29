@@ -39,6 +39,8 @@ else { exit(0) }
 let timeout = message.event == .permission ? AgentSocket.approvalTimeout : 1
 if let line = AgentSocket.readLine(from: socket, timeout: timeout),
     message.event == .permission,
+    // Check again: the socket could have been shared with another process, and this is the one that answered.
+    AgentPeer.isRunning(app, on: socket),
     let decision = try? JSONDecoder().decode(AgentDecision.self, from: line),
     let output = decision.claudeHookOutput
 {
