@@ -102,11 +102,14 @@
                 peek: Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: "3 files", tint: Theme.airdrop, glyph: .white),
                 size: collapsedSize)
 
-            render(
-                "18-banner", expanded: true,
-                peek: Peek(
-                    symbol: "timer", title: "Focus finished", subtitle: "25 minutes done", priority: .important, action: .startBreak),
-                size: expandedSize)
+            delegate.timer.startBreak()
+            render("19-live-break", expanded: false, activity: .timer, size: collapsedSize)
+            delegate.timer.startFocus()
+            render("20-tools-focus", expanded: true, tab: .tools, size: expandedSize)
+            delegate.timer.reset()
+            render("18-banner", expanded: true, peek: TimerMode.focus.finishedPeek, size: expandedSize)
+            let charging = BatteryInfo(level: 0.62, isCharging: true, isPluggedIn: true)
+            render("21-charging-peek", expanded: false, peek: PowerAlerts.Alert.pluggedIn(charging).peek, size: collapsedSize)
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()

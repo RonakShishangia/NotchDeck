@@ -385,10 +385,10 @@ struct StatusCard: View {
                     if timer.isRunning { model.tab = .tools } else { timer.start(minutes: 5) }
                 } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: "timer")
+                        Image(systemName: timer.isRunning ? timer.mode.symbol : "timer")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.accent)
-                        Text(timer.isRunning ? "Timer · \(timer.remainingText)" : "Start 5 min timer")
+                        Text(timer.isRunning ? "\(timer.mode.title) · \(timer.remainingText)" : "Start 5 min timer")
                             .font(.system(size: 11.5, weight: .semibold))
                             .monospacedDigit()
                         Spacer(minLength: 0)

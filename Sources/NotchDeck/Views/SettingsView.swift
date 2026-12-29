@@ -26,12 +26,15 @@ private struct GeneralSettings: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var clipboard: ClipboardStore
     @EnvironmentObject var updates: UpdateController
+    @EnvironmentObject var power: PowerMonitor
 
     var body: some View {
         Form {
             Section {
                 Toggle("Open when the pointer hovers the notch", isOn: $model.openOnHover)
                 Toggle("Show music, timers and pop-ups in the closed notch", isOn: $model.showLiveActivity)
+                Toggle("Pop up when you plug in or the battery is low", isOn: $power.isEnabled)
+                    .disabled(!model.showLiveActivity)
                 Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
             }
             Section {

@@ -153,7 +153,7 @@ struct CollapsedView: View {
                 ArtworkView(image: media.artwork, size: 22, corner: 6)
             }
         case .timer:
-            Image(systemName: "timer")
+            Image(systemName: timer.mode.symbol)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
         case .none:
