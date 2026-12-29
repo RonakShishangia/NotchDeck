@@ -16,7 +16,7 @@ struct TimerCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 9) {
-                SectionLabel(title: "Timer")
+                SectionLabel(title: timer.mode.title)
                 Text(timer.remainingText)
                     .font(.rounded(32))
                     .monospacedDigit()
@@ -31,7 +31,7 @@ struct TimerCard: View {
                 .frame(height: 4)
                 HStack(spacing: 5) {
                     ForEach([1, 5, 15, 25], id: \.self) { minutes in
-                        Chip(title: "\(minutes)m", selected: Int(timer.duration) == minutes * 60) {
+                        Chip(title: "\(minutes)m", selected: timer.mode == .timer && Int(timer.duration) == minutes * 60) {
                             timer.set(minutes: minutes)
                         }
                     }
@@ -46,6 +46,9 @@ struct TimerCard: View {
                     }
                     IconButton(symbol: "arrow.counterclockwise", help: "Reset timer") { timer.reset() }
                     IconButton(symbol: "plus", help: "Add one minute") { timer.add(minutes: 1) }
+                    Spacer(minLength: 0)
+                    Chip(title: "Focus", selected: timer.mode == .focus) { timer.startFocus() }
+                        .help("Focus for \(TimerMode.focusMinutes) minutes, then take a \(TimerMode.restMinutes) minute break")
                 }
             }
         }

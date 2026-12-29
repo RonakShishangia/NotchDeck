@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let melt = MeltDriver()
     let updates = UpdateController()
     let fullScreen = FullScreenMonitor()
+    let power = PowerMonitor()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -59,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.clipboard)
                     .environmentObject(self.updates)
                     .environmentObject(self.media)
+                    .environmentObject(self.power)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -193,16 +195,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.model.showPeek(
                     Peek(
                         symbol: "exclamationmark", title: "AirDrop didn't send", subtitle: message,
-                        tint: Color(red: 1, green: 0.271, blue: 0.227), glyph: .white, priority: .important, duration: 4))
+                        tint: Theme.failure, glyph: .white, priority: .important, duration: 4))
             case .sending, .cancelled:
                 break
             }
         }
 
-        timer.onFinish = { [weak self] in
+        timer.onFinish = { [weak self] mode in
             NSSound(named: "Glass")?.play()
-            self?.model.showPeek(
-                Peek(symbol: "timer", title: "Time's up", subtitle: "Your timer has finished", priority: .important, duration: 5))
+            self?.model.showPeek(mode.finishedPeek)
+        }
+
+        power.onAlert = { [weak self] alert in self?.model.showPeek(alert.peek) }
+        power.start()
+
+        model.performPeekAction = { [weak self] action in
+            guard let self else { return }
+            switch action {
+            case .startBreak: self.timer.startBreak()
+            case .startFocus: self.timer.startFocus()
+            }
         }
     }
 
