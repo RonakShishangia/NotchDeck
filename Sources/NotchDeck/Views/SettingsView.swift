@@ -102,11 +102,13 @@ private struct GeneralSettings: View {
     }
 
     private var updateFootnote: String {
-        guard updates.isAvailable else { return "Updates aren't set up in this build." }
-        let host = updates.feedHost ?? "the update server"
+        guard updates.isAvailable else { return String(localized: "Updates aren't set up in this build.") }
+        let host = updates.feedHost ?? String(localized: "the update server")
         return updates.automaticallyChecksForUpdates
-            ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
-            : "NotchDeck only contacts \(host) when you click Check Now."
+            ? String(
+                localized:
+                    "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed.")
+            : String(localized: "NotchDeck only contacts \(host) when you click Check Now.")
     }
 }
 
@@ -124,8 +126,8 @@ private struct TabSettings: View {
                         .toggleStyle(.checkbox)
                         .disabled(tab == .home)
                         Spacer()
-                        moveButton(tab, by: -1, symbol: "chevron.up", label: "Move \(tab.title) earlier")
-                        moveButton(tab, by: 1, symbol: "chevron.down", label: "Move \(tab.title) later")
+                        moveButton(tab, by: -1, symbol: "chevron.up", label: String(localized: "Move \(tab.title) earlier"))
+                        moveButton(tab, by: 1, symbol: "chevron.down", label: String(localized: "Move \(tab.title) later"))
                     }
                 }
             } footer: {
@@ -180,8 +182,8 @@ private struct HomeTilesSection: View {
                         .toggleStyle(.checkbox)
                         .disabled(!isAvailable || (!home.shown.contains(widget) && home.isFull))
                         Spacer()
-                        move(widget, by: -1, symbol: "chevron.up", label: "Move \(widget.title) earlier")
-                        move(widget, by: 1, symbol: "chevron.down", label: "Move \(widget.title) later")
+                        move(widget, by: -1, symbol: "chevron.up", label: String(localized: "Move \(widget.title) earlier"))
+                        move(widget, by: 1, symbol: "chevron.down", label: String(localized: "Move \(widget.title) later"))
                     }
                 }
             }
@@ -275,13 +277,16 @@ private struct ExtraSettings: View {
 
     private func detail(_ tool: DeskTool) -> String {
         switch tool {
-        case .notes: "A page for quick notes."
-        case .todo: "A short list you tick off."
-        case .countdown: "Days left until dates you choose."
-        case .teleprompter: "Scrolls your script right below the camera, so you look at it while you read."
+        case .notes: String(localized: "A page for quick notes.")
+        case .todo: String(localized: "A short list you tick off.")
+        case .countdown: String(localized: "Days left until dates you choose.")
+        case .teleprompter: String(localized: "Scrolls your script right below the camera, so you look at it while you read.")
         case .shell:
-            "Runs a command you type and shows its output, with a Stop button. Commands run as you, with the same access NotchDeck has."
-        case .typewriter: "A sheet of paper with the sound of keys. You can turn the sound off."
+            String(
+                localized:
+                    "Runs a command you type and shows its output, with a Stop button. Commands run as you, with the same access NotchDeck has."
+            )
+        case .typewriter: String(localized: "A sheet of paper with the sound of keys. You can turn the sound off.")
         }
     }
 }
@@ -387,10 +392,13 @@ private struct MediaSettings: View {
     }
 
     private var footnote: String {
-        guard media.otherAppsAvailable else { return "This version of macOS doesn't report which app is playing sound." }
+        guard media.otherAppsAvailable else { return String(localized: "This version of macOS doesn't report which app is playing sound.") }
         return media.showsOtherApps
-            ? "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
-            : "The Home tile shows Music and Spotify only."
+            ? String(
+                localized:
+                    "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
+            )
+            : String(localized: "The Home tile shows Music and Spotify only.")
     }
 }
 
@@ -519,26 +527,43 @@ private struct PermissionSettings: View {
     var body: some View {
         Form {
             Section {
-                PermissionRow(title: "Camera", detail: "Mirror tab", state: camera, pane: .camera)
+                PermissionRow(title: String(localized: "Camera"), detail: String(localized: "Mirror tab"), state: camera, pane: .camera)
                 PermissionRow(
-                    title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
+                    title: String(localized: "Screen Recording"),
+                    detail: String(localized: "Live video in the Home tile, if you turn it on"), state: screenRecording,
                     pane: .screenRecording)
-                PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
-                PermissionRow(title: "Bluetooth", detail: "Device pop-ups, if you turn them on", state: bluetooth, pane: .bluetooth)
                 PermissionRow(
-                    title: "Microphone", detail: "Teleprompter that follows your voice, if you turn it on", state: microphone,
+                    title: String(localized: "Calendars"), detail: String(localized: "Upcoming meetings, if you turn them on"),
+                    state: calendars, pane: .calendars)
+                PermissionRow(
+                    title: String(localized: "Bluetooth"), detail: String(localized: "Device pop-ups, if you turn them on"),
+                    state: bluetooth, pane: .bluetooth)
+                PermissionRow(
+                    title: String(localized: "Microphone"),
+                    detail: String(localized: "Teleprompter that follows your voice, if you turn it on"), state: microphone,
                     pane: .microphone)
                 PermissionRow(
-                    title: "Speech Recognition", detail: "Same teleprompter, only on this Mac", state: speech, pane: .speechRecognition)
-                PermissionRow(title: "Contacts", detail: "Names on messages, if you turn them on", state: contacts, pane: .contacts)
+                    title: String(localized: "Speech Recognition"), detail: String(localized: "Same teleprompter, only on this Mac"),
+                    state: speech, pane: .speechRecognition)
                 PermissionRow(
-                    title: "Full Disk Access", detail: "New messages, if you turn them on", state: messages.permission,
+                    title: String(localized: "Contacts"), detail: String(localized: "Names on messages, if you turn them on"),
+                    state: contacts, pane: .contacts)
+                PermissionRow(
+                    title: String(localized: "Full Disk Access"), detail: String(localized: "New messages, if you turn them on"),
+                    state: messages.permission,
                     pane: .fullDiskAccess)
-                PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
-                PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
-                PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
                 PermissionRow(
-                    title: "Accessibility", detail: "Media keys for other players, like a browser", state: accessibility,
+                    title: String(localized: "Automation · Music"), detail: String(localized: "Now playing and controls"), state: music,
+                    pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Automation · Spotify"), detail: String(localized: "Now playing and controls"), state: spotify,
+                    pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Automation · System Events"), detail: String(localized: "Dark Mode toggle"),
+                    state: systemEvents, pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Accessibility"), detail: String(localized: "Media keys for other players, like a browser"),
+                    state: accessibility,
                     pane: .accessibility)
             } footer: {
                 Text(
@@ -646,8 +671,8 @@ final class SettingsWindowController {
 
     func show() {
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: makeContent()))
-            window.title = "NotchDeck Settings"
+            let window = NSWindow(contentViewController: NSHostingController(rootView: makeContent().followsReadingDirection()))
+            window.title = String(localized: "NotchDeck Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

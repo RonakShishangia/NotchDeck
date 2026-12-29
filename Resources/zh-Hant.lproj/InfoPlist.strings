@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck 會讀取「音樂」和 Spotify 中播放的內容，並傳送播放、暫停和跳過指令。在你要求時，它還會透過 System Events 切換深色模式，並透過「訊息」傳送回覆。";
+NSBluetoothAlwaysUsageDescription = "當耳機等已配對裝置連接或中斷連線時，NotchDeck 會彈出提示。它不會掃描裝置。";
+NSCalendarsFullAccessUsageDescription = "NotchDeck 會在瀏海中顯示你的下一個行程和會議倒數。它只會讀取行程，不會更改、儲存或傳送任何內容。";
+NSCameraUsageDescription = "NotchDeck 會在瀏海中顯示相機的即時鏡像。影片留在你的 Mac 上，離開「鏡子」標籤頁時相機即關閉。";
+NSContactsUsageDescription = "NotchDeck 會查詢訊息的寄件人，讓你看到姓名而不是號碼。你的聯絡人留在你的 Mac 上。";
+NSDesktopFolderUsageDescription = "NotchDeck 會將轉換後的影像儲存在桌面上的原始檔旁邊。";
+NSDocumentsFolderUsageDescription = "NotchDeck 會將轉換後的影像儲存在「文件」檔案夾中的原始檔旁邊。";
+NSDownloadsFolderUsageDescription = "NotchDeck 會將轉換後的影像儲存在「下載項目」檔案夾中的原始檔旁邊，你選擇下載的連結檔案也會儲存在該檔案夾。";
+NSMicrophoneUsageDescription = "NotchDeck 只會在提詞機運作時聆聽，讓講稿能跟隨你的聲音。音訊絕不會錄製或傳送。";
+NSSpeechRecognitionUsageDescription = "NotchDeck 在這部 Mac 上辨識你的語音，讓提詞機能跟上你的節奏。不會向 Apple 或其他任何人傳送任何內容。";

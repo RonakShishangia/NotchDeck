@@ -85,8 +85,8 @@ final class LyricsStore: ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Choose"
-        panel.message = "Choose the folder with your .lrc files, named \u{201C}Artist - Title.lrc\u{201D}."
+        panel.prompt = String(localized: "Choose")
+        panel.message = String(localized: "Choose the folder with your .lrc files, named \u{201C}Artist - Title.lrc\u{201D}.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         setFolder(url)
     }

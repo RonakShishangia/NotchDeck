@@ -13,10 +13,10 @@ enum PermissionState: Equatable {
 
     var label: String {
         switch self {
-        case .granted: "Allowed"
-        case .denied: "Not allowed"
-        case .notDetermined: "Not asked yet"
-        case .appNotRunning: "App not running"
+        case .granted: String(localized: "Allowed")
+        case .denied: String(localized: "Not allowed")
+        case .notDetermined: String(localized: "Not asked yet")
+        case .appNotRunning: String(localized: "App not running")
         }
     }
 }

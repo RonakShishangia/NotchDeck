@@ -9,9 +9,9 @@ enum NotchAppearance: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .liquidGlass: "Liquid Glass"
-        case .clearGlass: "Clear Glass"
-        case .frosted: "Frosted"
+        case .liquidGlass: String(localized: "Liquid Glass")
+        case .clearGlass: String(localized: "Clear Glass")
+        case .frosted: String(localized: "Frosted")
         case .solid: "Solid"
         }
     }

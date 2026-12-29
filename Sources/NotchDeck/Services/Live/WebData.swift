@@ -10,11 +10,11 @@ enum WebData {
 
         var errorDescription: String? {
             switch self {
-            case .status(401), .status(403): "The service refused the request."
-            case .status(429): "Too many requests. NotchDeck will try again later."
-            case .status(let code): "The service answered with error \(code)."
-            case .notHTTPS: "The address has to start with https://."
-            case .unreadable: "The answer couldn't be read."
+            case .status(401), .status(403): String(localized: "The service refused the request.")
+            case .status(429): String(localized: "Too many requests. NotchDeck will try again later.")
+            case .status(let code): String(localized: "The service answered with error \(code).")
+            case .notHTTPS: String(localized: "The address has to start with https://.")
+            case .unreadable: String(localized: "The answer couldn't be read.")
             }
         }
     }

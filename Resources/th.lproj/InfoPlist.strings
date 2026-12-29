@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck อ่านสิ่งที่กำลังเล่นในเพลงและ Spotify และส่งคำสั่งเล่น หยุดพัก และข้าม นอกจากนี้ยังสลับโหมดมืดผ่าน System Events และส่งการตอบกลับผ่านข้อความเมื่อคุณสั่ง";
+NSBluetoothAlwaysUsageDescription = "NotchDeck จะแสดงการแจ้งเตือนเมื่ออุปกรณ์ที่จับคู่ไว้ เช่น หูฟังของคุณ เชื่อมต่อหรือเลิกเชื่อมต่อ โดยไม่สแกนหาอุปกรณ์";
+NSCalendarsFullAccessUsageDescription = "NotchDeck แสดงกิจกรรมถัดไปและนับถอยหลังถึงการประชุมในรอยบาก โดยอ่านกิจกรรมเท่านั้น และไม่มีการเปลี่ยนแปลง บันทึก หรือส่งสิ่งใด";
+NSCameraUsageDescription = "NotchDeck แสดงภาพสดจากกล้องของคุณเหมือนกระจกในรอยบาก วิดีโอจะอยู่บน Mac ของคุณ และกล้องจะปิดเมื่อคุณออกจากแถบกระจก";
+NSContactsUsageDescription = "NotchDeck จะค้นหาว่าข้อความมาจากใคร เพื่อให้คุณเห็นชื่อแทนหมายเลข รายชื่อของคุณจะอยู่บน Mac ของคุณ";
+NSDesktopFolderUsageDescription = "NotchDeck จะบันทึกภาพที่แปลงแล้วไว้ข้างต้นฉบับซึ่งอยู่บนเดสก์ท็อปของคุณ";
+NSDocumentsFolderUsageDescription = "NotchDeck จะบันทึกภาพที่แปลงแล้วไว้ข้างต้นฉบับซึ่งอยู่ในโฟลเดอร์เอกสารของคุณ";
+NSDownloadsFolderUsageDescription = "NotchDeck จะบันทึกภาพที่แปลงแล้วไว้ข้างต้นฉบับในโฟลเดอร์รายการดาวน์โหลดของคุณ รวมถึงไฟล์จากลิงก์ที่คุณเลือกดาวน์โหลด";
+NSMicrophoneUsageDescription = "NotchDeck จะฟังเฉพาะขณะที่เครื่องบอกบททำงาน เพื่อให้บทเลื่อนตามเสียงของคุณ เสียงจะไม่ถูกบันทึกหรือส่งออก";
+NSSpeechRecognitionUsageDescription = "NotchDeck จะจำเสียงพูดของคุณบน Mac เครื่องนี้ เพื่อให้เครื่องบอกบททันจังหวะของคุณ ไม่มีการส่งสิ่งใดไปยัง Apple หรือผู้อื่น";

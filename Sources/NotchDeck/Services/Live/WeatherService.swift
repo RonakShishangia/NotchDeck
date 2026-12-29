@@ -76,20 +76,57 @@ struct WeatherReport: Equatable {
         }
     }
 
+    /// Light, normal and heavy, then the same as showers.
+    private static let precipitation: [(String, [String])] = [
+        (
+            "sleet",
+            [
+                String(localized: "Light sleet"),
+                String(localized: "Sleet"),
+                String(localized: "Heavy sleet"),
+                String(localized: "Light sleet showers"),
+                String(localized: "Sleet showers"),
+                String(localized: "Heavy sleet showers"),
+            ]
+        ),
+        (
+            "snow",
+            [
+                String(localized: "Light snow"),
+                String(localized: "Snow"),
+                String(localized: "Heavy snow"),
+                String(localized: "Light snow showers"),
+                String(localized: "Snow showers"),
+                String(localized: "Heavy snow showers"),
+            ]
+        ),
+        (
+            "rain",
+            [
+                String(localized: "Light rain"),
+                String(localized: "Rain"),
+                String(localized: "Heavy rain"),
+                String(localized: "Light rain showers"),
+                String(localized: "Rain showers"),
+                String(localized: "Heavy rain showers"),
+            ]
+        ),
+    ]
+
     static func summary(for code: String) -> String {
         let base = code.split(separator: "_").first.map(String.init) ?? ""
-        if base.contains("thunder") { return "Thunder" }
-        let strength = base.hasPrefix("light") ? "Light " : base.hasPrefix("heavy") ? "Heavy " : ""
-        for (word, title) in [("sleet", "sleet"), ("snow", "snow"), ("rain", "rain")] where base.contains(word) {
-            let text = strength + title + (base.contains("showers") ? " showers" : "")
-            return text.prefix(1).uppercased() + text.dropFirst()
+        if base.contains("thunder") { return String(localized: "Thunder") }
+        // Every combination in full: word order and endings differ too much between languages to glue them together.
+        for (kind, titles) in precipitation where base.contains(kind) {
+            let strength = base.hasPrefix("light") ? 0 : base.hasPrefix("heavy") ? 2 : 1
+            return titles[strength + (base.contains("showers") ? 3 : 0)]
         }
         return switch base {
-        case "clearsky": "Clear"
-        case "fair": "Mostly clear"
-        case "partlycloudy": "Partly cloudy"
-        case "fog": "Fog"
-        case "cloudy": "Cloudy"
+        case "clearsky": String(localized: "Clear sky")
+        case "fair": String(localized: "Mostly clear")
+        case "partlycloudy": String(localized: "Partly cloudy")
+        case "fog": String(localized: "Fog")
+        case "cloudy": String(localized: "Cloudy")
         default: ""
         }
     }
@@ -149,7 +186,7 @@ final class WeatherService: ObservableObject {
             let found = try? await CLGeocoder().geocodeAddressString(town).first
             isLooking = false
             guard let found, let at = found.location?.coordinate else {
-                problem = "\u{201C}\(town)\u{201D} wasn't found."
+                problem = String(localized: "\u{201C}\(town)\u{201D} wasn't found.")
                 return
             }
             set(Place(name: found.locality ?? found.name ?? town, latitude: at.latitude, longitude: at.longitude))

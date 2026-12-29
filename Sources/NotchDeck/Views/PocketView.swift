@@ -47,7 +47,8 @@ final class PocketController: ObservableObject {
                     self?.onShelf?(pocket.items)
                     self?.close(id)
                 },
-                onAirDrop: { [weak self] in self?.onAirDrop?(pocket.items) }))
+                onAirDrop: { [weak self] in self?.onAirDrop?(pocket.items) }
+            ).followsReadingDirection())
         panels[id] = panel
         panel.orderFrontRegardless()
     }
@@ -92,9 +93,9 @@ struct PocketView: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
-                IconButton(symbol: "xmark", size: 8, diameter: 20, help: "Close pocket", action: onClose)
+                IconButton(symbol: "xmark", size: 8, diameter: 20, help: String(localized: "Close pocket"), action: onClose)
                 Spacer(minLength: 0)
-                Text(pocket.items.isEmpty ? "Pocket" : pocket.items.count == 1 ? "1 item" : "\(pocket.items.count) items")
+                Text(pocket.items.isEmpty ? String(localized: "Pocket") : Plural.items(pocket.items.count))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.secondary)
                 Spacer(minLength: 0)
@@ -126,7 +127,7 @@ struct PocketView: View {
                 }
                 .frame(maxHeight: .infinity)
                 HStack(spacing: 6) {
-                    PillButton(title: "To Shelf", symbol: "tray.full.fill", action: onShelf)
+                    PillButton(title: String(localized: "To Shelf"), symbol: "tray.full.fill", action: onShelf)
                     PillButton(title: "AirDrop", symbol: "dot.radiowaves.up.forward", action: onAirDrop)
                 }
             }

@@ -52,6 +52,8 @@
 - **Closing (0.82 s):** the glass sags into drips that pinch off and are pulled back in.
 - **Reversing:** moving away mid-opening plays the melt backwards from that point.
 
+**Languages:** English plus Arabic, Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese. The app follows your Mac's language, or the one you choose for it in System Settings › General › Language & Region › Applications. The translations were written by Claude, Anthropic's AI, and haven't been checked by native speakers yet; [corrections are welcome](CONTRIBUTING.md#translations).
+
 **Accessibility:** Reduce Transparency switches the panel to solid black, and Reduce Motion replaces the melt and springs with fades.
 
 **Updates:** NotchDeck updates itself with [Sparkle](https://sparkle-project.org). Every update is signed, and the signature is checked before it's installed.
@@ -111,8 +113,9 @@ make run         # build and launch
 make test        # unit tests (Swift Testing)
 make lint        # strict formatting check (swift-format)
 make format      # format in place
-make check       # lint + test + build: exactly what CI runs
-make snapshots   # render every notch state to PNG with the debug build
+make strings     # check that every text is translated
+make check       # lint + strings + test + build: exactly what CI runs
+make snapshots   # render every notch state to PNG (LANGUAGE=de for another language)
 make site        # build the launch page into build/site
 ```
 

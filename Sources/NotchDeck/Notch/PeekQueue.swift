@@ -20,12 +20,12 @@ struct Peek: Equatable, Identifiable {
 
         var title: String {
             switch self {
-            case .startBreak: "Start break"
-            case .startFocus: "Start focus"
-            case .join: "Join"
-            case .openApp: "Open"
-            case .showFile: "Show"
-            case .reply: "Reply"
+            case .startBreak: String(localized: "Start break")
+            case .startFocus: String(localized: "Start focus")
+            case .join: String(localized: "Join")
+            case .openApp: String(localized: "Open")
+            case .showFile: String(localized: "Show")
+            case .reply: String(localized: "Reply")
             }
         }
     }
@@ -48,7 +48,7 @@ struct Peek: Equatable, Identifiable {
 
     /// What VoiceOver says when it appears. Text that's blurred on screen isn't read aloud either.
     var announcement: String {
-        [title, isPrivate && subtitle != nil ? "Hidden message" : subtitle].compactMap { $0 }.joined(separator: ", ")
+        [title, isPrivate && subtitle != nil ? String(localized: "Hidden message") : subtitle].compactMap { $0 }.joined(separator: ", ")
     }
 }
 

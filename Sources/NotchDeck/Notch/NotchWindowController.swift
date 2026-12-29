@@ -41,7 +41,7 @@ final class NotchWindowController {
         self.pointer = pointer
         self.panel = NotchPanel(size: windowSize)
 
-        let host = NotchHostingView(rootView: AnyView(rootView))
+        let host = NotchHostingView(rootView: AnyView(rootView.followsReadingDirection()))
         host.sizingOptions = []
         host.safeAreaRegions = []
         host.frame = NSRect(origin: .zero, size: windowSize)
@@ -168,7 +168,7 @@ final class NotchWindowController {
         }
         for (id, notch) in wanted where copies[id] == nil {
             let panel = NotchPanel(size: windowSize)
-            let view = NotchHostingView(rootView: copyView(notch.size))
+            let view = NotchHostingView(rootView: AnyView(copyView(notch.size).followsReadingDirection()))
             view.sizingOptions = []
             view.safeAreaRegions = []
             panel.contentView = view

@@ -8,16 +8,16 @@ enum HomeWidget: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .playing: "Now playing"
-        case .clock: "Clock and next event"
-        case .status: "Battery and timer"
-        case .system: "System"
-        case .todo: "To-do"
-        case .countdown: "Countdown"
-        case .notes: "Notes"
-        case .shelf: "Shelf"
-        case .weather: "Weather"
-        case .markets: "Markets"
+        case .playing: String(localized: "Now playing")
+        case .clock: String(localized: "Clock and next event")
+        case .status: String(localized: "Battery and timer")
+        case .system: String(localized: "System")
+        case .todo: String(localized: "To-do")
+        case .countdown: String(localized: "Countdown")
+        case .notes: String(localized: "Notes")
+        case .shelf: String(localized: "Shelf")
+        case .weather: String(localized: "Weather")
+        case .markets: String(localized: "Markets")
         }
     }
 

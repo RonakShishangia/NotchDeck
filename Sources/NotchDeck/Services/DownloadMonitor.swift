@@ -127,7 +127,8 @@ final class DownloadMonitor: ObservableObject {
             MainActor.assumeIsolated {
                 guard let self, self.isEnabled else { return }
                 let file = Self.finished(reference: reference, guess: self.folder?.appendingPathComponent(item.name))
-                self.onFinish?(file?.lastPathComponent ?? (Self.isTemporary(item.name) ? "Your file is ready" : item.name), file)
+                self.onFinish?(
+                    file?.lastPathComponent ?? (Self.isTemporary(item.name) ? String(localized: "Your file is ready") : item.name), file)
             }
         }
     }

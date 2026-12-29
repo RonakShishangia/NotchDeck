@@ -30,7 +30,7 @@ final class PartyStage {
         panel.hidesOnDeactivate = false
         panel.backgroundColor = .black
         panel.sharingType = hiddenFromCapture ? .none : .readOnly
-        let host = NSHostingView(rootView: content.onTapGesture { [weak self] in self?.close() })
+        let host = NSHostingView(rootView: content.onTapGesture { [weak self] in self?.close() }.followsReadingDirection())
         host.safeAreaRegions = []
         panel.contentView = host
         panel.setFrame(screen.frame, display: true)
@@ -90,12 +90,12 @@ struct PartyView: View {
                 ArtworkView(image: media.artwork, size: 300, corner: 26)
                     .shadow(color: .black.opacity(0.45), radius: 40, y: 18)
                 VStack(spacing: 10) {
-                    Text(media.nowPlaying?.title ?? "Nothing playing")
+                    Text(media.nowPlaying?.title ?? String(localized: "Nothing playing"))
                         .font(.system(size: 52, weight: .bold))
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
-                    Text(media.nowPlaying?.artist ?? "Play something in Music or Spotify")
+                    Text(media.nowPlaying?.artist ?? String(localized: "Play something in Music or Spotify"))
                         .font(.system(size: 25, weight: .medium))
                         .opacity(0.85)
                         .lineLimit(1)

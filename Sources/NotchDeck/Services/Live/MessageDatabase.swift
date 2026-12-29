@@ -41,11 +41,12 @@ struct MessageDatabase {
             var text = Self.string(row, 5) ?? body.flatMap(Self.text(inAttributedBody:)) ?? ""
             // Pictures and files stand in the text as this one character.
             text = text.replacingOccurrences(of: "\u{FFFC}", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
-            if text.isEmpty { text = sqlite3_column_int(row, 8) != 0 ? "Attachment" : "New message" }
+            if text.isEmpty { text = sqlite3_column_int(row, 8) != 0 ? String(localized: "Attachment") : String(localized: "New message") }
             let time = Double(sqlite3_column_int64(row, 7))
             return IncomingMessage(
-                id: sqlite3_column_int64(row, 0), sender: Self.string(row, 1) ?? "Unknown", chat: Self.string(row, 2),
-                groupName: sqlite3_column_int(row, 4) == 43 ? (Self.string(row, 3).flatMap { $0.isEmpty ? nil : $0 } ?? "Group") : nil,
+                id: sqlite3_column_int64(row, 0), sender: Self.string(row, 1) ?? String(localized: "Unknown"), chat: Self.string(row, 2),
+                groupName: sqlite3_column_int(row, 4) == 43
+                    ? (Self.string(row, 3).flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Group")) : nil,
                 text: text,
                 // Billionths of a second since 2001, or seconds in very old databases.
                 date: Date(timeIntervalSinceReferenceDate: time > 1e11 ? time / 1e9 : time))

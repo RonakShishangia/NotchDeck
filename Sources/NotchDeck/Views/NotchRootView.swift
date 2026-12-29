@@ -84,6 +84,7 @@ struct NotchRootView: View {
 
             if isGlass && showsGlassLight {
                 GlassSheen(shape: AnyShape(shape), size: size, bandHeight: model.notchSize.height, followsPointer: expanded)
+                    .alwaysLeftToRight()
                     .frame(width: size.width, height: size.height)
                     .transition(.opacity)
             }
@@ -383,7 +384,7 @@ struct PeekBanner: View {
                     model.dismissPeek()
                 }
             }
-            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: "Dismiss") { model.dismissPeek() }
+            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: String(localized: "Dismiss")) { model.dismissPeek() }
         }
         .padding(.leading, 8)
         .padding(.trailing, 8)
@@ -502,7 +503,7 @@ struct HeaderBar: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
-                .notchTooltip(model.isPinned ? "Unpin" : "Keep open")
+                .notchTooltip(model.isPinned ? String(localized: "Unpin") : String(localized: "Keep open"))
                 SettingsMenu()
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -584,6 +585,6 @@ struct SettingsMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .notchTooltip("Settings")
+        .notchTooltip(String(localized: "Settings"))
     }
 }

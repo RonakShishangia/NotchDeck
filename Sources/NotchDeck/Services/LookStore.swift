@@ -62,14 +62,14 @@ enum AccentStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .amber: "Amber"
-        case .coral: "Coral"
-        case .pink: "Pink"
-        case .violet: "Violet"
-        case .sky: "Sky"
-        case .mint: "Mint"
-        case .mac: "Match my Mac"
-        case .custom: "Custom"
+        case .amber: String(localized: "Amber")
+        case .coral: String(localized: "Coral")
+        case .pink: String(localized: "Pink")
+        case .violet: String(localized: "Violet")
+        case .sky: String(localized: "Sky")
+        case .mint: String(localized: "Mint")
+        case .mac: String(localized: "Match my Mac")
+        case .custom: String(localized: "Custom")
         }
     }
 
@@ -104,11 +104,11 @@ enum Atmosphere: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .none: "Off"
-        case .aurora: "Aurora"
-        case .rain: "Rain"
-        case .snow: "Snow"
-        case .fireflies: "Fireflies"
+        case .none: String(localized: "Off")
+        case .aurora: String(localized: "Aurora")
+        case .rain: String(localized: "Rain")
+        case .snow: String(localized: "Snow")
+        case .fireflies: String(localized: "Fireflies")
         }
     }
 }
