@@ -5,6 +5,8 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Choose your tabs** (Settings › Tabs): hide the ones you don't use and change their order. Home stays first. Hidden tabs still open from the menu bar, from links and when you drop files.
+- **Keyboard shortcuts in the open notch:** ⌘1–⌘7 switch tabs and Esc closes, after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard, and closing hands it back to the app you were in.
 - **Pop-ups take turns:** important ones, such as a finished timer, wait for each other instead of being replaced, and a track change never covers them. While the notch is open they show as a banner, with a button when there's something to do.
 - **Pinned clips** in the Clipboard tab:
   - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.

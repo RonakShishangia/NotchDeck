@@ -289,8 +289,8 @@ struct HeaderBar: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 3) {
-                ForEach(NotchTab.allCases) { tab in
-                    TabButton(tab: tab, selected: model.tab == tab, lensNamespace: lensNamespace) {
+                ForEach(Array(model.tabLayout.shown(selected: model.tab).enumerated()), id: \.element) { index, tab in
+                    TabButton(tab: tab, number: index + 1, selected: model.tab == tab, lensNamespace: lensNamespace) {
                         withAnimation(reduceMotion ? .easeOut(duration: 0.15) : Theme.lens) { model.tab = tab }
                     }
                 }
@@ -337,6 +337,7 @@ struct HeaderBar: View {
 struct TabButton: View {
     @EnvironmentObject var model: NotchModel
     let tab: NotchTab
+    let number: Int
     let selected: Bool
     let lensNamespace: Namespace.ID
     let action: () -> Void
@@ -355,8 +356,9 @@ struct TabButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help(tab.title)
+        .help("\(tab.title) (⌘\(number))")
         .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
         // Spring-loaded: hovering a tab while dragging files switches to it.
         .fileDropTarget(
             isTargeted: Binding(

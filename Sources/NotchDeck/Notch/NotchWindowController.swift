@@ -48,7 +48,9 @@ final class NotchWindowController {
 
     // MARK: - Open / close
 
-    func expand(tab: NotchTab? = nil, manual: Bool) {
+    /// `takesKeys` gives the notch the keyboard, so ⌘1–⌘7 and Esc work. Only for deliberate keyboard use: hovering
+    /// or opening a link must never take typing away from another app.
+    func expand(tab: NotchTab? = nil, manual: Bool, takesKeys: Bool = false) {
         openWork?.cancel()
         openWork = nil
         closeWork?.cancel()
@@ -56,7 +58,12 @@ final class NotchWindowController {
         if let tab { model.tab = tab }
         openedManually = manual
         model.prepareToOpen()
-        if !model.isExpanded { model.isExpanded = true }
+        if !model.isExpanded {
+            // A hidden tab opened by a drop or a link isn't where the next hover should land.
+            if tab == nil, model.tabLayout.hidden.contains(model.tab) { model.tab = .home }
+            model.isExpanded = true
+        }
+        if takesKeys { takeKeyboard() }
     }
 
     func collapse() {
@@ -66,7 +73,43 @@ final class NotchWindowController {
         closeWork = nil
         openedManually = false
         model.isDropTargeted = false
+        model.isEditingText = false
+        returnKeyboard()
         if model.isExpanded { model.isExpanded = false }
+    }
+
+    private func takeKeyboard() {
+        panel.acceptsKeys = true
+        panel.makeKey()
+    }
+
+    /// Hands the keyboard back to the app that had it. A panel that stays on screen keeps the keyboard even when it
+    /// no longer accepts keys, so it's taken off screen and put straight back, within one display update.
+    private func returnKeyboard() {
+        guard panel.acceptsKeys else { return }
+        panel.acceptsKeys = false
+        guard panel.isKeyWindow else { return }
+        panel.orderOut(nil)
+        panel.orderFrontRegardless()
+    }
+
+    private func perform(_ command: PanelCommand) -> Bool {
+        guard model.isExpanded else { return false }
+        switch command {
+        case .tab(let number):
+            guard let tab = model.tabLayout.tab(forShortcut: number, selected: model.tab) else { return false }
+            model.isEditingText = false
+            model.tab = tab
+        case .close:
+            // The first Esc leaves a text field, the second closes the notch.
+            if model.isEditingText {
+                model.isEditingText = false
+            } else {
+                model.isPinned = false
+                collapse()
+            }
+        }
+        return true
     }
 
     func toggle() {
@@ -74,7 +117,7 @@ final class NotchWindowController {
             model.isPinned = false
             collapse()
         } else {
-            expand(manual: true)
+            expand(manual: true, takesKeys: true)
         }
     }
 
@@ -108,6 +151,15 @@ final class NotchWindowController {
     // MARK: - Mouse tracking
 
     private func bind() {
+        panel.onCommand = { [weak self] command in
+            MainActor.assumeIsolated { self?.perform(command) ?? false }
+        }
+        model.$isEditingText
+            .removeDuplicates()
+            .sink { [weak self] editing in
+                MainActor.assumeIsolated { if editing { self?.takeKeyboard() } }
+            }
+            .store(in: &cancellables)
         model.$isExpanded
             .sink { [weak self] expanded in
                 MainActor.assumeIsolated { self?.panel.ignoresMouseEvents = !expanded }
@@ -246,7 +298,7 @@ final class NotchWindowController {
                 closeWork = nil
                 // Once the pointer arrives, a manually opened notch behaves like a hovered one.
                 openedManually = false
-            } else if !model.isPinned && !openedManually {
+            } else if !model.isPinned && !openedManually && !model.isEditingText {
                 scheduleClose()
             }
         } else if hoverZone.contains(location) && (model.openOnHover || isDragging) {
@@ -281,6 +333,7 @@ final class NotchWindowController {
                 guard self.model.isExpanded,
                     !self.model.isPinned,
                     !self.openedManually,
+                    !self.model.isEditingText,
                     !self.expandedZone.contains(NSEvent.mouseLocation)
                 else { return }
                 self.collapse()
