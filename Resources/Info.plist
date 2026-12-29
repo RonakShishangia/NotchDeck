@@ -44,6 +44,8 @@
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>NotchDeck shows a pop-up when a paired device, such as your headphones, connects or disconnects. It doesn't scan for devices.</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
     <string>NotchDeck shows your next event and counts down to meetings in the notch. It only reads events, and nothing is changed, saved or sent.</string>
     <key>NSDesktopFolderUsageDescription</key>

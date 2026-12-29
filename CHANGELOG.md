@@ -5,6 +5,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Bluetooth pop-ups** (off by default, Settings › Alerts) when headphones, a mouse or another paired device connects or disconnects. They need Bluetooth access. NotchDeck never scans for devices.
 - **Convert images on the Shelf:** right-click › Convert to PNG, JPEG, HEIC or TIFF. The new file is saved next to the original and added to the Shelf. Nothing is overwritten.
 - **Search in Clipboard history:** matches the whole text of each copy, not just the line on its card. Esc closes the search.
 - **Meetings** (off by default, Settings › Alerts):

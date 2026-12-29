@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 import AppKit
 import ApplicationServices
+import CoreBluetooth
 import CoreServices
 import EventKit
 
@@ -24,6 +25,7 @@ enum PrivacyPane: String {
     case automation = "Privacy_Automation"
     case screenRecording = "Privacy_ScreenCapture"
     case calendars = "Privacy_Calendars"
+    case bluetooth = "Privacy_Bluetooth"
 
     func open() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(rawValue)") else { return }
@@ -44,6 +46,15 @@ enum Permissions {
     static var calendars: PermissionState {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Needed only for Bluetooth pop-ups, which are off unless you turn them on.
+    static var bluetooth: PermissionState {
+        switch CBCentralManager.authorization {
+        case .allowedAlways: .granted
         case .notDetermined: .notDetermined
         default: .denied
         }
