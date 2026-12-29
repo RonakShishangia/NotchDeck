@@ -36,10 +36,12 @@ struct ShelfView: View {
                 }
                 .frame(height: 146)
 
-                Text("Drag a file out to drop it anywhere · Double-click to open · Right-click to AirDrop or reveal in Finder")
-                    .font(.system(size: 10))
-                    .foregroundStyle(Theme.tertiary)
-                    .lineLimit(1)
+                Text(
+                    "Drag a file out to drop it anywhere · Double-click to open · Right-click to AirDrop, convert images or show in Finder"
+                )
+                .font(.system(size: 10))
+                .foregroundStyle(Theme.tertiary)
+                .lineLimit(1)
             }
         }
     }
@@ -80,6 +82,15 @@ struct ShelfTile: View {
     var body: some View {
         VStack(spacing: 8) {
             FileThumbnail(url: url, size: 56)
+                .overlay {
+                    if shelf.converting.contains(url) {
+                        ProgressView()
+                            .controlSize(.small)
+                            .padding(7)
+                            .background(Circle().fill(Color.black.opacity(0.65)))
+                            .accessibilityLabel("Converting")
+                    }
+                }
             Text(url.lastPathComponent)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.85))
@@ -124,6 +135,15 @@ struct ShelfTile: View {
             Button("Open") { shelf.open(url) }
             Button("Show in Finder") { shelf.reveal(url) }
             Button("AirDrop") { airdrop.send(files: [url]) }
+            let formats = ImageConverter.formats(for: url)
+            if !formats.isEmpty {
+                Menu("Convert to") {
+                    ForEach(formats) { format in
+                        Button(format.title) { shelf.convert(url, to: format) }
+                    }
+                }
+                .disabled(shelf.converting.contains(url))
+            }
             Divider()
             Button("Remove from Shelf") { shelf.remove(url) }
         }

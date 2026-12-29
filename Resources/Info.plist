@@ -46,6 +46,12 @@
     <true/>
     <key>NSCalendarsFullAccessUsageDescription</key>
     <string>NotchDeck shows your next event and counts down to meetings in the notch. It only reads events, and nothing is changed, saved or sent.</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>NotchDeck saves a converted image next to the original, which is on your Desktop.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>NotchDeck saves a converted image next to the original, which is in your Documents folder.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>NotchDeck saves a converted image next to the original, which is in your Downloads folder.</string>
     <key>NSCameraUsageDescription</key>
     <string>NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.</string>
     <!--
