@@ -313,6 +313,7 @@ struct ExpandedView: View {
         case .airdrop: AirDropView()
         case .clipboard: ClipboardView()
         case .tools: ToolsView()
+        case .desk: DeskView()
         }
     }
 }
@@ -384,7 +385,8 @@ struct TabButton: View {
             Image(systemName: tab.symbol)
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(selected ? Color.white : Theme.tertiary)
-                .frame(width: 26, height: 24)
+                // Narrows a little when eight tabs share the space beside the camera.
+                .frame(minWidth: 18, maxWidth: 26, minHeight: 24, maxHeight: 24)
                 .background {
                     if selected {
                         GlassLens().matchedGeometryEffect(id: "tabLens", in: lensNamespace)

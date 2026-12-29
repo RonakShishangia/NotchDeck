@@ -18,6 +18,8 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Clipboard text and images | Only if you turn on clipboard history | Kept in memory (last 30 items, up to 10 of them images) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
 | Pinned clips | When you pin a clip | Saved on this Mac in `~/Library/Application Support/NotchDeck/Pins` so they survive quitting, unless you turn off **Remember pinned clips** in Settings › General (which deletes that folder). Only pins are saved, never the history. Never sent anywhere |
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded. Converting an image, when you choose to, saves a new file next to the original |
+| Files from links | Only if you turn on **Download copied links** in Settings › Extras, and only when you click Paste link | The link you copied is read from the clipboard and downloaded to your Downloads folder. The link itself is kept only in macOS's own record of downloaded files |
+| Desk (notes, to-do, countdown dates and teleprompter script) | Only if you turn on a Desk tool in Settings › Extras | Saved on this Mac in `~/Library/Application Support/NotchDeck/Desk`, readable only by your account. Kept if you turn a tool off; delete that folder to remove it. Never sent anywhere |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |
 | CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |
@@ -33,13 +35,14 @@ NotchDeck makes only these requests, all over HTTPS:
   - **What's sent:** an ordinary web request. Its User-Agent names the app and versions, for example `NotchDeck/1.0.0 Sparkle/2.10.1`.
   - **What isn't sent:** no identifier, usage data or system profile. Sparkle's optional system profiling is off.
   - **When:** Sparkle asks on the second launch whether to check automatically (once a day). You can change this in **Settings › General**, or check by hand from the menu bar icon.
+- **Links you choose to download:** if you turn on **Download copied links** and click Paste link, NotchDeck requests that link from its website, which sees your IP address as it would from a browser. It sends no cookies or saved sign-ins.
 - **Update downloads:** if you install an update, the DMG is downloaded from GitHub Releases.
 
 GitHub hosts the feed and the downloads, so GitHub sees your IP address for those requests, as for any website ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Nothing else leaves your Mac.
 
 ## Permissions
 
-macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
+macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). It may also ask before NotchDeck saves a file to your Desktop, Documents or Downloads folder. You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
 
 The app's privacy manifest (`Resources/PrivacyInfo.xcprivacy`) declares no tracking and no collected data. It lists the required-reason APIs:
 

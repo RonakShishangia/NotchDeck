@@ -35,7 +35,7 @@ A macOS 14+ menu-bar app (`LSUIElement`, no Dock icon) that turns the MacBook no
 ## Running and checking the app
 
 - **One copy at a time:** only one NotchDeck should run. To test a build, quit the installed copy first (`pkill -x NotchDeck`), then relaunch `/Applications/NotchDeck.app` when done.
-- **Open a tab:** `open -a build/NotchDeck.app "notchdeck://open?tab=clipboard&pin=1"`. The tabs are `home`, `apps`, `camera`, `shelf`, `airdrop`, `clipboard` and `tools`. Close it with `notchdeck://close`. Always pass `-a build/NotchDeck.app`; otherwise macOS sends the link to the installed copy.
+- **Open a tab:** `open -a build/NotchDeck.app "notchdeck://open?tab=clipboard&pin=1"`. The tabs are `home`, `apps`, `camera`, `shelf`, `airdrop`, `clipboard`, `tools` and, while one of its tools is on, `desk`. Close it with `notchdeck://close`. Always pass `-a build/NotchDeck.app`; otherwise macOS sends the link to the installed copy.
 - **Seeing the panel:** computer-use tools can't click or capture the notch panel, because it's an `LSUIElement` panel. Capture it with `/usr/sbin/screencapture -x -R295,0,880,330 out.png`, sized for a 1470-pt-wide display, or use `make snapshots`.
 - **Leave the user's Mac as you found it:** back up and restore the clipboard if a test writes to it. Restore any defaults you change, such as `clipboardEnabled` and `selectedTab` in the `app.notchdeck.NotchDeck` domain.
 - **Logs:** `/usr/bin/log stream --predicate 'subsystem == "app.notchdeck.NotchDeck"'`.

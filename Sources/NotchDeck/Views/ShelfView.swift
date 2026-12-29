@@ -12,6 +12,12 @@ struct ShelfView: View {
                 SectionLabel(
                     title: shelf.items.isEmpty ? "Shelf" : "Shelf · \(shelf.items.count) \(shelf.items.count == 1 ? "item" : "items")")
                 Spacer()
+                if shelf.isDownloading {
+                    PillButton(title: "Downloading… Cancel", symbol: "xmark") { shelf.cancelDownload() }
+                } else if shelf.downloadsLinks {
+                    PillButton(title: "Paste link", symbol: "link") { shelf.downloadCopiedLink() }
+                        .notchTooltip("Download the link you copied to Downloads and put it here")
+                }
                 if !shelf.items.isEmpty {
                     PillButton(title: "AirDrop all", symbol: "dot.radiowaves.up.forward") { airdrop.send(files: shelf.items) }
                     PillButton(title: "Clear", symbol: "trash") { shelf.clear() }

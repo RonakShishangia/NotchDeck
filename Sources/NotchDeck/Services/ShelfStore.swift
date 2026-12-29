@@ -7,6 +7,16 @@ final class ShelfStore: ObservableObject {
     /// Images being converted, so their tiles can show it.
     @Published private(set) var converting: Set<URL> = []
     var onConversionFailed: ((URL, Error) -> Void)?
+    /// Adds "Paste link" to the Shelf, which downloads the link you copied. Off until you turn it on.
+    @Published var downloadsLinks: Bool = UserDefaults.standard.bool(forKey: "shelfDownloadsLinks") {
+        didSet {
+            UserDefaults.standard.set(downloadsLinks, forKey: "shelfDownloadsLinks")
+            if !downloadsLinks { cancelDownload() }
+        }
+    }
+    @Published private(set) var isDownloading = false
+    var onDownloadFailed: ((Error) -> Void)?
+    private var download: Task<Void, Never>?
     private let key = "shelfItems"
 
     init() {
@@ -48,6 +58,32 @@ final class ShelfStore: ObservableObject {
             case .failure(let error): onConversionFailed?(url, error)
             }
         }
+    }
+
+    /// Downloads the link on the clipboard. Only ever called from a click, which is also when the clipboard is read.
+    func downloadCopiedLink() {
+        guard downloadsLinks, !isDownloading else { return }
+        let text = NSPasteboard.general.string(forType: .string) ?? ""
+        guard let link = LinkDownload.link(in: text) else {
+            onDownloadFailed?(LinkDownload.Failure.notALink)
+            return
+        }
+        guard let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
+        isDownloading = true
+        download = Task {
+            do {
+                let file = try await LinkDownload.fetch(link, into: folder)
+                add([file])
+            } catch {
+                if !Task.isCancelled { onDownloadFailed?(error) }
+            }
+            isDownloading = false
+            download = nil
+        }
+    }
+
+    func cancelDownload() {
+        download?.cancel()
     }
 
     func insert(_ url: URL, after original: URL) {

@@ -5,6 +5,13 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Desk tab** (off by default, Settings › Extras). Turn on any of its four tools and the tab appears:
+  - **Notes:** a page for quick notes.
+  - **To-do:** a list of up to 100 things to tick off.
+  - **Countdown:** the days left until up to eight dates.
+  - **Teleprompter:** scrolls your script right below the camera at the speed you choose, and keeps the notch open while it plays.
+  - What you write is saved only on this Mac, in `~/Library/Application Support/NotchDeck/Desk`. Turning a tool off hides it and keeps what you wrote.
+- **Download copied links on the Shelf** (off by default, Settings › Extras): Paste link downloads the https link you copied to your Downloads folder and puts the file on the Shelf. It only runs when you click it. Files are marked as downloaded from the internet, so macOS checks apps before they first open.
 - **Hide the notch from screen sharing** (off by default): you still see the notch, but it's left out of screen sharing, recordings and screenshots. Switch it from the menu bar icon, the notch's ⋯ menu or Settings › General. It needs no permission. Whether it's hidden depends on your macOS version and the app you share with, so check with a test call first. Menus and the Settings window can still be seen; the notch's tooltips are turned off.
 - **Claude Code in the notch** (off by default, Settings › Agents):
   - The closed notch and Home show when Claude Code is working or needs you, and a pop-up tells you when a longer turn finishes. NotchDeck gets the project folder's name, never your prompts, Claude's replies or your code.
@@ -21,7 +28,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 - **Focus and Break** in Tools: Focus runs for 25 minutes, then offers a 5 minute break. Neither starts by itself, and the closed notch shows a cup during a break.
 - **Battery pop-ups** when you plug in, and once when the battery drops to 20%. On by default; turn them off in Settings › Alerts. macOS reports these changes, so nothing runs in the background.
 - **Choose your tabs** (Settings › Tabs): hide the ones you don't use and change their order. Home stays first. Hidden tabs still open from the menu bar, from links and when you drop files.
-- **Keyboard shortcuts in the open notch:** ⌘1–⌘7 switch tabs and Esc closes, after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard, and closing hands it back to the app you were in.
+- **Keyboard shortcuts in the open notch:** ⌘1–⌘8 switch tabs and Esc closes, after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard, and closing hands it back to the app you were in.
 - **Pop-ups take turns:** important ones, such as a finished timer, wait for each other instead of being replaced, and a track change never covers them. While the notch is open they show as a banner, with a button when there's something to do.
 - **Pinned clips** in the Clipboard tab:
   - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.

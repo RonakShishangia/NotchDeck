@@ -2,6 +2,8 @@ import SwiftUI
 
 enum NotchTab: String, CaseIterable, Identifiable {
     case home, apps, camera, shelf, airdrop, clipboard, tools
+    /// Notes, to-do, countdown and teleprompter. Only there while one of them is on.
+    case desk
 
     var id: String { rawValue }
 
@@ -14,6 +16,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .airdrop: "AirDrop"
         case .clipboard: "Clipboard"
         case .tools: "Tools"
+        case .desk: "Desk"
         }
     }
 
@@ -26,6 +29,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .airdrop: "dot.radiowaves.up.forward"
         case .clipboard: "doc.on.clipboard.fill"
         case .tools: "slider.horizontal.3"
+        case .desk: "note.text"
         }
     }
 }
