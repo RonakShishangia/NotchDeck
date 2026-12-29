@@ -7,6 +7,7 @@ private struct ShapeKey: Equatable {
     var activity: LiveActivity
     var notch: CGSize
     var standby: Bool
+    var lyrics: Bool
 }
 
 struct NotchRootView: View {
@@ -25,7 +26,9 @@ struct NotchRootView: View {
     private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : model.isStandby ? 26 : 11) }
 
     private var shapeKey: ShapeKey {
-        ShapeKey(expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize, standby: model.isStandby)
+        ShapeKey(
+            expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize, standby: model.isStandby,
+            lyrics: model.showsLyrics)
     }
 
     var body: some View {
@@ -179,6 +182,7 @@ struct CollapsedView: View {
     @EnvironmentObject var timer: TimerController
     @EnvironmentObject var calendar: CalendarService
     @EnvironmentObject var downloads: DownloadMonitor
+    @EnvironmentObject var lyrics: LyricsStore
     let notchSize: CGSize
     var showsPeek = true
 
@@ -202,6 +206,17 @@ struct CollapsedView: View {
             } else if model.isStandby {
                 StandbyView()
                     .transition(.opacity)
+            } else if model.liveActivity == .media, model.showsLyrics {
+                Text(lyrics.line ?? "♪")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(lyrics.line == nil ? Theme.tertiary : Color.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .contentTransition(.opacity)
+                    .animation(.easeOut(duration: 0.2), value: lyrics.line)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .foregroundStyle(.white)
@@ -344,7 +359,8 @@ struct PeekRow: View {
                         .padding(.top, 4)
                         .accessibilityLabel("\(Int((level * 100).rounded()))%")
                 } else if let subtitle = peek.subtitle {
-                    Text(subtitle).font(.system(size: 10.5)).foregroundStyle(Theme.secondary).lineLimit(1)
+                    PrivateText(text: subtitle, isBlurred: peek.isPrivate).font(.system(size: 10.5)).foregroundStyle(Theme.secondary)
+                        .lineLimit(1)
                 }
             }
         }
@@ -389,6 +405,7 @@ struct PeekBanner: View {
 struct ExpandedView: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var agents: AgentController
+    @EnvironmentObject var messages: MessagesService
 
     var body: some View {
         VStack(spacing: 8) {
@@ -400,6 +417,10 @@ struct ExpandedView: View {
                 } else if let request = agents.pending.first {
                     ApprovalCard(request: request, count: agents.pending.count)
                         .id(request.id)
+                        .transition(.opacity)
+                } else if let message = messages.replying {
+                    ReplyCard(message: message)
+                        .id(message.id)
                         .transition(.opacity)
                 } else {
                     tabContent
@@ -413,7 +434,7 @@ struct ExpandedView: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
         .overlay(alignment: .bottom) {
-            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty {
+            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty, messages.replying == nil {
                 PeekBanner(peek: peek)
                     .padding(.bottom, 12)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))

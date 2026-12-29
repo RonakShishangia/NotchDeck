@@ -87,6 +87,8 @@ final class NotchModel: ObservableObject {
     /// notch then shows Shelf / AirDrop drop zones instead of the current tab.
     @Published var isFileDragActive = false
     @Published var liveActivity: LiveActivity = .none
+    /// The song playing has lyrics, which show under the closed notch.
+    @Published var showsLyrics = false
     /// The clock shows because the Mac has been left alone.
     @Published var isStandby = false
     /// The pop-up on screen: below the closed notch, or a banner in the open one.
@@ -191,6 +193,8 @@ final class NotchModel: ObservableObject {
         switch liveActivity {
         case .none:
             return notchSize
+        case .media where showsLyrics:
+            return CGSize(width: max(notchSize.width + 170, 350), height: notchSize.height + 24)
         case .media, .agentWorking, .agentWaiting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 10), height: notchSize.height)
         case .timer, .meeting, .download:

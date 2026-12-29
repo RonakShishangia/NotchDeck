@@ -11,6 +11,8 @@ struct SettingsView: View {
                 .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
             ExtraSettings()
                 .tabItem { Label("Extras", systemImage: "puzzlepiece") }
+            LiveSettings()
+                .tabItem { Label("Live", systemImage: "cloud.sun") }
             AlertSettings()
                 .tabItem { Label("Alerts", systemImage: "bell") }
             AgentSettings()
@@ -163,21 +165,20 @@ private struct TabSettings: View {
 /// Which tiles Home shows, and in what order.
 private struct HomeTilesSection: View {
     @EnvironmentObject var home: HomeStore
-    @EnvironmentObject var desk: DeskStore
 
     var body: some View {
         Section {
             Toggle("Choose Home's tiles", isOn: $home.isCustom)
             if home.isCustom {
                 ForEach(home.order) { widget in
-                    let isAvailable = widget.tool.map(desk.enabled.contains) ?? true
+                    let isAvailable = !home.unavailable.contains(widget)
                     HStack(spacing: 10) {
                         Toggle(isOn: Binding(get: { isAvailable && home.shown.contains(widget) }, set: { home.set(widget, shown: $0) })) {
                             Label(widget.title, systemImage: widget.symbol)
-                            if !isAvailable { Text("Turn it on in Extras first") }
+                            if !isAvailable { Text(widget.tool == nil ? "Turn it on in Live first" : "Turn it on in Extras first") }
                         }
                         .toggleStyle(.checkbox)
-                        .disabled(!isAvailable || (!home.shown.contains(widget) && home.isFull(tools: desk.enabled)))
+                        .disabled(!isAvailable || (!home.shown.contains(widget) && home.isFull))
                         Spacer()
                         move(widget, by: -1, symbol: "chevron.up", label: "Move \(widget.title) earlier")
                         move(widget, by: 1, symbol: "chevron.down", label: "Move \(widget.title) later")
@@ -502,6 +503,7 @@ extension AppearanceSettings {
 }
 
 private struct PermissionSettings: View {
+    @EnvironmentObject var messages: MessagesService
     @State private var camera = Permissions.camera
     @State private var accessibility = Permissions.accessibility
     @State private var music = Permissions.automation(bundleID: MediaSource.music.bundleID)
@@ -512,6 +514,7 @@ private struct PermissionSettings: View {
     @State private var bluetooth = Permissions.bluetooth
     @State private var microphone = Permissions.microphone
     @State private var speech = Permissions.speech
+    @State private var contacts = Permissions.contacts
 
     var body: some View {
         Form {
@@ -527,6 +530,10 @@ private struct PermissionSettings: View {
                     pane: .microphone)
                 PermissionRow(
                     title: "Speech Recognition", detail: "Same teleprompter, only on this Mac", state: speech, pane: .speechRecognition)
+                PermissionRow(title: "Contacts", detail: "Names on messages, if you turn them on", state: contacts, pane: .contacts)
+                PermissionRow(
+                    title: "Full Disk Access", detail: "New messages, if you turn them on", state: messages.permission,
+                    pane: .fullDiskAccess)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -535,7 +542,7 @@ private struct PermissionSettings: View {
                     pane: .accessibility)
             } footer: {
                 Text(
-                    "macOS asks for each one the first time a feature needs it, and may ask before NotchDeck saves to your Desktop, Documents or Downloads folder. Nothing NotchDeck sees leaves your Mac."
+                    "macOS asks for each one the first time a feature needs it, and may ask before NotchDeck saves to your Desktop, Documents or Downloads folder. What NotchDeck sees stays on your Mac, except what you choose to send."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -557,6 +564,7 @@ private struct PermissionSettings: View {
         bluetooth = Permissions.bluetooth
         microphone = Permissions.microphone
         speech = Permissions.speech
+        contacts = Permissions.contacts
     }
 }
 

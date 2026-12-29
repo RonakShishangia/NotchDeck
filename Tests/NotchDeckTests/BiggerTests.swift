@@ -47,9 +47,9 @@ struct HomeTests {
         defer { defaults.removePersistentDomain(forName: name) }
         let home = HomeStore(defaults: defaults)
         home.set(.clock, shown: false)
-        #expect(home.widgets(tools: []) == HomeLayout.standard)
+        #expect(home.widgets == HomeLayout.standard)
         home.isCustom = true
-        #expect(home.widgets(tools: []) == [.playing, .status])
+        #expect(home.widgets == [.playing, .status])
     }
 
     @Test func toolTilesNeedTheirToolAndChoicesComeBack() {
@@ -59,8 +59,9 @@ struct HomeTests {
         home.isCustom = true
         home.set(.todo, shown: true)
         home.move(.clock, by: -1)
-        #expect(!home.widgets(tools: []).contains(.todo))
-        #expect(HomeStore(defaults: defaults).widgets(tools: [.todo]) == [.clock, .playing, .status, .todo])
+        home.unavailable = HomeStore.unavailable(tools: [], weather: false, markets: false)
+        #expect(!home.widgets.contains(.todo))
+        #expect(HomeStore(defaults: defaults).widgets == [.clock, .playing, .status, .todo])
         #expect(!home.canMove(.clock, by: -1))
     }
 }

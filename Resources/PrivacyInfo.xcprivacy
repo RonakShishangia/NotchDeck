@@ -4,8 +4,9 @@
 <dict>
     <!--
       NotchDeck does not track users and collects no data. The only requests it makes are Spotify artwork
-      downloads, the Sparkle update check and, when the user asks for it, a link they copied. None of them sends
-      anything about the user.
+      downloads, the Sparkle update check and, only if the user turns them on, a link they copied, the weather for a town they
+      typed, market prices with their own key, and lyrics from a server they entered. NotchDeck's developer gets none
+      of it.
     -->
     <key>NSPrivacyTracking</key>
     <false/>

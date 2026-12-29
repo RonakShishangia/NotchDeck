@@ -5,6 +5,11 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Live features** (all off by default, Settings › Live):
+  - **Weather** on Home for a town you type, from MET Norway. It never asks for your location. It needs a contact address in the build (`NDWeatherContact`).
+  - **Messages:** new iMessages and texts pop up, and Reply answers them from the notch. You can blur the text until you point at it, play a chime, and show names from Contacts. It needs Full Disk Access, because macOS has no official way to read messages, so a macOS update could stop it working. Nothing is sent until you press Send or Return.
+  - **Lyrics** under the closed notch for Music and Spotify, line by line. NotchDeck comes with none: choose a folder of timed `.lrc` files, or enter the address of a server that works like LRCLIB.
+  - **Markets:** prices for up to four symbols on Home, from Finnhub with your own key, which is kept in your keychain.
 - **Choose Home's tiles** (off by default, Settings › Tabs): now playing, clock, battery and timer, system, to-do, countdown, notes and Shelf, in the order you like. Six fit, or Now playing and four others.
 - **Downloads in the notch** (off by default, Settings › Extras): the closed notch shows how far along downloads to your Downloads folder are, and a pop-up says when one is done, with a button to show the file. It works with browsers that report their progress to macOS, and with Paste link.
 - **File pockets** (off by default, Settings › Extras): shake a file from side to side while dragging it, and a small floating window opens to hold it. Drag files out again, or send them all to the Shelf or AirDrop. Up to five can be open.

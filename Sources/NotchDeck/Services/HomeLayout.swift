@@ -2,7 +2,7 @@ import Foundation
 
 /// A tile on Home, when you choose your own.
 enum HomeWidget: String, CaseIterable, Identifiable {
-    case playing, clock, status, system, todo, countdown, notes, shelf
+    case playing, clock, status, system, todo, countdown, notes, shelf, weather, markets
 
     var id: String { rawValue }
 
@@ -16,6 +16,8 @@ enum HomeWidget: String, CaseIterable, Identifiable {
         case .countdown: "Countdown"
         case .notes: "Notes"
         case .shelf: "Shelf"
+        case .weather: "Weather"
+        case .markets: "Markets"
         }
     }
 
@@ -29,6 +31,8 @@ enum HomeWidget: String, CaseIterable, Identifiable {
         case .countdown: "calendar"
         case .notes: "note.text"
         case .shelf: "tray.full"
+        case .weather: "cloud.sun"
+        case .markets: "chart.line.uptrend.xyaxis"
         }
     }
 
@@ -80,6 +84,9 @@ final class HomeStore: ObservableObject {
     @Published private(set) var order: [HomeWidget] { didSet { defaults.set(order.map(\.rawValue), forKey: "homeOrder") } }
     @Published private(set) var shown: Set<HomeWidget> { didSet { defaults.set(shown.map(\.rawValue).sorted(), forKey: "homeWidgets") } }
 
+    /// Tiles whose feature is off, so there's nothing to show in them.
+    @Published var unavailable: Set<HomeWidget> = []
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -91,19 +98,33 @@ final class HomeStore: ObservableObject {
         shown = Set(defaults.stringArray(forKey: "homeWidgets")?.compactMap(HomeWidget.init(rawValue:)) ?? HomeLayout.standard)
     }
 
-    /// The tiles to draw. One whose Desk tool is off isn't there.
-    func widgets(tools: Set<DeskTool>) -> [HomeWidget] {
+    /// The tiles to draw.
+    var widgets: [HomeWidget] {
         guard isCustom else { return HomeLayout.standard }
-        return order.filter { shown.contains($0) && ($0.tool.map(tools.contains) ?? true) }
+        return order.filter { shown.contains($0) && !unavailable.contains($0) }
     }
 
-    func isFull(tools: Set<DeskTool>) -> Bool {
-        let widgets = widgets(tools: tools)
+    var isFull: Bool {
+        let widgets = widgets
         return widgets.count >= HomeLayout.limit(withPlaying: widgets.contains(.playing))
     }
 
     func set(_ widget: HomeWidget, shown isShown: Bool) {
         if isShown { shown.insert(widget) } else { shown.remove(widget) }
+    }
+
+    /// Puts a tile on Home when its feature is turned on, if there's room.
+    func add(_ widget: HomeWidget) {
+        guard !widgets.contains(widget), !isFull else { return }
+        isCustom = true
+        shown.insert(widget)
+    }
+
+    static func unavailable(tools: Set<DeskTool>, weather: Bool, markets: Bool) -> Set<HomeWidget> {
+        var result = Set(HomeWidget.allCases.filter { widget in widget.tool.map { !tools.contains($0) } ?? false })
+        if !weather { result.insert(.weather) }
+        if !markets { result.insert(.markets) }
+        return result
     }
 
     func canMove(_ widget: HomeWidget, by offset: Int) -> Bool {

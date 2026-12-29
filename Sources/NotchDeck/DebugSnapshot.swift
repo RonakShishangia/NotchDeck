@@ -78,6 +78,10 @@
                         .environmentObject(delegate.downloads)
                         .environmentObject(delegate.shell)
                         .environmentObject(delegate.voice)
+                        .environmentObject(delegate.weather)
+                        .environmentObject(delegate.markets)
+                        .environmentObject(delegate.lyrics)
+                        .environmentObject(delegate.messages)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -197,6 +201,15 @@
                 render(name, expanded: expanded, tab: tab, activity: activity, size: expanded ? expandedSize : collapsedSize)
             }
 
+            for isPrivate in [false, true] {
+                render(
+                    isPrivate ? "52-message-blurred" : "51-message", expanded: false,
+                    peek: Peek(
+                        symbol: "message.fill", title: "Maya Torres", subtitle: "Running ten minutes late, save me a seat?",
+                        tint: Theme.success,
+                        glyph: .white, isPrivate: isPrivate), size: collapsedSize)
+            }
+
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()
             let meltSize = CGSize(width: 880, height: 330)
@@ -253,6 +266,39 @@
             desk.followsVoice = false
             desk.enabled = tools
 
+            // Live: weather, markets, lyrics and messages, all with made-up content.
+            let live = home.unavailable
+            home.unavailable = []
+            home.isCustom = true
+            show([.playing, .clock, .weather, .markets, .todo])
+            delegate.weather.debugShowSample(WeatherReport(temperature: 7.4, high: 9.1, low: 2.6, code: "lightrainshowers_day"))
+            delegate.markets.debugShowSample([
+                Quote(symbol: "AAPL", price: 231.4, change: 1.24), Quote(symbol: "MSFT", price: 418.92, change: -0.61),
+                Quote(symbol: "BRK.B", price: 9462.1, change: 0.08), Quote(symbol: "OANDA:EUR_USD", price: 1.08, change: -12.5),
+            ])
+            render("47-weather-markets", true, .home, .none)
+            delegate.weather.debugShowSample(nil)
+            delegate.markets.debugShowSample([])
+            render("48-weather-markets-empty", true, .home, .none)
+            show(HomeLayout.standard)
+            home.isCustom = false
+            home.unavailable = live
+
+            delegate.lyrics.debugShowSample("The tide goes out, the boats lean in to rest")
+            delegate.model.showsLyrics = true
+            render("49-lyrics", false, .home, .media)
+            delegate.lyrics.debugShowSample(nil)
+            delegate.model.showsLyrics = false
+
+            let message = IncomingMessage(
+                id: 1, sender: "Maya Torres", chat: "sample", groupName: nil,
+                text: "Running ten minutes late, can you save me a seat near the front?",
+                date: Date())
+            delegate.messages.debugShowReply(message)
+            render("50-reply", true, .home, .none)
+            delegate.messages.debugShowReply(nil)
+            delegate.model.isEditingText = false
+
             delegate.downloads.debugShowSample([.init(id: UUID(), name: "Harbour.zip", fraction: 0.42)])
             render("42-download", false, .home, .download)
             delegate.downloads.debugShowSample([.init(id: UUID(), name: "Harbour.zip", fraction: nil)])
@@ -263,6 +309,7 @@
             let copy = NotchCopyView(notchSize: CGSize(width: 202, height: 24))
                 .environmentObject(delegate.model).environmentObject(delegate.media).environmentObject(delegate.timer)
                 .environmentObject(delegate.calendar).environmentObject(delegate.look).environmentObject(delegate.downloads)
+                .environmentObject(delegate.lyrics)
             save(copy.frame(width: 640, height: 110).background(SnapshotWallpaper()), "44-other-display", directory)
             delegate.model.liveActivity = .none
 

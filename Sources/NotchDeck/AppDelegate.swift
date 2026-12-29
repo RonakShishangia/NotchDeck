@@ -28,6 +28,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let standby = StandbyMonitor()
     let levels = LevelMonitor()
     let home = HomeStore()
+    let weather = WeatherService()
+    let markets = MarketsService()
+    let lyrics = LyricsStore()
+    let messages = MessagesService()
     let downloads = DownloadMonitor()
     let shell = ShellRunner()
     let voice = VoiceListener()
@@ -73,6 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(downloads)
             .environmentObject(shell)
             .environmentObject(voice)
+            .environmentObject(weather)
+            .environmentObject(markets)
+            .environmentObject(lyrics)
+            .environmentObject(messages)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root) { [unowned self] notchSize in
             AnyView(
@@ -83,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.calendar)
                     .environmentObject(self.look)
                     .environmentObject(self.downloads)
+                    .environmentObject(self.lyrics)
             )
         }
         settings = SettingsWindowController { [unowned self] in
@@ -103,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.home)
                     .environmentObject(self.downloads)
                     .environmentObject(self.pockets)
+                    .environmentObject(self.weather)
+                    .environmentObject(self.markets)
+                    .environmentObject(self.lyrics)
+                    .environmentObject(self.messages)
                     .environmentObject(self.shelf)
             )
         }
@@ -303,6 +316,62 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] enabled in MainActor.assumeIsolated { if !enabled.contains(.shell) { self?.shell.stop() } } }
             .store(in: &cancellables)
 
+        // Home's tiles come and go with their features.
+        Publishers.CombineLatest3(desk.$enabled, weather.$isEnabled, markets.$isEnabled)
+            .sink { [weak self] tools, weather, markets in
+                MainActor.assumeIsolated {
+                    self?.home.unavailable = HomeStore.unavailable(tools: tools, weather: weather, markets: markets)
+                }
+            }
+            .store(in: &cancellables)
+        weather.$isEnabled.dropFirst().filter { $0 }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.home.add(.weather) } }
+            .store(in: &cancellables)
+        markets.$isEnabled.dropFirst().filter { $0 }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.home.add(.markets) } }
+            .store(in: &cancellables)
+        Publishers.CombineLatest(model.$isExpanded, home.objectWillChange.map { _ in () }.prepend(()))
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    // Only a tile you can see is worth a request.
+                    let tiles = self.model.isExpanded ? self.home.widgets : []
+                    self.weather.isVisible = tiles.contains(.weather)
+                    self.markets.isVisible = tiles.contains(.markets)
+                }
+            }
+            .store(in: &cancellables)
+
+        // The song in the tile, unless another app has taken it.
+        media.$nowPlaying.combineLatest(media.$otherApp)
+            .sink { [weak self] track, other in MainActor.assumeIsolated { self?.lyrics.update(other == nil ? track : nil) } }
+            .store(in: &cancellables)
+        lyrics.$isShowing.removeDuplicates()
+            .sink { [weak self] showing in MainActor.assumeIsolated { self?.model.showsLyrics = showing } }
+            .store(in: &cancellables)
+
+        messages.onMessage = { [weak self] message in
+            guard let self else { return }
+            self.model.showPeek(
+                Peek(
+                    symbol: "message.fill", title: self.messages.title(message), subtitle: message.text, tint: Theme.success, glyph: .white,
+                    priority: .important, duration: 6, action: message.chat == nil ? nil : .reply(message.id),
+                    isPrivate: self.messages.blursText))
+        }
+        messages.onSent = { [weak self] name in
+            self?.model.isEditingText = false
+            self?.model.showPeek(
+                Peek(
+                    symbol: "paperplane.fill", title: "Handed to Messages", subtitle: name, tint: Theme.success, glyph: .white,
+                    priority: .important))
+        }
+        // Closing the notch drops a reply that wasn't sent.
+        model.$isExpanded.removeDuplicates().filter { !$0 }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.messages.cancelReply() } }
+            .store(in: &cancellables)
+        messages.start()
+
         pockets.onShelf = { [weak self] files in self?.shelf.add(files) }
         pockets.onAirDrop = { [weak self] files in self?.airdrop.send(files: files) }
         pockets.$isEnabled
@@ -371,6 +440,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .startFocus: self.timer.startFocus()
             case .join(let url): self.join(url)
             case .openApp(let host): self.agents.open(host)
+            case .reply(let id): self.messages.reply(to: id)
             case .showFile(let file): NSWorkspace.shared.activateFileViewerSelecting([file])
             }
         }

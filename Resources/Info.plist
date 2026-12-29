@@ -58,6 +58,12 @@
     <string>NotchDeck listens only while the teleprompter plays, so the script can follow your voice. Sound is never recorded or sent.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>NotchDeck recognises your speech on this Mac so the teleprompter can keep to your pace. Nothing is sent to Apple or anyone else.</string>
+    <!-- MET Norway requires every app that uses its forecast to name a contact (a website or email address), and a
+         person to accept its terms: https://api.met.no/doc/TermsOfService. Weather stays unavailable while this is empty. -->
+    <key>NDWeatherContact</key>
+    <string></string>
+    <key>NSContactsUsageDescription</key>
+    <string>NotchDeck looks up who a message is from, so you see a name instead of a number. Your contacts stay on your Mac.</string>
     <key>NSCameraUsageDescription</key>
     <string>NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.</string>
     <!--
@@ -72,6 +78,6 @@
     <key>SUPublicEDKey</key>
     <string>MBo0FTef0QCi1Fp82BKvirhJBf7sD2ioEOIDjSlL1ek=</string>
     <key>NSAppleEventsUsageDescription</key>
-    <string>NotchDeck reads what's playing in Music and Spotify and sends play, pause and skip. It also switches Dark Mode through System Events when you ask it to.</string>
+    <string>NotchDeck reads what's playing in Music and Spotify and sends play, pause and skip. It also switches Dark Mode through System Events, and sends a reply through Messages, when you ask it to.</string>
 </dict>
 </plist>
