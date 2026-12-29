@@ -84,7 +84,7 @@
     <!-- MET Norway requires every app that uses its forecast to name a contact (a website or email address), and a
          person to accept its terms: https://api.met.no/doc/TermsOfService. Weather stays unavailable while this is empty. -->
     <key>NDWeatherContact</key>
-    <string></string>
+    <string>https://ronakshishangia.github.io/NotchDeck/</string>
     <key>NSContactsUsageDescription</key>
     <string>NotchDeck looks up who a message is from, so you see a name instead of a number. Your contacts stay on your Mac.</string>
     <key>NSCameraUsageDescription</key>

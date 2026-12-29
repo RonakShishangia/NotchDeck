@@ -199,13 +199,15 @@ struct LiveSettings: View {
             .disabled(!weather.isAvailable)
             if weather.isEnabled {
                 HStack {
-                    TextField("Town", text: $town, prompt: Text(weather.place?.name ?? "For example, Bergen")).onSubmit {
+                    TextField(
+                        "Town", text: $town, prompt: Text(weather.place?.name ?? String(localized: "For example, Bergen, Norway"))
+                    ).onSubmit {
                         weather.find(town)
                     }
                     Button("Set") { weather.find(town) }.disabled(town.isEmpty || weather.isLooking)
                 }
                 note(
-                    weather.problem ?? weather.place.map { String(localized: "Showing \($0.name). Weather data from MET Norway.") }
+                    weather.problem ?? weather.place.map { String(localized: "Showing \($0.fullName). Weather data from MET Norway.") }
                         ?? String(localized: "Apple looks up the town's name when you press Set."))
             }
         }
