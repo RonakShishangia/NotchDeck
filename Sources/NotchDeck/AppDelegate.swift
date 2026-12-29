@@ -93,9 +93,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             MainActor.assumeIsolated {
                 self?.model.showPeek(
-                    Peek(symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N"),
-                    duration: 7
-                )
+                    Peek(
+                        symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N",
+                        duration: 7))
             }
         }
     }
@@ -176,26 +176,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         media.onTrackChange = { [weak self] track in
             // No pop-up over the player itself while it's in full screen.
-            guard let self, self.model.showLiveActivity, !self.fullScreen.bundleIDs.contains(track.source.bundleID) else {
+            guard let self, !self.fullScreen.bundleIDs.contains(track.source.bundleID) else {
                 return
             }
-            self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist), duration: 2.6)
+            self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist, duration: 2.6))
         }
 
         airdrop.onFinish = { [weak self] record in
             switch record.outcome {
             case .sent:
                 self?.model.showPeek(
-                    Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white),
-                    duration: 3
-                )
+                    Peek(
+                        symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white,
+                        priority: .important))
             case .failed(let message):
                 self?.model.showPeek(
                     Peek(
                         symbol: "exclamationmark", title: "AirDrop didn't send", subtitle: message,
-                        tint: Color(red: 1, green: 0.271, blue: 0.227), glyph: .white),
-                    duration: 4
-                )
+                        tint: Color(red: 1, green: 0.271, blue: 0.227), glyph: .white, priority: .important, duration: 4))
             case .sending, .cancelled:
                 break
             }
@@ -203,7 +201,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         timer.onFinish = { [weak self] in
             NSSound(named: "Glass")?.play()
-            self?.model.showPeek(Peek(symbol: "timer", title: "Time's up", subtitle: "Your timer has finished"), duration: 5)
+            self?.model.showPeek(
+                Peek(symbol: "timer", title: "Time's up", subtitle: "Your timer has finished", priority: .important, duration: 5))
         }
     }
 
