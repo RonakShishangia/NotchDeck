@@ -122,7 +122,7 @@ struct ShelfTile: View {
                         .background(Circle().fill(Color(white: 0.3)))
                 }
                 .buttonStyle(PressableStyle())
-                .help("Remove from Shelf")
+                .notchTooltip("Remove from Shelf")
                 .offset(x: 5, y: -5)
             }
         }
@@ -130,7 +130,7 @@ struct ShelfTile: View {
         .onHover { hovering = $0 }
         .onTapGesture(count: 2) { shelf.open(url) }
         .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider(object: url as NSURL) }
-        .help(url.path)
+        .notchTooltip(url.path)
         .contextMenu {
             Button("Open") { shelf.open(url) }
             Button("Show in Finder") { shelf.reveal(url) }

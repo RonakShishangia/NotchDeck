@@ -53,7 +53,7 @@ private struct MusicContent: View {
                     ArtworkView(image: media.artwork, size: 62, corner: 12)
                 }
                 .buttonStyle(PressableStyle())
-                .help("Open player")
+                .notchTooltip("Open player")
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(media.nowPlaying?.title ?? "Nothing playing")
@@ -123,7 +123,7 @@ private struct OtherAppContent: View {
                     OtherAppArtwork(live: media.liveVideo, icon: media.otherAppIcon)
                 }
                 .buttonStyle(PressableStyle())
-                .help("Open \(app.name)")
+                .notchTooltip("Open \(app.name)")
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.isPlaying ? "Playing in \(app.name)" : "Paused in \(app.name)")
@@ -215,7 +215,7 @@ private struct LiveVideoPermissionHint: View {
                     .lineLimit(1)
             }
             .buttonStyle(.plain)
-            .help("Opens Privacy & Security › Screen & System Audio Recording")
+            .notchTooltip("Opens Privacy & Security › Screen & System Audio Recording")
         }
     }
 }
@@ -270,7 +270,7 @@ private struct BackToMusicButton: View {
             .background(Capsule().fill(Color.white.opacity(0.14)))
         }
         .buttonStyle(PressableStyle())
-        .help("Show \(source.displayName) instead")
+        .notchTooltip("Show \(source.displayName) instead")
     }
 }
 
@@ -320,7 +320,7 @@ struct VolumeControl: View {
                     .frame(width: 18)
             }
             .buttonStyle(.plain)
-            .help(media.isMuted ? "Unmute" : "Mute")
+            .notchTooltip(media.isMuted ? "Unmute" : "Mute")
 
             ThinSlider(
                 value: media.isMuted ? 0 : media.volume,
@@ -388,7 +388,7 @@ struct ClockCard: View {
                 Spacer(minLength: 0)
                 if let link = event.link {
                     Chip(title: "Join", selected: event.start - MeetingPlan.headsUp <= now) { model.joinMeeting?(link) }
-                        .help("Join on \(link.host ?? "the web")")
+                        .notchTooltip("Join on \(link.host ?? "the web")")
                 }
             }
         }

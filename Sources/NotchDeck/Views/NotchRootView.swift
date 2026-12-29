@@ -36,6 +36,7 @@ struct NotchRootView: View {
                 staticNotch
             }
         }
+        .environment(\.showsTooltips, !model.hidesFromScreenSharing)
     }
 
     private func liquidState(at date: Date) -> LiquidState? {
@@ -361,7 +362,7 @@ struct HeaderBar: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
-                .help(model.isPinned ? "Unpin" : "Keep open")
+                .notchTooltip(model.isPinned ? "Unpin" : "Keep open")
                 SettingsMenu()
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -392,7 +393,7 @@ struct TabButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help("\(tab.title) (⌘\(number))")
+        .notchTooltip("\(tab.title) (⌘\(number))")
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         // Spring-loaded: hovering a tab while dragging files switches to it.
@@ -442,6 +443,6 @@ struct SettingsMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Settings")
+        .notchTooltip("Settings")
     }
 }

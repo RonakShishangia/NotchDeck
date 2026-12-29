@@ -41,7 +41,7 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("Hide the notch from screen sharing", isOn: $model.hidesFromScreenSharing)
                 Text(
-                    "You still see the notch, but it's left out of screen sharing, recordings and screenshots. Menus and this window can still be seen. You can also switch this from the menu bar icon."
+                    "You still see the notch, but macOS is asked to leave it out of screen sharing, recordings and screenshots. Whether it does depends on your macOS version and the app you share with, so check with a test call first. Menus and this window can still be seen, and the notch's tooltips are turned off."
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)

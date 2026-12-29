@@ -23,7 +23,7 @@
 - **Pop-ups:** a short message drops down when the track changes, a timer ends, an AirDrop finishes, you plug in, or the battery runs low. Optional ones cover meetings, Bluetooth devices and Claude Code. Important ones wait their turn instead of replacing each other.
 - **Full screen:** an app in full screen doesn't put its own playback beside the notch, so a full-screen video stays uncluttered. Timers, other music and pop-ups still show.
 
-**Screen sharing:** choose **Hide from Screen Sharing** in the menu bar icon's menu to leave the notch out of screen sharing, recordings and screenshots while you still see it. Menus and the Settings window can still be seen.
+**Screen sharing:** choose **Hide from Screen Sharing** in the menu bar icon's menu to leave the notch out of screen sharing, recordings and screenshots while you still see it. Whether it's hidden depends on your macOS version and the app you share with (checked on macOS 27.2), so try a test call before relying on it. Menus and the Settings window can still be seen; the notch's tooltips are turned off.
 
 **Your tabs:** hide the ones you don't use and reorder the rest in Settings › Tabs. Home stays first.
 

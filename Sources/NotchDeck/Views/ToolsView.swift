@@ -48,7 +48,7 @@ struct TimerCard: View {
                     IconButton(symbol: "plus", help: "Add one minute") { timer.add(minutes: 1) }
                     Spacer(minLength: 0)
                     Chip(title: "Focus", selected: timer.mode == .focus) { timer.startFocus() }
-                        .help("Focus for \(TimerMode.focusMinutes) minutes, then take a \(TimerMode.restMinutes) minute break")
+                        .notchTooltip("Focus for \(TimerMode.focusMinutes) minutes, then take a \(TimerMode.restMinutes) minute break")
                 }
             }
         }

@@ -129,7 +129,7 @@ struct AgentRow: View {
         .buttonStyle(.plain)
         .disabled(session.host == nil)
         .accessibilityLabel("Claude \(session.phase == .waiting ? "needs you" : "is working") in \(session.project)")
-        .help(session.host == nil ? session.project : "Show the app Claude is running in")
+        .notchTooltip(session.host == nil ? session.project : "Show the app Claude is running in")
     }
 }
 
