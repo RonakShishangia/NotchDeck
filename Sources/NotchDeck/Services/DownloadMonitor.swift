@@ -27,6 +27,8 @@ final class DownloadMonitor: ObservableObject {
     private let folder: URL?
     private var subscriber: Any?
     private var followed: [UUID: (progress: Progress, watch: NSKeyValueObservation)] = [:]
+    /// Points at the file itself, so it's still found after the browser gives it its final name.
+    private var files: [UUID: NSURL] = [:]
 
     init(folder: URL? = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first) {
         self.folder = folder
@@ -63,6 +65,7 @@ final class DownloadMonitor: ObservableObject {
         subscriber = nil
         followed.values.forEach { $0.watch.invalidate() }
         followed = [:]
+        files = [:]
         items = []
     }
 
@@ -77,6 +80,7 @@ final class DownloadMonitor: ObservableObject {
     /// Removes a download of NotchDeck's own, whether or not it worked.
     func end(_ id: UUID) {
         followed.removeValue(forKey: id)?.watch.invalidate()
+        files[id] = nil
         items.removeAll { $0.id == id }
     }
 
@@ -87,6 +91,7 @@ final class DownloadMonitor: ObservableObject {
         guard subscriber != nil, let url = progress.userInfo[.fileURLKey] as? URL else { return }
         let kind = progress.userInfo[.fileOperationKindKey] as? String
         guard kind == Progress.FileOperationKind.downloading.rawValue || Self.displayName(url) != url.lastPathComponent else { return }
+        files[id] = (url as NSURL).fileReferenceURL() as NSURL?
         add(progress, id: id, name: Self.displayName(url))
     }
 
@@ -113,10 +118,29 @@ final class DownloadMonitor: ObservableObject {
 
     private func finish(_ id: UUID) {
         guard let item = items.first(where: { $0.id == id }), let progress = followed[id]?.progress else { return }
+        let reference = files[id]
         end(id)
         // A cancelled download stops reporting too, but it isn't finished.
         guard !progress.isCancelled, progress.isFinished || progress.fractionCompleted >= 0.999 else { return }
-        let file = folder?.appendingPathComponent(item.name)
-        onFinish?(item.name, file.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil })
+        // Chrome calls the file "Unconfirmed 123456" and renames it a moment after the last byte.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isEnabled else { return }
+                let file = Self.finished(reference: reference, guess: self.folder?.appendingPathComponent(item.name))
+                self.onFinish?(file?.lastPathComponent ?? (Self.isTemporary(item.name) ? "Your file is ready" : item.name), file)
+            }
+        }
+    }
+
+    static func isTemporary(_ name: String) -> Bool {
+        name.range(of: "^Unconfirmed [0-9]+$", options: .regularExpression) != nil
+    }
+
+    /// Where the finished file is: wherever the one being written ended up, or else under the name it was given.
+    static func finished(reference: NSURL?, guess: URL?) -> URL? {
+        if let url = reference?.filePathURL, displayName(url) == url.lastPathComponent, FileManager.default.fileExists(atPath: url.path) {
+            return url
+        }
+        return guess.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
     }
 }

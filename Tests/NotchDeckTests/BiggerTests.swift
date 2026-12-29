@@ -216,6 +216,19 @@ struct DownloadTests {
         #expect(DownloadMonitor.displayName(URL(fileURLWithPath: "/a/Harbour.zip")) == "Harbour.zip")
     }
 
+    @Test func followsTheFileThroughItsRename() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("downloads-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let partial = folder.appendingPathComponent("Unconfirmed 334569.crdownload")
+        try Data("x".utf8).write(to: partial)
+        let reference = (partial as NSURL).fileReferenceURL() as NSURL?
+        #expect(DownloadMonitor.isTemporary(DownloadMonitor.displayName(partial)))
+        #expect(DownloadMonitor.finished(reference: reference, guess: folder.appendingPathComponent("Unconfirmed 334569")) == nil)
+        try FileManager.default.moveItem(at: partial, to: folder.appendingPathComponent("Harbour.zip"))
+        #expect(DownloadMonitor.finished(reference: reference, guess: nil)?.lastPathComponent == "Harbour.zip")
+    }
+
     @Test func oneNumberForAll() {
         func item(_ fraction: Double?) -> DownloadMonitor.Item { .init(id: UUID(), name: "a", fraction: fraction) }
         #expect(DownloadMonitor.overall([]) == nil)
