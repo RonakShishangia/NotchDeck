@@ -33,6 +33,8 @@ enum NotchTab: String, CaseIterable, Identifiable {
 /// What the collapsed notch shows on either side of the camera housing.
 enum LiveActivity: Equatable {
     case none, media, timer, meeting
+    /// A coding agent at work, or waiting for you.
+    case agentWorking, agentWaiting
 
     /// The app whose playback the tile shows: Music, Spotify or another app playing sound.
     struct Playback: Equatable {
@@ -40,19 +42,22 @@ enum LiveActivity: Equatable {
         var isPlaying: Bool
     }
 
-    /// Picks the closed notch's activity: a meeting about to start, then a running timer, then playback.
+    /// Picks the closed notch's activity: an agent waiting for you, a meeting about to start,
+    /// a running timer, playback, and last an agent that's just working.
     ///
     /// An app's own playback isn't shown while that app is in full screen, for example a video in a full-screen
     /// browser: it would only repeat what's already on screen. Everything else still shows, including music from
     /// another app.
     static func resolve(
-        playback: Playback?, timerRunning: Bool, meetingSoon: Bool = false, enabled: Bool, fullScreenApps: Set<String>
+        playback: Playback?, timerRunning: Bool, meetingSoon: Bool = false, agent: AgentBoard.Phase? = nil, enabled: Bool,
+        fullScreenApps: Set<String>
     ) -> LiveActivity {
         guard enabled else { return .none }
+        if agent == .waiting { return .agentWaiting }
         if meetingSoon { return .meeting }
         if timerRunning { return .timer }
         if let playback, playback.isPlaying, !fullScreenApps.contains(playback.bundleID) { return .media }
-        return .none
+        return agent == .working ? .agentWorking : .none
     }
 }
 
@@ -158,7 +163,7 @@ final class NotchModel: ObservableObject {
         switch liveActivity {
         case .none:
             return notchSize
-        case .media:
+        case .media, .agentWorking, .agentWaiting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 10), height: notchSize.height)
         case .timer, .meeting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 26), height: notchSize.height)

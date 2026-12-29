@@ -5,6 +5,10 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Claude Code in the notch** (off by default, Settings › Agents):
+  - The closed notch and Home show when Claude Code is working or needs you, and a pop-up tells you when a longer turn finishes. NotchDeck gets the project folder's name, never your prompts, Claude's replies or your code.
+  - Connecting adds hooks to `~/.claude/settings.json`. NotchDeck shows the exact change first and saves a backup, and Disconnect takes out only its own hooks.
+  - **Allow or deny from the notch** (a separate switch, also off by default) shows each permission request in full, with Allow once and Deny. You can still answer in the terminal, and if NotchDeck isn't running, Claude Code asks as usual.
 - **Bluetooth pop-ups** (off by default, Settings › Alerts) when headphones, a mouse or another paired device connects or disconnects. They need Bluetooth access. NotchDeck never scans for devices.
 - **Convert images on the Shelf:** right-click › Convert to PNG, JPEG, HEIC or TIFF. The new file is saved next to the original and added to the Shelf. Nothing is overwritten.
 - **Search in Clipboard history:** matches the whole text of each copy, not just the line on its card. Esc closes the search.

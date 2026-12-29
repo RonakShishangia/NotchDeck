@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let power = PowerMonitor()
     let calendar = CalendarService()
     let bluetooth = BluetoothMonitor()
+    let agents = AgentController()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -54,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(pointer)
             .environmentObject(melt)
             .environmentObject(calendar)
+            .environmentObject(agents)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
         settings = SettingsWindowController { [unowned self] in
@@ -66,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.power)
                     .environmentObject(self.calendar)
                     .environmentObject(self.bluetooth)
+                    .environmentObject(self.agents)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -91,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Leave nothing behind: no display-sleep assertion, no running camera.
         actions.releaseKeepAwake()
         camera.setActive(false)
+        agents.stopListening()
     }
 
     /// On the very first launch, a short pop-up points at the notch so people know where the app lives.
@@ -134,11 +138,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         let meetingSoon = calendar.$plan.map { $0.countdown != nil }
         Publishers.CombineLatest4(playback, timer.$isRunning, model.$showLiveActivity, fullScreen.$bundleIDs)
-            .combineLatest(meetingSoon)
-            .map { basics, meetingSoon in
+            .combineLatest(meetingSoon, agents.$board.map { $0.featured?.phase })
+            .map { basics, meetingSoon, agent in
                 let (playback, timerRunning, enabled, fullScreenApps) = basics
                 return LiveActivity.resolve(
-                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, enabled: enabled,
+                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, agent: agent, enabled: enabled,
                     fullScreenApps: fullScreenApps)
             }
             .removeDuplicates()
@@ -230,6 +234,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         bluetooth.onAlert = { [weak self] peek in self?.model.showPeek(peek) }
         bluetooth.start()
 
+        agents.canShowRequests = { [weak self] in self?.model.showLiveActivity ?? false }
+        agents.onPeek = { [weak self] peek in self?.model.showPeek(peek) }
+        agents.onSettled = { [weak self] topic in self?.model.removePeeks(topic: topic) }
+        agents.refresh()
+        // With pop-ups off nobody would see a request, so hand any that are waiting back to the terminal.
+        model.$showLiveActivity
+            .filter { !$0 }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.agents.releaseAll() } }
+            .store(in: &cancellables)
+
         calendar.onHeadsUp = { [weak self] event in
             guard let self else { return }
             self.model.showPeek(event.peek(title: self.calendar.displayTitle(event)))
@@ -243,6 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .startBreak: self.timer.startBreak()
             case .startFocus: self.timer.startFocus()
             case .join(let url): self.join(url)
+            case .openApp(let host): self.agents.open(host)
             }
         }
     }

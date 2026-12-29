@@ -47,12 +47,14 @@ A macOS 14+ menu-bar app (`LSUIElement`, no Dock icon) that turns the MacBook no
 - **Ad-hoc signing:** ad-hoc builds use the hardened runtime, and macOS refuses to load an ad-hoc `Sparkle.framework` unless library validation is turned off. `build.sh` adds that entitlement for ad-hoc builds only. Don't add it to release builds.
 - **Updates:** `Resources/Info.plist` holds the real `SUFeedURL` and `SUPublicEDKey`, so local builds check the live feed.
 - **Secrets:** the Sparkle private key and the Developer ID and notary credentials live only in GitHub secrets and the maintainer's backup. Never print, read or commit them (`*.p12`, `*.p8`, `sparkle-private-key*`).
+- **Claude Code hooks:** the hook must exit 0 with no output whenever anything goes wrong, and never answer "allow" without a click. The app only listens to the `notchdeck-hook` in its own bundle, so `swift run` can't receive its messages. Test settings edits on a copy (`ClaudeHooks(settingsURL:)`), never on the real `~/.claude/settings.json`.
 - **Paste privacy:** reading pasteboard contents can trigger macOS's paste-privacy prompt. Judge a copy by its pasteboard types (see `ClipboardKind`) until the user acts.
 
 ## Where things are
 
 - `Sources/NotchDeck/Notch/`: the panel window, the notch shape and the melt animation.
 - `Sources/NotchDeck/Services/`: media, apps, camera, AirDrop, Shelf, Clipboard, timers, updates and logging.
+- `Sources/NotchDeck/Services/Agents/`: Claude Code status and permission requests. `Sources/NotchDeckHook/` is the bundled `notchdeck-hook` that Claude Code runs, and `Sources/AgentWire/` is what both sides share.
 - `Sources/NotchDeck/Views/`: the SwiftUI tabs.
 - `Sources/NotchDeck/DebugSnapshot.swift`: the `--snapshot` renders.
 - `Scripts/`:
