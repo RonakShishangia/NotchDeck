@@ -14,6 +14,8 @@ enum Theme {
     static let airdrop = Color(red: 0.039, green: 0.518, blue: 1.0)  // #0A84FF
     static let airdropLight = Color(red: 0.302, green: 0.639, blue: 1.0)  // #4DA3FF
     static let success = Color(red: 0.188, green: 0.820, blue: 0.345)  // #30D158
+    static let agent = Color(red: 0.749, green: 0.620, blue: 1.0)  // #BF9EFF
+    static let failure = Color(red: 1, green: 0.271, blue: 0.227)  // #FF453A
     static let spring = Animation.spring(response: 0.42, dampingFraction: 0.82)
     /// The notch morph: a softer, bouncier spring that overshoots a little, like a drop of liquid settling.
     static let liquid = Animation.spring(response: 0.5, dampingFraction: 0.7)

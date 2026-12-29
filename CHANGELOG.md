@@ -5,6 +5,23 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Claude Code in the notch** (off by default, Settings › Agents):
+  - The closed notch and Home show when Claude Code is working or needs you, and a pop-up tells you when a longer turn finishes. NotchDeck gets the project folder's name, never your prompts, Claude's replies or your code.
+  - Connecting adds hooks to `~/.claude/settings.json`. NotchDeck shows the exact change first and saves a backup, and Disconnect takes out only its own hooks.
+  - **Allow or deny from the notch** (a separate switch, also off by default) shows each permission request in full, with Allow once and Deny. You can still answer in the terminal, and if NotchDeck isn't running, Claude Code asks as usual.
+- **Bluetooth pop-ups** (off by default, Settings › Alerts) when headphones, a mouse or another paired device connects or disconnects. They need Bluetooth access. NotchDeck never scans for devices.
+- **Convert images on the Shelf:** right-click › Convert to PNG, JPEG, HEIC or TIFF. The new file is saved next to the original and added to the Shelf. Nothing is overwritten.
+- **Search in Clipboard history:** matches the whole text of each copy, not just the line on its card. Esc closes the search.
+- **Meetings** (off by default, Settings › Alerts):
+  - Five minutes before a meeting, a pop-up shows its title and time, and the closed notch counts down until it starts.
+  - Home shows your next event, with a Join button for Zoom, Google Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.
+  - Hide event titles for when you share your screen.
+  - It needs calendar access. NotchDeck only reads events, and never changes, saves or sends them.
+- **Focus and Break** in Tools: Focus runs for 25 minutes, then offers a 5 minute break. Neither starts by itself, and the closed notch shows a cup during a break.
+- **Battery pop-ups** when you plug in, and once when the battery drops to 20%. On by default; turn them off in Settings › Alerts. macOS reports these changes, so nothing runs in the background.
+- **Choose your tabs** (Settings › Tabs): hide the ones you don't use and change their order. Home stays first. Hidden tabs still open from the menu bar, from links and when you drop files.
+- **Keyboard shortcuts in the open notch:** ⌘1–⌘7 switch tabs and Esc closes, after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard, and closing hands it back to the app you were in.
+- **Pop-ups take turns:** important ones, such as a finished timer, wait for each other instead of being replaced, and a track change never covers them. While the notch is open they show as a banner, with a button when there's something to do.
 - **Pinned clips** in the Clipboard tab:
   - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.
   - Click a pin to copy it. Clear never removes pins, and new copies never push them out; right-click › Unpin removes one.
@@ -39,6 +56,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed
+- **The "Show music, timers and pop-ups" setting covers every pop-up.** Timer and AirDrop pop-ups used to show even when it was off.
 - **Full-screen video stays uncluttered** ([#15](https://github.com/RonakShishangia/NotchDeck/issues/15)):
   - While an app is in full screen on the notch's display, the closed notch no longer shows that app's own playback. For example, a full-screen video in Chrome no longer puts Chrome's icon and a level meter beside the notch, and a full-screen Music or Spotify player gets no track pop-ups.
   - Everything else still shows: a running timer, music from another app, and pop-ups for timers and AirDrop.

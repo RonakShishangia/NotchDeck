@@ -30,16 +30,18 @@ struct NotchModelTests {
 
     @Test func peekDropsBelowTheNotch() {
         let model = makeModel()
-        model.peek = Peek(symbol: "music.note", title: "Title", subtitle: nil)
+        model.debugShowPeek(Peek(symbol: "music.note", title: "Title", subtitle: nil))
         #expect(model.collapsedSize.height == 72)
         #expect(model.collapsedSize.width == 361)
     }
 
-    @Test func peeksAreSuppressedWhileOpen() {
+    @Test func passingPeeksAreSuppressedWhileOpen() {
         let model = makeModel()
         model.isExpanded = true
-        model.showPeek(Peek(symbol: "timer", title: "Time's up", subtitle: nil))
+        model.showPeek(Peek(symbol: "music.note", title: "Low Tide"))
         #expect(model.peek == nil)
+        model.showPeek(Peek(symbol: "timer", title: "Time's up", priority: .important))
+        #expect(model.peek?.title == "Time's up")
     }
 
     @Test func everyTabHasATitleAndASymbol() {

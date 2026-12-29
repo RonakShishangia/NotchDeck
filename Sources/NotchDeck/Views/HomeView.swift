@@ -332,20 +332,64 @@ struct VolumeControl: View {
     }
 }
 
+/// The time and date, and the next event if you've turned on the calendar.
 struct ClockCard: View {
+    @EnvironmentObject var calendar: CalendarService
+    @EnvironmentObject var model: NotchModel
+
     var body: some View {
         Card {
             TimelineView(.everyMinute) { context in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(context.date, format: .dateTime.hour().minute())
-                        .font(.rounded(30))
-                        .monospacedDigit()
-                    Text(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
-                        .font(.system(size: 11, weight: .medium))
+                Group {
+                    if let event = calendar.plan.next {
+                        withEvent(event, now: context.date)
+                    } else {
+                        VStack(alignment: .leading, spacing: 2) {
+                            time(context.date, size: 30)
+                            date(context.date, format: .dateTime.weekday(.wide).day().month(.wide))
+                        }
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
+    }
+
+    private func time(_ date: Date, size: CGFloat) -> some View {
+        Text(date, format: .dateTime.hour().minute())
+            .font(.rounded(size))
+            .monospacedDigit()
+    }
+
+    private func date(_ date: Date, format: Date.FormatStyle) -> some View {
+        Text(date, format: format)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Theme.secondary)
+            .lineLimit(1)
+    }
+
+    private func withEvent(_ event: UpcomingEvent, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                time(now, size: 19)
+                Spacer(minLength: 4)
+                date(now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+            }
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(calendar.displayTitle(event))
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .lineLimit(1)
+                    Text(event.timing(now: now))
+                        .font(.system(size: 10.5))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)
                 }
-                .frame(maxHeight: .infinity)
+                Spacer(minLength: 0)
+                if let link = event.link {
+                    Chip(title: "Join", selected: event.start - MeetingPlan.headsUp <= now) { model.joinMeeting?(link) }
+                        .help("Join on \(link.host ?? "the web")")
+                }
             }
         }
     }
@@ -355,6 +399,13 @@ struct StatusCard: View {
     @EnvironmentObject var stats: SystemStats
     @EnvironmentObject var timer: TimerController
     @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var agents: AgentController
+
+    /// An agent takes the timer's row while it needs you, or while it works and no timer is running.
+    private var agent: AgentBoard.Session? {
+        guard let session = agents.board.featured, session.phase == .waiting || !timer.isRunning else { return nil }
+        return session
+    }
 
     var body: some View {
         Card(padding: 11) {
@@ -381,26 +432,34 @@ struct StatusCard: View {
 
                 Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
 
-                Button {
-                    if timer.isRunning { model.tab = .tools } else { timer.start(minutes: 5) }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "timer")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Theme.accent)
-                        Text(timer.isRunning ? "Timer · \(timer.remainingText)" : "Start 5 min timer")
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .monospacedDigit()
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(Theme.tertiary)
-                    }
-                    .contentShape(Rectangle())
+                if let agent {
+                    AgentRow(session: agent)
+                } else {
+                    timerButton
                 }
-                .buttonStyle(.plain)
             }
             .frame(maxHeight: .infinity)
         }
+    }
+
+    private var timerButton: some View {
+        Button {
+            if timer.isRunning { model.tab = .tools } else { timer.start(minutes: 5) }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: timer.isRunning ? timer.mode.symbol : "timer")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                Text(timer.isRunning ? "\(timer.mode.title) · \(timer.remainingText)" : "Start 5 min timer")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .monospacedDigit()
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(Theme.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

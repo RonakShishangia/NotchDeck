@@ -1,4 +1,5 @@
 #if DEBUG
+    import AgentWire
     import AppKit
     import SwiftUI
 
@@ -42,7 +43,7 @@
                     model.isExpanded = expanded
                     model.tab = tab
                     model.liveActivity = activity
-                    model.peek = peek
+                    model.debugShowPeek(peek)
                 }
                 let view = ZStack(alignment: .top) {
                     SnapshotWallpaper()
@@ -60,6 +61,8 @@
                         .environmentObject(delegate.airdrop)
                         .environmentObject(delegate.pointer)
                         .environmentObject(delegate.melt)
+                        .environmentObject(delegate.calendar)
+                        .environmentObject(delegate.agents)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -101,6 +104,43 @@
                 "14-airdrop-peek", expanded: false,
                 peek: Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: "3 files", tint: Theme.airdrop, glyph: .white),
                 size: collapsedSize)
+
+            delegate.timer.startBreak()
+            render("19-live-break", expanded: false, activity: .timer, size: collapsedSize)
+            delegate.timer.startFocus()
+            render("20-tools-focus", expanded: true, tab: .tools, size: expandedSize)
+            delegate.timer.reset()
+            render("18-banner", expanded: true, peek: TimerMode.focus.finishedPeek, size: expandedSize)
+            let charging = BatteryInfo(level: 0.62, isCharging: true, isPluggedIn: true)
+            render("21-charging-peek", expanded: false, peek: PowerAlerts.Alert.pluggedIn(charging).peek, size: collapsedSize)
+
+            let soon = UpcomingEvent(
+                id: "sample", title: "Design review", start: Date() + 270, end: Date() + 2_070,
+                link: URL(string: "https://meet.google.com/abc-defg-hij"), isMeeting: true)
+            delegate.calendar.debugShowSample([soon])
+            render("22-live-meeting", expanded: false, activity: .meeting, size: collapsedSize)
+            render("23-meeting-peek", expanded: false, activity: .meeting, peek: soon.peek(title: soon.title), size: collapsedSize)
+            render("24-home-meeting", expanded: true, tab: .home, size: expandedSize)
+            delegate.calendar.debugShowSample([])
+
+            let working = AgentMessage(event: .working, session: "a", project: "harbour-site")
+            delegate.agents.debugShow([working])
+            render("25-live-agent-working", expanded: false, activity: .agentWorking, size: collapsedSize)
+            render("26-home-agent", expanded: true, tab: .home, size: expandedSize)
+            delegate.agents.debugShow([
+                AgentMessage(
+                    event: .permission, session: "a", project: "harbour-site",
+                    request: .init(
+                        tool: "Bash", folder: "/Users/sam/Code/harbour-site",
+                        input: #"{"command":"npm run build && rsync -a dist/ staging:/srv/www/","description":"Build and copy to staging"}"#
+                    ))
+            ])
+            render(
+                "27-agent-needs-you", expanded: false, activity: .agentWaiting,
+                peek: Peek(symbol: "hand.raised.fill", title: "Claude needs you", subtitle: "harbour-site", tint: Theme.agent),
+                size: collapsedSize)
+            render("28-agent-approval", expanded: true, tab: .home, size: expandedSize)
+            delegate.agents.debugShow([])
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()

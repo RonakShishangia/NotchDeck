@@ -1,12 +1,54 @@
 import Foundation
 
+/// What the countdown is for. Focus and Break are 25 and 5 minutes; neither starts the other by itself.
+enum TimerMode: Equatable {
+    case timer, focus, rest
+
+    static let focusMinutes = 25
+    static let restMinutes = 5
+
+    var title: String {
+        switch self {
+        case .timer: "Timer"
+        case .focus: "Focus"
+        case .rest: "Break"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .timer: "timer"
+        case .focus: "scope"
+        case .rest: "cup.and.saucer.fill"
+        }
+    }
+
+    /// The pop-up when the countdown ends.
+    var finishedPeek: Peek {
+        switch self {
+        case .timer:
+            Peek(symbol: symbol, title: "Time's up", subtitle: "Your timer has finished", priority: .important, duration: 5, topic: "timer")
+        case .focus:
+            Peek(
+                symbol: symbol, title: "Focus finished", subtitle: "Hover for a \(Self.restMinutes) minute break", priority: .important,
+                duration: 7, topic: "timer", action: .startBreak)
+        case .rest:
+            Peek(
+                symbol: symbol, title: "Break's over", subtitle: "Hover to focus again", priority: .important, duration: 7,
+                topic: "timer", action: .startFocus)
+        }
+    }
+}
+
 @MainActor
 final class TimerController: ObservableObject {
     @Published private(set) var duration: TimeInterval = 5 * 60
     @Published private(set) var remaining: TimeInterval = 5 * 60
     @Published private(set) var isRunning = false
 
-    var onFinish: (@MainActor () -> Void)?
+    @Published private(set) var mode: TimerMode = .timer
+
+    var onFinish: (@MainActor (TimerMode) -> Void)?
 
     private var endDate: Date?
     private var ticker: Timer?
@@ -49,6 +91,20 @@ final class TimerController: ObservableObject {
         start()
     }
 
+    func startFocus() {
+        begin(.focus, minutes: TimerMode.focusMinutes)
+    }
+
+    func startBreak() {
+        begin(.rest, minutes: TimerMode.restMinutes)
+    }
+
+    private func begin(_ mode: TimerMode, minutes: Int) {
+        set(minutes: minutes)
+        self.mode = mode
+        start()
+    }
+
     func pause() {
         guard isRunning else { return }
         if let endDate { remaining = max(0, endDate.timeIntervalSinceNow) }
@@ -63,6 +119,7 @@ final class TimerController: ObservableObject {
     func set(minutes: Int) {
         let wasRunning = isRunning
         stopTicker()
+        mode = .timer
         duration = TimeInterval(minutes * 60)
         remaining = duration
         if wasRunning { start() }
@@ -85,7 +142,7 @@ final class TimerController: ObservableObject {
         if remaining <= 0 {
             stopTicker()
             remaining = 0
-            onFinish?()
+            onFinish?(mode)
         }
     }
 

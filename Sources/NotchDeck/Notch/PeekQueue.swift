@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// A short notification that grows out of the collapsed notch. In the open notch, an important one shows as a
+/// banner, where its action can be clicked.
+struct Peek: Equatable, Identifiable {
+    enum Priority {
+        /// Nice to know, such as a track change. Dropped if the notch is open or something important is showing.
+        case passing
+        /// Worth waiting for its turn, such as a finished timer.
+        case important
+    }
+
+    /// What the banner's button does. The closed notch ignores clicks, so hovering the pop-up opens the notch first.
+    enum Action: Equatable {
+        case startBreak, startFocus
+        case join(URL)
+        case openApp(pid_t)
+
+        var title: String {
+            switch self {
+            case .startBreak: "Start break"
+            case .startFocus: "Start focus"
+            case .join: "Join"
+            case .openApp: "Open"
+            }
+        }
+    }
+
+    let id = UUID()
+    var symbol: String
+    var title: String
+    var subtitle: String?
+    var tint: Color = Theme.accent
+    var glyph: Color = .black
+    var priority: Priority = .passing
+    var duration: TimeInterval = 3
+    /// Pop-ups with the same topic replace each other instead of queueing up.
+    var topic: String?
+    var action: Action?
+}
+
+/// Decides which pop-up shows and which wait. Knows nothing about time: the model calls `finish` when one is done.
+struct PeekQueue: Equatable {
+    private(set) var current: Peek?
+    private(set) var waiting: [Peek] = []
+
+    /// More than this and the oldest waiting pop-ups are out of date anyway.
+    static let limit = 4
+
+    mutating func add(_ peek: Peek, isOpen: Bool) {
+        if let topic = peek.topic {
+            if current?.topic == topic {
+                current = peek
+                return
+            }
+            if let index = waiting.firstIndex(where: { $0.topic == topic }) {
+                waiting[index] = peek
+                return
+            }
+        }
+        switch peek.priority {
+        case .passing:
+            guard !isOpen, current?.priority != .important else { return }
+            current = peek
+        case .important:
+            guard current?.priority == .important else {
+                current = peek
+                return
+            }
+            waiting.append(peek)
+            if waiting.count > Self.limit { waiting.removeFirst() }
+        }
+    }
+
+    /// The current pop-up is done: the next one takes its place.
+    mutating func finish(_ id: UUID) {
+        guard current?.id == id else { return }
+        current = waiting.isEmpty ? nil : waiting.removeFirst()
+    }
+
+    /// Removes everything about a topic, for example a meeting that was cancelled.
+    mutating func remove(topic: String) {
+        waiting.removeAll { $0.topic == topic }
+        if let current, current.topic == topic { finish(current.id) }
+    }
+
+    /// Opening the notch dismisses a passing pop-up. An important one moves into the panel.
+    mutating func notchOpened() {
+        if let current, current.priority == .passing { finish(current.id) }
+    }
+
+    mutating func removeAll() {
+        current = nil
+        waiting = []
+    }
+}

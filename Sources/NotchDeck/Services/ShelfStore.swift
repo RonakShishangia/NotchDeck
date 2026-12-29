@@ -4,6 +4,9 @@ import AppKit
 @MainActor
 final class ShelfStore: ObservableObject {
     @Published private(set) var items: [URL] = []
+    /// Images being converted, so their tiles can show it.
+    @Published private(set) var converting: Set<URL> = []
+    var onConversionFailed: ((URL, Error) -> Void)?
     private let key = "shelfItems"
 
     init() {
@@ -29,6 +32,29 @@ final class ShelfStore: ObservableObject {
 
     func clear() {
         items.removeAll()
+        save()
+    }
+
+    /// Converts an image next to the original, and puts the new file on the Shelf after it.
+    func convert(_ url: URL, to format: ImageConverter.Format) {
+        guard converting.insert(url).inserted else { return }
+        Task {
+            let result = await Task.detached(priority: .userInitiated) {
+                Result { try ImageConverter.convert(url, to: format) }
+            }.value
+            converting.remove(url)
+            switch result {
+            case .success(let file): insert(file, after: url)
+            case .failure(let error): onConversionFailed?(url, error)
+            }
+        }
+    }
+
+    func insert(_ url: URL, after original: URL) {
+        let file = url.standardizedFileURL
+        guard !items.contains(file) else { return }
+        let index = items.firstIndex(of: original).map { $0 + 1 } ?? items.endIndex
+        items.insert(file, at: index)
         save()
     }
 

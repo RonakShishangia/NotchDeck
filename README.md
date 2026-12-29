@@ -10,18 +10,25 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
-| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop or show in Finder |
+| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
-| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
-| **Tools** | Timer with presets, CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
+| **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only, with search. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
+| **Tools** | Timer with presets, Focus (25 minutes) and Break (5 minutes), CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
 
 **In the closed notch:**
-- **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs.
-- **Pop-ups:** a short message drops down when the track changes, a timer ends, or an AirDrop finishes.
+- **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs. If you turn them on, also a countdown to your next meeting and what Claude Code is doing.
+- **Pop-ups:** a short message drops down when the track changes, a timer ends, an AirDrop finishes, you plug in, or the battery runs low. Optional ones cover meetings, Bluetooth devices and Claude Code. Important ones wait their turn instead of replacing each other.
 - **Full screen:** an app in full screen doesn't put its own playback beside the notch, so a full-screen video stays uncluttered. Timers, other music and pop-ups still show.
+
+**Your tabs:** hide the ones you don't use and reorder the rest in Settings › Tabs. Home stays first.
+
+**Claude Code** (off by default, Settings › Agents):
+- **Status:** the notch shows when Claude Code is working, needs you or has finished. Your prompts, Claude's replies and your code never reach NotchDeck.
+- **Allow or deny** (a separate switch): the notch shows each permission request in full. You can still answer in the terminal, and if NotchDeck isn't running, Claude Code asks as usual.
+- **How it connects:** NotchDeck adds hooks to `~/.claude/settings.json`, after showing you the change. They run `notchdeck-hook`, a small helper inside the app, which talks to NotchDeck over a private Unix socket.
 
 **Dragging files onto the notch** opens it with two drop zones: **Shelf** (keep them) and **AirDrop** (send them). On the Apps tab, a third zone pins dropped apps. AirDrop uses the macOS device picker, because apps can't list nearby devices themselves.
 
@@ -62,6 +69,7 @@ make install    # build, copy to /Applications, launch
 | --- | --- |
 | Open | Hover the notch, press **⌃⌥N**, or click the menu bar icon |
 | Keep open | The pin button in the panel |
+| Switch tabs, close | **⌘1**–**⌘7** and **Esc**, after opening with ⌃⌥N or from the menu bar |
 | Settings | ⋯ › Settings…, or the menu bar icon › Settings… |
 | Update | Menu bar icon › Check for Updates…. Automatic checks are in Settings › General |
 | Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
@@ -76,6 +84,8 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Automation › Music / Spotify | Reading the current track; play, pause, skip, seek |
 | Automation › System Events | Dark Mode toggle |
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
+| Calendars | Upcoming meetings, only if you turn them on in Settings › Alerts |
+| Bluetooth | Device pop-ups, only if you turn them on in Settings › Alerts |
 | Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development
@@ -117,7 +127,16 @@ make site        # build the launch page into build/site
 **Shipping from a release branch:**
 
 1. **Land the work on `main`,** with a CHANGELOG entry and the notes in `release-notes/v<version>.md`.
-2. **Update the release branch:** open a pull request from `main` into `release/<major>.<minor>`, and merge it with **Create a merge commit**. If `main` has already moved on to the next version line, cherry-pick just the fix into a branch and open the pull request from that instead.
+2. **Update the release branch** with a pull request from a branch that merges `main` into it. Don't open the pull request from `main` itself. A release branch only accepts a pull request whose branch already contains its newest commit, and `main` never gets the merge commits made on the release branch.
+
+   ```bash
+   git fetch origin
+   git switch -c chore/release-1.0-preview-6 origin/release/1.0
+   git merge --no-ff origin/main -m "Merge main into release/1.0 for v1.0.0-preview.6"
+   git push -u origin chore/release-1.0-preview-6
+   ```
+
+   Open a pull request from that branch into `release/1.0`. Once CI passes, merge it with **Create a merge commit**. If `main` has already moved on to the next version line, start the branch the same way, but cherry-pick just the fix instead of merging `main`.
 3. **Tag the head of the release branch:**
 
    ```bash
@@ -226,8 +245,11 @@ Sources/NotchDeck/
   Views/       NotchRootView, one file per tab, Melt (liquid outline + light), Glass (materials, rim light),
                SettingsView, Components (design tokens)
   Services/    Media, Apps, Camera, AirDrop, Shelf, Clipboard, Timer, SystemStats, QuickActions, Permissions,
-               HotKey, LoginItem, AppleScript, Log, UpdateController (Sparkle)
+               HotKey, LoginItem, AppleScript, Log, UpdateController (Sparkle), Power, Calendar, Bluetooth,
+               ImageConverter; Agents/ (Claude Code status, permission requests, settings editor)
   DebugSnapshot.swift   debug builds only: render every state to PNG
+Sources/NotchDeckHook/  notchdeck-hook, the helper Claude Code runs; bundled in the app
+Sources/AgentWire/      The messages and socket the app and the helper share
 Tests/NotchDeckTests/   Swift Testing suites: melt timelines, driver reversals, liquid outline, model, timer,
                         now playing, clipboard detection, AirDrop, battery, pointer light, update configuration
 Resources/     Info.plist, NotchDeck.entitlements (hardened runtime), PrivacyInfo.xcprivacy

@@ -7,6 +7,12 @@ struct SettingsView: View {
         TabView {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+            TabSettings()
+                .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
+            AlertSettings()
+                .tabItem { Label("Alerts", systemImage: "bell") }
+            AgentSettings()
+                .tabItem { Label("Agents", systemImage: "terminal") }
             MediaSettings()
                 .tabItem { Label("Media", systemImage: "play.rectangle") }
             AppearanceSettings()
@@ -16,7 +22,7 @@ struct SettingsView: View {
             AboutSettings()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 500, height: 420)
+        .frame(width: 580, height: 480)
     }
 }
 
@@ -53,6 +59,11 @@ private struct GeneralSettings: View {
                     Text(model.hotKeyAvailable ? "⌃⌥N" : "⌃⌥N is in use by another app")
                         .foregroundStyle(model.hotKeyAvailable ? .primary : .secondary)
                 }
+                LabeledContent("Switch tabs", value: "⌘1 – ⌘\(model.tabLayout.visible.count)")
+                LabeledContent("Close the notch", value: "Esc")
+                Text("⌘ number and Esc work after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Check for updates automatically", isOn: $updates.automaticallyChecksForUpdates)
@@ -76,6 +87,122 @@ private struct GeneralSettings: View {
         return updates.automaticallyChecksForUpdates
             ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
             : "NotchDeck only contacts \(host) when you click Check Now."
+    }
+}
+
+private struct TabSettings: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(model.tabLayout.order) { tab in
+                    HStack(spacing: 10) {
+                        Toggle(isOn: visible(tab)) {
+                            Label(tab.title, systemImage: tab.symbol)
+                        }
+                        .toggleStyle(.checkbox)
+                        .disabled(tab == .home)
+                        Spacer()
+                        moveButton(tab, by: -1, symbol: "chevron.up", label: "Move \(tab.title) earlier")
+                        moveButton(tab, by: 1, symbol: "chevron.down", label: "Move \(tab.title) later")
+                    }
+                }
+            } footer: {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Home is always first. A hidden tab still opens from the menu bar, from links, and when you drop files.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Reset") { model.tabLayout = .standard }
+                        .disabled(model.tabLayout == .standard)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func visible(_ tab: NotchTab) -> Binding<Bool> {
+        Binding(
+            get: { !model.tabLayout.hidden.contains(tab) },
+            set: { model.tabLayout.setVisible($0, tab) })
+    }
+
+    private func moveButton(_ tab: NotchTab, by offset: Int, symbol: String, label: String) -> some View {
+        Button {
+            model.tabLayout.move(tab, by: offset)
+        } label: {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!model.tabLayout.canMove(tab, by: offset))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct AlertSettings: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var power: PowerMonitor
+    @EnvironmentObject var calendar: CalendarService
+    @EnvironmentObject var bluetooth: BluetoothMonitor
+    @State private var bluetoothAccess = Permissions.bluetooth
+
+    var body: some View {
+        Form {
+            if !model.showLiveActivity {
+                Section {
+                    Text(
+                        "Pop-ups are off. Turn on \u{201C}Show music, timers and pop-ups in the closed notch\u{201D} in General to see these."
+                    )
+                    .foregroundStyle(.secondary)
+                }
+            }
+            Section("Battery") {
+                Toggle("Pop up when you plug in or the battery drops to \(PowerAlerts.lowPercent)%", isOn: $power.isEnabled)
+            }
+            Section("Bluetooth") {
+                Toggle("Pop up when a device connects or disconnects", isOn: $bluetooth.isEnabled)
+                Text(
+                    "Shows the names of paired devices, such as headphones. macOS asks for Bluetooth access. NotchDeck never scans for devices."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if bluetooth.isEnabled && bluetoothAccess == .denied {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("NotchDeck isn't allowed to use Bluetooth.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Settings") { PrivacyPane.bluetooth.open() }
+                    }
+                }
+            }
+            Section("Meetings") {
+                Toggle("Show upcoming meetings", isOn: $calendar.isEnabled)
+                Text(
+                    "Five minutes before a meeting, a pop-up and a countdown appear in the notch. Home shows your next event, with Join for video calls. macOS calls this full access to your calendars, but NotchDeck only reads events. It never changes, saves or sends them."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                Toggle("Hide event titles", isOn: $calendar.hidesTitles)
+                    .disabled(!calendar.isEnabled)
+                if calendar.isEnabled && calendar.access == .denied {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("NotchDeck isn't allowed to read your calendars.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Settings") { PrivacyPane.calendars.open() }
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            if calendar.isEnabled { calendar.refresh() }
+            bluetoothAccess = Permissions.bluetooth
+        }
     }
 }
 
@@ -171,6 +298,8 @@ private struct PermissionSettings: View {
     @State private var spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
     @State private var systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
     @State private var screenRecording = Permissions.screenRecording
+    @State private var calendars = Permissions.calendars
+    @State private var bluetooth = Permissions.bluetooth
 
     var body: some View {
         Form {
@@ -179,6 +308,8 @@ private struct PermissionSettings: View {
                 PermissionRow(
                     title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
                     pane: .screenRecording)
+                PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
+                PermissionRow(title: "Bluetooth", detail: "Device pop-ups, if you turn them on", state: bluetooth, pane: .bluetooth)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -203,6 +334,8 @@ private struct PermissionSettings: View {
         spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
         systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
         screenRecording = Permissions.screenRecording
+        calendars = Permissions.calendars
+        bluetooth = Permissions.bluetooth
     }
 }
 
