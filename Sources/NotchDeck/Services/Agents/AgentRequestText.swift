@@ -24,12 +24,15 @@ struct AgentRequestText: Equatable {
             if let url = fields.removeValue(forKey: "url") as? String { lines += Self.split(url) }
         default:
             title = "Use \(Self.visible(request.tool))"
+            // The title is one line and can be cut off, so the full name goes here too.
+            lines += Self.field("tool", request.tool)
         }
         // The agent wrote the description, so it goes last, and labelled.
         let description = fields.removeValue(forKey: "description")
         for key in fields.keys.sorted() { lines += Self.field(key, fields[key]) }
         if let description { lines += Self.field("description", description) }
-        self.lines = lines.isEmpty ? ["(no details)"] : lines
+        if lines.isEmpty { lines = ["(no details)"] }
+        self.lines = lines + Self.field("folder", request.folder)
     }
 
     private static func field(_ key: String, _ value: Any?) -> [String] {

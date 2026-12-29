@@ -11,7 +11,6 @@ final class AgentController: ObservableObject {
         let id = UUID()
         var session: String
         var project: String
-        var folder: String
         var text: AgentRequestText
         fileprivate var reply: AgentServer.Reply?
 
@@ -121,8 +120,8 @@ final class AgentController: ObservableObject {
             if approvalsOn, canShowRequests(), reply?.isOpen == true {
                 pending.append(
                     Pending(
-                        session: message.session, project: AgentRequestText.visible(message.project),
-                        folder: AgentRequestText.visible(request.folder), text: AgentRequestText(request), reply: reply))
+                        session: message.session, project: AgentRequestText.visible(message.project), text: AgentRequestText(request),
+                        reply: reply))
             } else {
                 reply?.send(.none)
             }
@@ -215,7 +214,7 @@ final class AgentController: ObservableObject {
                 _ = board.apply(message, host: getpid(), at: Date())
                 if let request = message.request {
                     pending.append(
-                        Pending(session: message.session, project: message.project, folder: request.folder, text: AgentRequestText(request))
+                        Pending(session: message.session, project: message.project, text: AgentRequestText(request))
                     )
                 }
             }

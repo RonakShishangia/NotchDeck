@@ -1,7 +1,6 @@
 import AgentWire
 import Darwin
 import Foundation
-import Security
 
 /// Listens for `notchdeck-hook`. Only this user can reach the socket, and only the hook inside this copy of NotchDeck
 /// is listened to: each caller's code signature is compared with it.
@@ -133,39 +132,10 @@ final class AgentServer: @unchecked Sendable {
     }
 }
 
-/// Who is on the other end of a socket.
-enum AgentPeer {
-    static var hookURL: URL? {
-        Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent().appending(path: "notchdeck-hook")
-    }
+extension AgentPeer {
+    static var hookURL: URL? { sibling("notchdeck-hook") }
 
     @Sendable static func isBundledHook(_ descriptor: Int32) -> Bool {
-        var user = uid_t()
-        var group = gid_t()
-        guard getpeereid(descriptor, &user, &group) == 0, user == getuid() else { return false }
-
-        // The audit token identifies the process itself. A process ID could have been reused.
-        var token = audit_token_t()
-        var size = socklen_t(MemoryLayout<audit_token_t>.size)
-        guard getsockopt(descriptor, SOL_LOCAL, LOCAL_PEERTOKEN, &token, &size) == 0 else { return false }
-        let tokenData = withUnsafeBytes(of: &token) { Data($0) }
-        var code: SecCode?
-        guard SecCodeCopyGuestWithAttributes(nil, [kSecGuestAttributeAudit: tokenData] as CFDictionary, [], &code) == errSecSuccess,
-            let code, SecCodeCheckValidity(code, [], nil) == errSecSuccess
-        else { return false }
-        var running: SecStaticCode?
-        guard SecCodeCopyStaticCode(code, [], &running) == errSecSuccess, let running, let peer = hash(of: running) else { return false }
-
-        var bundled: SecStaticCode?
-        guard let hookURL, SecStaticCodeCreateWithPath(hookURL as CFURL, [], &bundled) == errSecSuccess, let bundled,
-            SecStaticCodeCheckValidity(bundled, [], nil) == errSecSuccess
-        else { return false }
-        return hash(of: bundled) == peer
-    }
-
-    private static func hash(of code: SecStaticCode) -> Data? {
-        var info: CFDictionary?
-        guard SecCodeCopySigningInformation(code, [], &info) == errSecSuccess else { return nil }
-        return (info as? [CFString: Any])?[kSecCodeInfoUnique] as? Data
+        hookURL.map { isRunning($0, on: descriptor) } ?? false
     }
 }

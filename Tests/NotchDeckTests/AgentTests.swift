@@ -73,14 +73,14 @@ struct AgentRequestTextTests {
     @Test func aCommandComesFirstAndItsDescriptionLast() {
         let request = text("Bash", #"{"command":"echo a\nrm -rf b","description":"Tidy up","dangerouslyDisableSandbox":true}"#)
         #expect(request.title == "Run a command")
-        #expect(request.lines == ["echo a", "rm -rf b", "dangerouslyDisableSandbox: true", "description: Tidy up"])
+        #expect(request.lines == ["echo a", "rm -rf b", "dangerouslyDisableSandbox: true", "description: Tidy up", "folder: /"])
     }
 
     @Test func everyFieldIsShown() {
         let edit = text("Edit", #"{"file_path":"/a.txt","old_string":"x","new_string":"y\nz","replace_all":false}"#)
-        #expect(edit.lines == ["/a.txt", "new_string:", "  y", "  z", "old_string: x", "replace_all: false"])
-        #expect(text("mcp__db__query", #"{"sql":"drop table t"}"#).title == "Use mcp__db__query")
-        #expect(text("Bash", "{}").lines == ["(no details)"])
+        #expect(edit.lines == ["/a.txt", "new_string:", "  y", "  z", "old_string: x", "replace_all: false", "folder: /"])
+        #expect(text("mcp__db__query", #"{"sql":"drop table t"}"#).lines == ["tool: mcp__db__query", "sql: drop table t", "folder: /"])
+        #expect(text("Bash", "{}").lines == ["(no details)", "folder: /"])
     }
 
     @Test func hiddenCharactersAreSpelledOut() {

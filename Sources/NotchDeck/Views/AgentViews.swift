@@ -27,12 +27,10 @@ struct ApprovalCard: View {
                         Text("Claude wants to: \(request.text.title)")
                             .font(.system(size: 12.5, weight: .semibold))
                             .lineLimit(1)
-                        Text(request.folder)
+                        Text(request.project)
                             .font(.system(size: 10.5))
                             .foregroundStyle(Theme.secondary)
                             .lineLimit(1)
-                            .truncationMode(.middle)
-                            .help(request.folder)
                     }
                     Spacer(minLength: 4)
                     if count > 1 {

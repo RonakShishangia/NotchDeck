@@ -30,6 +30,8 @@ guard arguments.first == "claude" else { exit(0) }
 let input = FileHandle.standardInput.readDataToEndOfFile()
 guard let message = AgentMessage(claudeHookInput: input, approvals: arguments.contains("--approvals"), ancestors: ancestors()),
     let socket = AgentSocket.connect(to: AgentSocket.defaultURL),
+    // Something else could be listening there, and it mustn't see requests or answer them.
+    let app = AgentPeer.sibling("NotchDeck"), AgentPeer.isRunning(app, on: socket),
     AgentSocket.writeLine(message, to: socket)
 else { exit(0) }
 
