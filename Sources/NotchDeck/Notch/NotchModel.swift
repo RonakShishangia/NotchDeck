@@ -85,6 +85,8 @@ final class NotchModel: ObservableObject {
     /// notch then shows Shelf / AirDrop drop zones instead of the current tab.
     @Published var isFileDragActive = false
     @Published var liveActivity: LiveActivity = .none
+    /// The clock shows because the Mac has been left alone.
+    @Published var isStandby = false
     /// The pop-up on screen: below the closed notch, or a banner in the open one.
     @Published private(set) var peek: Peek?
 
@@ -130,6 +132,10 @@ final class NotchModel: ObservableObject {
     var openSettings: (@MainActor () -> Void)?
     /// Opens a call and closes the notch; set by the app delegate.
     var joinMeeting: (@MainActor (URL) -> Void)?
+    /// Fills the screen with the music; set by the app delegate.
+    var openPartyMode: (@MainActor () -> Void)?
+    /// Called when the pointer moves; set by the app delegate.
+    var pointerMoved: (@MainActor () -> Void)?
     /// Runs a banner's button; set by the app delegate.
     var performPeekAction: (@MainActor (Peek.Action) -> Void)?
     /// False when another app already owns the ⌃⌥N shortcut.
@@ -170,6 +176,7 @@ final class NotchModel: ObservableObject {
         if peek != nil {
             return CGSize(width: max(notchSize.width + 170, 350), height: notchSize.height + 40)
         }
+        if isStandby { return CGSize(width: max(notchSize.width + 170, 350), height: notchSize.height + 84) }
         switch liveActivity {
         case .none:
             return notchSize

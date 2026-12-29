@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// Tokens from the NotchDeck design canvas (native macOS look).
 enum Theme {
-    static let accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
+    /// Chosen in Settings › Appearance. Only `LookStore` changes it, on the main thread, where every view reads it.
+    nonisolated(unsafe) static var accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
     static let card = Color.white.opacity(0.09)
     static let cardStroke = Color.white.opacity(0.13)
     static let secondary = Color.white.opacity(0.62)
@@ -188,16 +189,22 @@ struct EqualizerBars: View {
     var height: CGFloat = 15
     var barWidth: CGFloat = 3
 
+    /// How tall a bar is, from 0.3 to 1. In small steps, because Xcode 26 can't type-check it as one expression.
+    static func level(_ index: Int, at time: TimeInterval) -> CGFloat {
+        let number = Double(index)
+        let speed: Double = 6.2 + number * 1.9
+        let wave: Double = sin(time * speed + number * 1.4)
+        return 0.3 + 0.7 * abs(wave)
+    }
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 24, paused: !isAnimating)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2) {
                 ForEach(0..<4, id: \.self) { index in
-                    let phase = sin(t * (6.2 + Double(index) * 1.9) + Double(index) * 1.4)
-                    let level = isAnimating ? 0.3 + 0.7 * abs(phase) : 0.25
                     Capsule()
                         .fill(color)
-                        .frame(width: barWidth, height: max(barWidth, height * level))
+                        .frame(width: barWidth, height: max(barWidth, height * (isAnimating ? Self.level(index, at: t) : 0.25)))
                 }
             }
             .frame(height: height)

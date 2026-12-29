@@ -14,6 +14,15 @@
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 
             let model = delegate.model
+            let look = delegate.look
+            func resetLook() {
+                look.accentStyle = .amber
+                look.glows = false
+                look.atmosphere = .none
+                look.partyMode = false
+            }
+            resetLook()
+            defer { resetLook() }
             model.notchSize = CGSize(width: 191, height: 32)  // 179pt MacBook Air notch + ears
             delegate.media.debugShowSample()
             delegate.clipboard.isEnabled = true
@@ -64,6 +73,7 @@
                         .environmentObject(delegate.calendar)
                         .environmentObject(delegate.agents)
                         .environmentObject(delegate.desk)
+                        .environmentObject(delegate.look)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -150,6 +160,34 @@
                 render("29-desk-\(tool.rawValue)", expanded: true, tab: .desk, size: expandedSize)
             }
             model.tabLayout.unavailable = [.desk]
+
+            look.artworkColor = RGB(0.62, 0.35, 0.4)
+            look.glows = true
+            render("30-glow-music", expanded: false, activity: .media, size: collapsedSize)
+            look.accentStyle = .sky
+            look.partyMode = true
+            // Twice, so the change of accent isn't caught halfway.
+            render("31-home-sky-glow", expanded: true, tab: .home, size: expandedSize)
+            render("31-home-sky-glow", expanded: true, tab: .home, size: expandedSize)
+            look.glows = false
+            for scene in Atmosphere.allCases where scene != .none {
+                look.atmosphere = scene
+                render("32-atmosphere-\(scene.rawValue)", expanded: true, tab: .tools, size: expandedSize)
+            }
+            resetLook()
+            render(
+                "33-volume", expanded: false, activity: .media, peek: LevelMonitor.volumePeek(level: 0.6, muted: false), size: collapsedSize
+            )
+            model.isStandby = true
+            render("34-standby", expanded: false, size: CGSize(width: 640, height: 150))
+            model.isStandby = false
+            let party = ImageRenderer(
+                content: PartyView().environmentObject(delegate.media).environmentObject(look).frame(width: 1470, height: 956))
+            if let tiff = party.nsImage?.tiffRepresentation,
+                let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+            {
+                try? png.write(to: directory.appendingPathComponent("35-party.png"))
+            }
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()

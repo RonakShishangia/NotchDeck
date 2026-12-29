@@ -290,6 +290,7 @@ final class NotchWindowController {
     }
 
     private func evaluateMouse() {
+        model.pointerMoved?()
         let location = NSEvent.mouseLocation
         let isDragging = detectFileDrag()
         if model.isFileDragActive != isDragging { model.isFileDragActive = isDragging }

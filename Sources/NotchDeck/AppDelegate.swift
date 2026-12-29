@@ -24,6 +24,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let bluetooth = BluetoothMonitor()
     let agents = AgentController()
     let desk = DeskStore()
+    let look = LookStore()
+    let standby = StandbyMonitor()
+    let levels = LevelMonitor()
+    private let party = PartyStage()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -59,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(calendar)
             .environmentObject(agents)
             .environmentObject(desk)
+            .environmentObject(look)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
         settings = SettingsWindowController { [unowned self] in
@@ -73,6 +78,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.bluetooth)
                     .environmentObject(self.agents)
                     .environmentObject(self.desk)
+                    .environmentObject(self.look)
+                    .environmentObject(self.standby)
+                    .environmentObject(self.levels)
                     .environmentObject(self.shelf)
             )
         }
@@ -252,6 +260,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         timer.onFinish = { [weak self] mode in
             NSSound(named: "Glass")?.play()
             self?.model.showPeek(mode.finishedPeek)
+        }
+
+        levels.onPeek = { [weak self] peek in self?.model.showPeek(peek) }
+        levels.start()
+
+        standby.isBusy = { [weak self] in
+            guard let self else { return true }
+            // Never over a full-screen film, or while the notch or Party Mode is in use.
+            return self.model.isExpanded || !self.fullScreen.bundleIDs.isEmpty || self.party.isShowing
+        }
+        standby.onChange = { [weak self] showing in self?.model.isStandby = showing }
+        model.pointerMoved = { [weak self] in self?.standby.wake() }
+        standby.start()
+
+        // Another app's sound has no album art, so it glows in the accent colour.
+        media.$artwork.combineLatest(media.$otherApp.map { $0 != nil }.removeDuplicates())
+            .map { image, isOtherApp in isOtherApp ? nil : image.flatMap(RGB.average) }
+            .removeDuplicates()
+            .sink { [weak self] color in MainActor.assumeIsolated { self?.look.artworkColor = color } }
+            .store(in: &cancellables)
+        model.openPartyMode = { [weak self] in
+            guard let self else { return }
+            self.model.isPinned = false
+            self.notch?.collapse()
+            self.party.show(
+                PartyView().environmentObject(self.media).environmentObject(self.look), hiddenFromCapture: self.model.hidesFromScreenSharing
+            )
         }
 
         power.onAlert = { [weak self] alert in self?.model.showPeek(alert.peek) }

@@ -5,11 +5,18 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
-- **Desk tab** (off by default, Settings › Extras). Turn on any of its four tools and the tab appears:
+- **Accent colours** (Settings › Appearance): six presets, your Mac's own accent, or a custom colour. A dark colour is lightened just enough to stay readable.
+- **Colour glow** (off by default): a soft light around the notch, in the colour of the album art or whatever is showing.
+- **Atmospheres** (off by default): aurora, rain, snow or fireflies behind the open notch. They stand still with Reduce Motion or in Low Power Mode.
+- **Party Mode** (off by default): a button on Home that fills the screen with the album art and its colours, moving slowly and never flashing. Esc, a click or switching apps closes it.
+- **Standby** (off by default): after 1 to 10 minutes away, the closed notch shows the time, date and battery until you're back. It never covers a full-screen app or keeps the display awake.
+- **Volume and brightness in the notch** (off by default, Settings › Alerts). macOS still shows its own display as well. Brightness works on a MacBook's own display.
+- **Desk tab** (off by default, Settings › Extras). Turn on any of its five tools and the tab appears:
   - **Notes:** a page for quick notes.
   - **To-do:** a list of up to 100 things to tick off.
   - **Countdown:** the days left until up to eight dates.
   - **Teleprompter:** scrolls your script right below the camera at the speed you choose, and keeps the notch open while it plays.
+  - **Typewriter:** a sheet of paper with the sound of keys, which you can turn off.
   - What you write is saved only on this Mac, in `~/Library/Application Support/NotchDeck/Desk`. Turning a tool off hides it and keeps what you wrote.
 - **Download copied links on the Shelf** (off by default, Settings › Extras): Paste link downloads the https link you copied to your Downloads folder and puts the file on the Shelf. It only runs when you click it. Files are marked as downloaded from the internet, so macOS checks apps before they first open.
 - **Hide the notch from screen sharing** (off by default): you still see the notch, but it's left out of screen sharing, recordings and screenshots. Switch it from the menu bar icon, the notch's ⋯ menu or Settings › General. It needs no permission. Whether it's hidden depends on your macOS version and the app you share with, so check with a test call first. Menus and the Settings window can still be seen; the notch's tooltips are turned off.

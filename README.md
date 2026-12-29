@@ -17,7 +17,7 @@
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
 | **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only, with search. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, Focus (25 minutes) and Break (5 minutes), CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
-| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates) and a Teleprompter that scrolls your script below the camera. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
+| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates) a Teleprompter that scrolls your script below the camera, and a Typewriter with key sounds. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
 
 **In the closed notch:**
 - **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs. If you turn them on, also a countdown to your next meeting and what Claude Code is doing.
@@ -25,6 +25,13 @@
 - **Full screen:** an app in full screen doesn't put its own playback beside the notch, so a full-screen video stays uncluttered. Timers, other music and pop-ups still show.
 
 **Screen sharing:** choose **Hide from Screen Sharing** in the menu bar icon's menu to leave the notch out of screen sharing, recordings and screenshots while you still see it. Whether it's hidden depends on your macOS version and the app you share with (checked on macOS 27.2), so try a test call before relying on it. Menus and the Settings window can still be seen; the notch's tooltips are turned off.
+
+**Look and feel** (Settings › Appearance): choose an accent colour, or match your Mac's. These are off until you turn them on:
+- **Colour glow:** a soft light around the notch, in the colour of the album art or whatever is showing.
+- **Atmospheres:** aurora, rain, snow or fireflies behind the open notch.
+- **Party Mode:** a button on Home that fills the screen with the music.
+- **Standby:** a clock in the notch while you're away.
+- **Volume and brightness** (Settings › Alerts): shown in the notch as they change. macOS still shows its own display too. Brightness is read through a private macOS framework, so a macOS update could stop it working.
 
 **Your tabs:** hide the ones you don't use and reorder the rest in Settings › Tabs. Home stays first.
 

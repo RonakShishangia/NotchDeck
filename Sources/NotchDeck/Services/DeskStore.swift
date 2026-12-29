@@ -2,7 +2,7 @@ import Foundation
 
 /// The optional tools on the Desk tab. Each has its own switch in Settings › Extras, and all start off.
 enum DeskTool: String, CaseIterable, Identifiable {
-    case notes, todo, countdown, teleprompter
+    case notes, todo, countdown, teleprompter, typewriter
 
     var id: String { rawValue }
 
@@ -12,6 +12,7 @@ enum DeskTool: String, CaseIterable, Identifiable {
         case .todo: "To-do"
         case .countdown: "Countdown"
         case .teleprompter: "Teleprompter"
+        case .typewriter: "Typewriter"
         }
     }
 
@@ -21,6 +22,7 @@ enum DeskTool: String, CaseIterable, Identifiable {
         case .todo: "checklist"
         case .countdown: "calendar"
         case .teleprompter: "text.alignleft"
+        case .typewriter: "keyboard"
         }
     }
 }
@@ -61,6 +63,7 @@ struct DeskContent: Codable, Equatable {
     var todos: [Todo] = []
     var countdowns: [Countdown] = []
     var script = ""
+    var page = ""
 
     init() {}
 
@@ -71,6 +74,7 @@ struct DeskContent: Codable, Equatable {
         todos = try values.decodeIfPresent([Todo].self, forKey: .todos) ?? []
         countdowns = try values.decodeIfPresent([Countdown].self, forKey: .countdowns) ?? []
         script = try values.decodeIfPresent(String.self, forKey: .script) ?? ""
+        page = try values.decodeIfPresent(String.self, forKey: .page) ?? ""
     }
 
     /// Blank and extra items are refused. Returns whether it was added.
@@ -184,6 +188,9 @@ final class DeskStore: ObservableObject {
     @Published var prompter: Prompter {
         didSet { if prompter.speed != oldValue.speed { defaults.set(prompter.speed, forKey: "prompterSpeed") } }
     }
+    @Published var typewriterSounds: Bool {
+        didSet { defaults.set(typewriterSounds, forKey: "typewriterSounds") }
+    }
     @Published private(set) var saveFailed = false
 
     private let defaults: UserDefaults
@@ -195,6 +202,7 @@ final class DeskStore: ObservableObject {
         enabled = Set((defaults.stringArray(forKey: "deskTools") ?? []).compactMap(DeskTool.init(rawValue:)))
         selected = DeskTool(rawValue: defaults.string(forKey: "deskTool") ?? "") ?? .notes
         prompter = Prompter(speed: defaults.object(forKey: "prompterSpeed") as? Double ?? 30)
+        typewriterSounds = defaults.object(forKey: "typewriterSounds") as? Bool ?? true
         do {
             content = try file?.load() ?? DeskContent()
             self.file = file
@@ -247,6 +255,7 @@ final class DeskStore: ObservableObject {
             sample.addCountdown("Renew passport", on: Date() + day)
             sample.script =
                 "Good morning, and thanks for coming. Today I'd like to show you what we've been building since the spring, and why we think it changes how you'll use your Mac."
+            sample.page = "Dear Mara,\n\nThe harbour is quiet today. I have the window open and nothing to do but write to you."
             enabled = Set(DeskTool.allCases)
             selected = tool
             content = sample

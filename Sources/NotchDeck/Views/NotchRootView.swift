@@ -6,6 +6,7 @@ private struct ShapeKey: Equatable {
     var peek: UUID?
     var activity: LiveActivity
     var notch: CGSize
+    var standby: Bool
 }
 
 struct NotchRootView: View {
@@ -14,16 +15,17 @@ struct NotchRootView: View {
     @EnvironmentObject var apps: AppsController
     @EnvironmentObject var airdrop: AirDropService
     @EnvironmentObject var melt: MeltDriver
+    @EnvironmentObject var look: LookStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private var expanded: Bool { model.isExpanded }
     private var size: CGSize { expanded ? model.expandedSize : model.collapsedSize }
     private var topRadius: CGFloat { expanded ? 14 : 6 }
-    private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : 11) }
+    private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : model.isStandby ? 26 : 11) }
 
     private var shapeKey: ShapeKey {
-        ShapeKey(expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize)
+        ShapeKey(expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize, standby: model.isStandby)
     }
 
     var body: some View {
@@ -57,8 +59,25 @@ struct NotchRootView: View {
         let isGlass = expanded || model.peek != nil
 
         return ZStack(alignment: .top) {
+            // A soft light around the edges, in the colour of what's showing.
+            if let glow = look.glow(for: model.liveActivity, isExpanded: expanded, isStandby: model.isStandby) {
+                // Only along the edge, so it doesn't tint the glass or the text on it.
+                shape.stroke(glow, lineWidth: expanded ? 12 : 10)
+                    .frame(width: size.width, height: size.height)
+                    .blur(radius: expanded ? 14 : 9)
+                    .opacity(expanded ? 0.6 : 0.95)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
+
             NotchSurface(shape: shape, isGlass: isGlass, size: size, bandHeight: model.notchSize.height)
                 .frame(width: size.width, height: size.height)
+
+            if expanded && look.atmosphere != .none && !reduceTransparency {
+                AtmosphereView(atmosphere: look.atmosphere, size: size, bandHeight: model.notchSize.height)
+                    .clipShape(shape)
+                    .transition(.opacity)
+            }
 
             if isGlass && showsGlassLight {
                 GlassSheen(shape: AnyShape(shape), size: size, bandHeight: model.notchSize.height, followsPointer: expanded)
@@ -81,6 +100,8 @@ struct NotchRootView: View {
                         .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
+            // Colours are read once, so a new accent rebuilds what shows it.
+            .id(look.accent.hex)
             .padding(.horizontal, topRadius)
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(shape)
@@ -140,6 +161,9 @@ struct CollapsedView: View {
                 PeekRow(peek: peek)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity.combined(with: .move(edge: .top)))
+            } else if model.isStandby {
+                StandbyView()
+                    .transition(.opacity)
             }
         }
         .foregroundStyle(.white)
@@ -212,6 +236,41 @@ struct CollapsedView: View {
     }
 }
 
+/// The clock that shows while the Mac is left alone: the time, the date and the battery.
+struct StandbyView: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let battery = SystemStats.readBattery()
+            HStack(alignment: .center) {
+                Text(context.date, format: .dateTime.hour().minute())
+                    .font(.rounded(46, .medium))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Spacer(minLength: 12)
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(context.date, format: .dateTime.weekday(.wide))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                    Text(context.date, format: .dateTime.day().month(.wide))
+                        .font(.system(size: 12, weight: .medium))
+                    if let battery {
+                        Label("\(battery.percent)%", systemImage: battery.symbol)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                }
+                .lineLimit(1)
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.bottom, 6)
+    }
+}
+
 struct PeekRow: View {
     let peek: Peek
     var isBanner = false
@@ -225,7 +284,14 @@ struct PeekRow: View {
                 .background(Circle().fill(peek.tint))
             VStack(alignment: .leading, spacing: 0) {
                 Text(peek.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                if let subtitle = peek.subtitle {
+                if let level = peek.level {
+                    Capsule().fill(Color.white.opacity(0.2))
+                        .overlay(alignment: .leading) { Capsule().fill(Color.white).frame(width: 150 * min(max(level, 0), 1)) }
+                        .clipShape(Capsule())
+                        .frame(width: 150, height: 5)
+                        .padding(.top, 4)
+                        .accessibilityLabel("\(Int((level * 100).rounded()))%")
+                } else if let subtitle = peek.subtitle {
                     Text(subtitle).font(.system(size: 10.5)).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
             }
