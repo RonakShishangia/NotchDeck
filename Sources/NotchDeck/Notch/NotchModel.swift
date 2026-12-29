@@ -100,6 +100,10 @@ final class NotchModel: ObservableObject {
             }
         }
     }
+    /// Keeps the notch out of screen sharing, recordings and screenshots, while you still see it.
+    @Published var hidesFromScreenSharing: Bool {
+        didSet { UserDefaults.standard.set(hidesFromScreenSharing, forKey: Keys.hidesFromScreenSharing) }
+    }
     @Published var appearance: NotchAppearance {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
     }
@@ -140,6 +144,7 @@ final class NotchModel: ObservableObject {
         static let hiddenTabs = "hiddenTabs"
         static let openOnHover = "openOnHover"
         static let liveActivity = "showLiveActivity"
+        static let hidesFromScreenSharing = "hidesFromScreenSharing"
         static let appearance = "appearance"
         static let meltPalette = "meltPalette"
     }
@@ -151,6 +156,7 @@ final class NotchModel: ObservableObject {
             savedOrder: defaults.stringArray(forKey: Keys.tabOrder) ?? [], savedHidden: defaults.stringArray(forKey: Keys.hiddenTabs) ?? [])
         openOnHover = defaults.object(forKey: Keys.openOnHover) as? Bool ?? true
         showLiveActivity = defaults.object(forKey: Keys.liveActivity) as? Bool ?? true
+        hidesFromScreenSharing = defaults.bool(forKey: Keys.hidesFromScreenSharing)
         appearance = NotchAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .liquidGlass
         meltPalette = MeltPalette(rawValue: defaults.string(forKey: Keys.meltPalette) ?? "") ?? .molten
         launchAtLogin = LoginItem.isEnabled

@@ -309,6 +309,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menu.addItem(.separator())
+        let hide = NSMenuItem(title: "Hide from Screen Sharing", action: #selector(toggleScreenSharing), keyEquivalent: "")
+        hide.target = self
+        menu.addItem(hide)
+        menu.addItem(.separator())
         let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
@@ -339,6 +343,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updates.checkForUpdates()
     }
 
+    @objc private func toggleScreenSharing() {
+        model.hidesFromScreenSharing.toggle()
+    }
+
     @objc private func openSettingsFromMenu() {
         showSettings()
     }
@@ -366,7 +374,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension AppDelegate: NSMenuItemValidation {
     /// "Check for Updates…" is disabled while a check is running, and in builds without an update feed.
     /// "Update Available…" stays enabled: it brings the update Sparkle already found to the front.
+    /// "Hide from Screen Sharing" gets its checkmark here, each time the menu opens.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(toggleScreenSharing) {
+            menuItem.state = model.hidesFromScreenSharing ? .on : .off
+            return true
+        }
         guard menuItem.action == #selector(checkForUpdatesFromMenu) else { return true }
         return updates.canCheckForUpdates || updates.hasPendingUpdate
     }

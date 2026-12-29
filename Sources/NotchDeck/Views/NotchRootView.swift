@@ -423,6 +423,7 @@ struct SettingsMenu: View {
             Divider()
             Toggle("Open on hover", isOn: $model.openOnHover)
             Toggle("Live activities in the notch", isOn: $model.showLiveActivity)
+            Toggle("Hide from screen sharing", isOn: $model.hidesFromScreenSharing)
             Toggle("Launch at login", isOn: $model.launchAtLogin)
             Divider()
             Text("Toggle notch: ⌃⌥N")

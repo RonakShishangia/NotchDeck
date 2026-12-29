@@ -41,6 +41,8 @@ final class NotchWindowController {
         panel.contentView = host
 
         positionWindow()
+        // Before the panel first appears, so a hidden notch never flashes up in a recording.
+        panel.isHiddenFromCapture = model.hidesFromScreenSharing
         panel.orderFrontRegardless()
         bind()
         installMonitors()
@@ -158,6 +160,12 @@ final class NotchWindowController {
             .removeDuplicates()
             .sink { [weak self] editing in
                 MainActor.assumeIsolated { if editing { self?.takeKeyboard() } }
+            }
+            .store(in: &cancellables)
+        model.$hidesFromScreenSharing
+            .removeDuplicates()
+            .sink { [weak self] hidden in
+                MainActor.assumeIsolated { self?.panel.isHiddenFromCapture = hidden }
             }
             .store(in: &cancellables)
         model.$isExpanded

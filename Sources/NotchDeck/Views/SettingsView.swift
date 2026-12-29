@@ -39,6 +39,14 @@ private struct GeneralSettings: View {
                 Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
             }
             Section {
+                Toggle("Hide the notch from screen sharing", isOn: $model.hidesFromScreenSharing)
+                Text(
+                    "You still see the notch, but it's left out of screen sharing, recordings and screenshots. Menus and this window can still be seen. You can also switch this from the menu bar icon."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Section {
                 Toggle("Keep clipboard history", isOn: $clipboard.isEnabled)
                 Text(
                     "The last 30 things you copy, including up to 10 images, kept in memory only. Items password managers mark as concealed are skipped."
