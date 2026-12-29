@@ -9,6 +9,9 @@
     <!-- Mirror tab: live camera preview. -->
     <key>com.apple.security.device.camera</key>
     <true/>
+    <!-- Teleprompter that follows your voice, only if turned on in Settings. Speech is recognised on this Mac. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
     <!-- Upcoming meetings: reading events, only if turned on in Settings. -->
     <key>com.apple.security.personal-information.calendars</key>
     <true/>

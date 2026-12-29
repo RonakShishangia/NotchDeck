@@ -41,6 +41,14 @@ private struct GeneralSettings: View {
                 Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
             }
             Section {
+                Toggle(isOn: $model.showsOnEveryDisplay) {
+                    Text("Show the notch on every display")
+                    Text(
+                        "Point at the notch on any display to open it there. Off keeps it to one: the display with a camera notch, or your main one."
+                    )
+                }
+            }
+            Section {
                 Toggle("Hide the notch from screen sharing", isOn: $model.hidesFromScreenSharing)
                 Text(
                     "You still see the notch, but macOS is asked to leave it out of screen sharing, recordings and screenshots. Whether it does depends on your macOS version and the app you share with, so check with a test call first. Menus and this window can still be seen, and the notch's tooltips are turned off."
@@ -128,6 +136,7 @@ private struct TabSettings: View {
                         .disabled(model.tabLayout.isStandard)
                 }
             }
+            HomeTilesSection()
         }
         .formStyle(.grouped)
     }
@@ -151,8 +160,59 @@ private struct TabSettings: View {
     }
 }
 
+/// Which tiles Home shows, and in what order.
+private struct HomeTilesSection: View {
+    @EnvironmentObject var home: HomeStore
+    @EnvironmentObject var desk: DeskStore
+
+    var body: some View {
+        Section {
+            Toggle("Choose Home's tiles", isOn: $home.isCustom)
+            if home.isCustom {
+                ForEach(home.order) { widget in
+                    let isAvailable = widget.tool.map(desk.enabled.contains) ?? true
+                    HStack(spacing: 10) {
+                        Toggle(isOn: Binding(get: { isAvailable && home.shown.contains(widget) }, set: { home.set(widget, shown: $0) })) {
+                            Label(widget.title, systemImage: widget.symbol)
+                            if !isAvailable { Text("Turn it on in Extras first") }
+                        }
+                        .toggleStyle(.checkbox)
+                        .disabled(!isAvailable || (!home.shown.contains(widget) && home.isFull(tools: desk.enabled)))
+                        Spacer()
+                        move(widget, by: -1, symbol: "chevron.up", label: "Move \(widget.title) earlier")
+                        move(widget, by: 1, symbol: "chevron.down", label: "Move \(widget.title) later")
+                    }
+                }
+            }
+        } header: {
+            Text("Home")
+        } footer: {
+            if home.isCustom {
+                Text("Six tiles fit, or Now playing and four others.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func move(_ widget: HomeWidget, by offset: Int, symbol: String, label: String) -> some View {
+        Button {
+            home.move(widget, by: offset)
+        } label: {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!home.canMove(widget, by: offset))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
 private struct ExtraSettings: View {
     @EnvironmentObject var desk: DeskStore
+    @EnvironmentObject var downloads: DownloadMonitor
+    @EnvironmentObject var pockets: PocketController
     @EnvironmentObject var shelf: ShelfStore
 
     var body: some View {
@@ -175,7 +235,26 @@ private struct ExtraSettings: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-            Section("Shelf") {
+            Section("Teleprompter") {
+                Toggle(isOn: $desk.followsVoice) {
+                    Text("Follow my voice")
+                    Text(
+                        "The script moves as you speak it. Your voice is recognised on this Mac and never recorded or sent. macOS asks for the microphone and speech recognition."
+                    )
+                }
+                .disabled(!desk.enabled.contains(.teleprompter))
+            }
+            Section("Files") {
+                Toggle(isOn: $downloads.isEnabled) {
+                    Text("Show downloads in the notch")
+                    Text(
+                        "Follows downloads to your Downloads folder in Safari, Chrome and other browsers that report their progress to macOS."
+                    )
+                }
+                Toggle(isOn: $pockets.isEnabled) {
+                    Text("Shake a file to open a pocket")
+                    Text("Shake a file from side to side while dragging it, and a small floating window opens to hold it for now.")
+                }
                 Toggle(isOn: $shelf.downloadsLinks) {
                     Text("Download copied links")
                     Text(
@@ -199,6 +278,8 @@ private struct ExtraSettings: View {
         case .todo: "A short list you tick off."
         case .countdown: "Days left until dates you choose."
         case .teleprompter: "Scrolls your script right below the camera, so you look at it while you read."
+        case .shell:
+            "Runs a command you type and shows its output, with a Stop button. Commands run as you, with the same access NotchDeck has."
         case .typewriter: "A sheet of paper with the sound of keys. You can turn the sound off."
         }
     }
@@ -429,6 +510,8 @@ private struct PermissionSettings: View {
     @State private var screenRecording = Permissions.screenRecording
     @State private var calendars = Permissions.calendars
     @State private var bluetooth = Permissions.bluetooth
+    @State private var microphone = Permissions.microphone
+    @State private var speech = Permissions.speech
 
     var body: some View {
         Form {
@@ -439,6 +522,11 @@ private struct PermissionSettings: View {
                     pane: .screenRecording)
                 PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
                 PermissionRow(title: "Bluetooth", detail: "Device pop-ups, if you turn them on", state: bluetooth, pane: .bluetooth)
+                PermissionRow(
+                    title: "Microphone", detail: "Teleprompter that follows your voice, if you turn it on", state: microphone,
+                    pane: .microphone)
+                PermissionRow(
+                    title: "Speech Recognition", detail: "Same teleprompter, only on this Mac", state: speech, pane: .speechRecognition)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -467,6 +555,8 @@ private struct PermissionSettings: View {
         screenRecording = Permissions.screenRecording
         calendars = Permissions.calendars
         bluetooth = Permissions.bluetooth
+        microphone = Permissions.microphone
+        speech = Permissions.speech
     }
 }
 

@@ -1,16 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    var body: some View {
-        HStack(spacing: 10) {
-            NowPlayingCard()
-            VStack(spacing: 10) {
-                ClockCard()
-                StatusCard()
-            }
-            .frame(width: 184)
-        }
-    }
+    var body: some View { WidgetHome() }
 }
 
 struct NowPlayingCard: View {

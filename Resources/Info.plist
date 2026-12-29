@@ -54,6 +54,10 @@
     <string>NotchDeck saves a converted image next to the original, which is in your Documents folder.</string>
     <key>NSDownloadsFolderUsageDescription</key>
     <string>NotchDeck saves a converted image next to the original in your Downloads folder, and files from links you choose to download.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>NotchDeck listens only while the teleprompter plays, so the script can follow your voice. Sound is never recorded or sent.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>NotchDeck recognises your speech on this Mac so the teleprompter can keep to your pace. Nothing is sent to Apple or anyone else.</string>
     <key>NSCameraUsageDescription</key>
     <string>NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.</string>
     <!--

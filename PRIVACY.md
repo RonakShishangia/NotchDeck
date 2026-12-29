@@ -20,6 +20,10 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded. Converting an image, when you choose to, saves a new file next to the original |
 | Files from links | Only if you turn on **Download copied links** in Settings › Extras, and only when you click Paste link | The link you copied is read from the clipboard and downloaded to your Downloads folder. The link itself is kept only in macOS's own record of downloaded files |
 | Desk (notes, to-do, countdown dates, teleprompter script and typewriter page) | Only if you turn on a Desk tool in Settings › Extras | Saved on this Mac in `~/Library/Application Support/NotchDeck/Desk`, readable only by your account. Kept if you turn a tool off; delete that folder to remove it. Never sent anywhere |
+| Your voice | Only if you turn on **Follow my voice** in Settings › Extras, and only while the teleprompter plays | Turned into words on this Mac and compared with your script. The sound and the words are never recorded, stored or sent. If your language can't be recognised on this Mac, it doesn't start. macOS shows its microphone indicator |
+| Downloads (file name and progress) | Only if you turn on **Show downloads in the notch** in Settings › Extras | macOS reports the progress of files arriving in your Downloads folder. NotchDeck doesn't read the files or learn where they come from. Not stored |
+| Files in a pocket | Only if you turn on pockets in Settings › Extras | Only their locations are kept, in memory, until you close the pocket |
+| Shell commands and their output | Only if you turn on Shell in Settings › Extras | Run on this Mac, as you, when you press Return. Kept in memory until the next command, and never stored or sent by NotchDeck. What a command itself does is up to the command |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |
 | CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |
@@ -44,11 +48,11 @@ GitHub hosts the feed and the downloads, so GitHub sees your IP address for thos
 
 ## Permissions
 
-macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). It may also ask before NotchDeck saves a file to your Desktop, Documents or Downloads folder. You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
+macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), listens to the microphone and recognises speech (only if the teleprompter follows your voice), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). It may also ask before NotchDeck saves a file to your Desktop, Documents or Downloads folder. You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
 
 The app's privacy manifest (`Resources/PrivacyInfo.xcprivacy`) declares no tracking and no collected data. It lists the required-reason APIs:
 
-- **NotchDeck:** app preferences (UserDefaults, reason CA92.1).
+- **NotchDeck:** app preferences (UserDefaults, reason CA92.1), and elapsed time (35F9.1) to notice a file being shaken.
 - **Sparkle,** which ships no manifest of its own:
   - elapsed time (35F9.1);
   - whether the app's volume is writable (E174.1);

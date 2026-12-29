@@ -2,7 +2,7 @@ import Foundation
 
 /// The optional tools on the Desk tab. Each has its own switch in Settings › Extras, and all start off.
 enum DeskTool: String, CaseIterable, Identifiable {
-    case notes, todo, countdown, teleprompter, typewriter
+    case notes, todo, countdown, teleprompter, typewriter, shell
 
     var id: String { rawValue }
 
@@ -13,6 +13,7 @@ enum DeskTool: String, CaseIterable, Identifiable {
         case .countdown: "Countdown"
         case .teleprompter: "Teleprompter"
         case .typewriter: "Typewriter"
+        case .shell: "Shell"
         }
     }
 
@@ -23,6 +24,7 @@ enum DeskTool: String, CaseIterable, Identifiable {
         case .countdown: "calendar"
         case .teleprompter: "text.alignleft"
         case .typewriter: "keyboard"
+        case .shell: "terminal"
         }
     }
 }
@@ -188,6 +190,10 @@ final class DeskStore: ObservableObject {
     @Published var prompter: Prompter {
         didSet { if prompter.speed != oldValue.speed { defaults.set(prompter.speed, forKey: "prompterSpeed") } }
     }
+    /// The teleprompter listens and keeps to your pace. Off until you turn it on.
+    @Published var followsVoice: Bool {
+        didSet { defaults.set(followsVoice, forKey: "prompterFollowsVoice") }
+    }
     @Published var typewriterSounds: Bool {
         didSet { defaults.set(typewriterSounds, forKey: "typewriterSounds") }
     }
@@ -202,6 +208,7 @@ final class DeskStore: ObservableObject {
         enabled = Set((defaults.stringArray(forKey: "deskTools") ?? []).compactMap(DeskTool.init(rawValue:)))
         selected = DeskTool(rawValue: defaults.string(forKey: "deskTool") ?? "") ?? .notes
         prompter = Prompter(speed: defaults.object(forKey: "prompterSpeed") as? Double ?? 30)
+        followsVoice = defaults.bool(forKey: "prompterFollowsVoice")
         typewriterSounds = defaults.object(forKey: "typewriterSounds") as? Bool ?? true
         do {
             content = try file?.load() ?? DeskContent()

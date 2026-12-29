@@ -30,6 +30,7 @@ struct DeskView: View {
             case .countdown: CountdownTool()
             case .teleprompter: TeleprompterTool()
             case .typewriter: TypewriterTool()
+            case .shell: ShellTool()
             case nil: EmptyView()
             }
         }
@@ -107,6 +108,84 @@ private struct NotesTool: View {
 
     var body: some View {
         DeskEditor(text: $desk.content.notes, placeholder: "Click to write a note")
+    }
+}
+
+// MARK: - Shell
+
+private struct ShellTool: View {
+    @EnvironmentObject var shell: ShellRunner
+    @EnvironmentObject var model: NotchModel
+    @State private var isTyping = false
+    @State private var draft = ""
+
+    private var status: String {
+        switch shell.state {
+        case .idle: "Runs in your home folder"
+        case .running: "Running"
+        case .finished(0): "Done"
+        case .finished(let code): "Ended with code \(code)"
+        case .stopped: "Stopped"
+        case .failed(let reason): reason
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                if isTyping {
+                    DeskField(placeholder: "Type a command and press Return", text: $draft) {
+                        guard !shell.isRunning else { return }
+                        shell.run(draft)
+                    }
+                } else {
+                    Button {
+                        isTyping = true
+                        model.isEditingText = true
+                    } label: {
+                        Text(shell.command.isEmpty ? "Click to type a command" : shell.command)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(shell.command.isEmpty ? Theme.tertiary : Color.white)
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                            .background(Capsule().fill(Color.white.opacity(0.1)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                if shell.isRunning {
+                    PillButton(title: "Stop", symbol: "stop.fill") { shell.stop() }
+                } else if shell.state != .idle {
+                    PillButton(title: "Clear", symbol: "trash") { shell.clear() }
+                }
+            }
+            .frame(height: 24)
+
+            ScrollViewReader { reader in
+                AdaptiveScroll(axis: .vertical) {
+                    Text(shell.output.wasCut ? "Earlier output was dropped.\n" + shell.output.text : shell.output.text)
+                        .font(.system(size: 11, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    Color.clear.frame(height: 1).id("end")
+                }
+                .onChange(of: shell.output) { _, _ in reader.scrollTo("end", anchor: .bottom) }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.45)))
+            .overlay(alignment: .bottomTrailing) {
+                Text(status)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .padding(8)
+            }
+        }
+        .onChange(of: model.isEditingText) { _, editing in if !editing { isTyping = false } }
     }
 }
 
@@ -369,7 +448,13 @@ private struct TeleprompterTool: View {
     @EnvironmentObject var desk: DeskStore
     @EnvironmentObject var model: NotchModel
     @State private var isWriting = false
+    @EnvironmentObject var voice: VoiceListener
     @State private var textHeight: CGFloat = 0
+    @State private var textWidth: CGFloat = 0
+    @State private var follower = ScriptFollower(script: "")
+    @State private var voiceOffset: CGFloat = 0
+    /// Playing by voice, whether or not it's heard anything yet.
+    @State private var isFollowing = false
     /// Whether the notch was already pinned before playing kept it open.
     @State private var wasPinned: Bool?
 
@@ -389,12 +474,14 @@ private struct TeleprompterTool: View {
                 controls
             }
             .onDisappear(perform: pause)
+            .onChange(of: voice.isListening) { _, listening in if !listening, isFollowing { pause() } }
+            .onChange(of: desk.followsVoice) { _, _ in finish() }
         }
     }
 
     private var script: some View {
         TimelineView(.animation(minimumInterval: nil, paused: !desk.prompter.isPlaying)) { context in
-            let offset = min(desk.prompter.offset(at: context.date), textHeight)
+            let offset = desk.followsVoice ? voiceOffset : min(desk.prompter.offset(at: context.date), textHeight)
             Color.clear
                 .overlay(alignment: .top) {
                     Text(desk.content.script)
@@ -405,14 +492,23 @@ private struct TeleprompterTool: View {
                         .frame(maxWidth: .infinity)
                         .background(
                             GeometryReader { geometry in
-                                Color.clear.onChange(of: geometry.size.height, initial: true) { _, height in textHeight = height }
+                                Color.clear.onChange(of: geometry.size, initial: true) { _, size in
+                                    textHeight = size.height
+                                    textWidth = size.width
+                                }
                             }
                         )
                         .offset(y: 26 - offset)
+                        .animation(desk.followsVoice ? .easeOut(duration: 0.6) : nil, value: voiceOffset)
                 }
                 .clipped()
                 .mask(LinearGradient(colors: [.white, .white, .clear], startPoint: .top, endPoint: .bottom))
-                .onChange(of: textHeight > 0 && offset >= textHeight) { _, finished in if finished { finish() } }
+                .onChange(of: textHeight > 0 && offset >= textHeight) { _, finished in if finished, !desk.followsVoice { finish() } }
+                .overlay(alignment: .bottom) {
+                    if let problem = voice.problem, desk.followsVoice {
+                        Text(problem.message).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.failure)
+                    }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -420,21 +516,29 @@ private struct TeleprompterTool: View {
     private var controls: some View {
         VStack(spacing: 7) {
             IconButton(
-                symbol: desk.prompter.isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 36, filled: true,
-                help: desk.prompter.isPlaying ? "Pause" : "Start scrolling"
+                symbol: isPlaying ? "pause.fill" : desk.followsVoice ? "mic.fill" : "play.fill", size: 13, diameter: 36, filled: true,
+                help: isPlaying ? "Pause" : desk.followsVoice ? "Start and follow my voice" : "Start scrolling"
             ) {
-                desk.prompter.isPlaying ? pause() : play()
+                isPlaying ? pause() : play()
             }
-            HStack(spacing: 6) {
-                IconButton(symbol: "minus", help: "Slower") { desk.prompter.changeSpeed(by: -Prompter.step, at: Date()) }
-                    .disabled(desk.prompter.speed <= Prompter.speeds.lowerBound)
-                IconButton(symbol: "plus", help: "Faster") { desk.prompter.changeSpeed(by: Prompter.step, at: Date()) }
-                    .disabled(desk.prompter.speed >= Prompter.speeds.upperBound)
+            if desk.followsVoice {
+                Text(isFollowing ? "Listening" : "Follows\nyour voice")
+                    .font(.system(size: 10, weight: .medium))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(isFollowing ? Theme.accent : Theme.secondary)
+                    .frame(height: 47)
+            } else {
+                HStack(spacing: 6) {
+                    IconButton(symbol: "minus", help: "Slower") { desk.prompter.changeSpeed(by: -Prompter.step, at: Date()) }
+                        .disabled(desk.prompter.speed <= Prompter.speeds.lowerBound)
+                    IconButton(symbol: "plus", help: "Faster") { desk.prompter.changeSpeed(by: Prompter.step, at: Date()) }
+                        .disabled(desk.prompter.speed >= Prompter.speeds.upperBound)
+                }
+                Text("Speed \(Int(desk.prompter.speed / Prompter.step))")
+                    .font(.system(size: 10, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.secondary)
             }
-            Text("Speed \(Int(desk.prompter.speed / Prompter.step))")
-                .font(.system(size: 10, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(Theme.secondary)
             HStack(spacing: 6) {
                 IconButton(symbol: "arrow.counterclockwise", help: "Back to the start") { finish() }
                 IconButton(symbol: "pencil", help: "Edit the script") {
@@ -446,15 +550,38 @@ private struct TeleprompterTool: View {
         .frame(width: 70)
     }
 
+    private var isPlaying: Bool { isFollowing || desk.prompter.isPlaying }
+
     /// Reading keeps the notch open, even with the pointer elsewhere.
     private func play() {
         wasPinned = model.isPinned
         model.isPinned = true
-        desk.prompter.play(at: Date())
+        guard desk.followsVoice else { return desk.prompter.play(at: Date()) }
+        if follower.words.isEmpty || follower.isFinished {
+            follower = ScriptFollower(script: desk.content.script)
+            voiceOffset = 0
+        }
+        isFollowing = true
+        voice.onWords = { follow($0) }
+        voice.start()
+    }
+
+    /// Keeps the line being read at the top, right below the camera.
+    private func follow(_ transcript: String) {
+        guard isFollowing, follower.hear(transcript) else { return }
+        if follower.isFinished { return finish() }
+        guard let location = follower.location else { return }
+        voiceOffset =
+            textHeight
+            * ScriptLayout.share(
+                at: location, in: desk.content.script, width: textWidth, font: .systemFont(ofSize: 21, weight: .semibold), lineSpacing: 5)
     }
 
     private func pause() {
-        guard desk.prompter.isPlaying else { return }
+        guard isPlaying else { return }
+        isFollowing = false
+        voice.stop()
+        voice.onWords = nil
         desk.prompter.pause(at: Date())
         if let wasPinned { model.isPinned = wasPinned }
         wasPinned = nil
@@ -463,11 +590,13 @@ private struct TeleprompterTool: View {
     private func finish() {
         pause()
         desk.prompter.restart()
+        follower = ScriptFollower(script: "")
+        voiceOffset = 0
     }
 
     private func stopWriting() {
         model.isEditingText = false
         isWriting = false
-        desk.prompter.restart()
+        finish()
     }
 }

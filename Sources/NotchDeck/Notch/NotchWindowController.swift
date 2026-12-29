@@ -19,6 +19,13 @@ final class NotchWindowController {
     private var cancellables = Set<AnyCancellable>()
     private var screenObserver: NSObjectProtocol?
 
+    private var hostID: CGDirectDisplayID?
+    private var copies: [CGDirectDisplayID: (panel: NotchPanel, notch: DisplayNotch)] = [:]
+    private let copyView: (CGSize) -> AnyView
+    private var shake = ShakeDetector()
+    /// Called with the pointer's place when a dragged file is shaken.
+    var onShake: ((NSPoint) -> Void)?
+
     private var notchCenterX: CGFloat = 0
     private var screenTop: CGFloat = 0
 
@@ -28,7 +35,8 @@ final class NotchWindowController {
     /// Drags that start inside the notch (a Shelf tile being dragged out) don't show the drop zones.
     private var dragStartedInsideNotch = false
 
-    init<Content: View>(model: NotchModel, pointer: PointerTracker, rootView: Content) {
+    init<Content: View>(model: NotchModel, pointer: PointerTracker, rootView: Content, copyView: @escaping (CGSize) -> AnyView) {
+        self.copyView = copyView
         self.model = model
         self.pointer = pointer
         self.panel = NotchPanel(size: windowSize)
@@ -121,35 +129,65 @@ final class NotchWindowController {
             model.isPinned = false
             collapse()
         } else {
+            // The keyboard opens the notch on the display you're pointing at.
+            if model.showsOnEveryDisplay, let id = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })?.displayID {
+                hostID = id
+                positionWindow()
+            }
             expand(manual: true, takesKeys: true)
         }
     }
 
     // MARK: - Layout
 
+    /// The display the working notch is on. With a notch on every display it moves to the one you point at; the
+    /// others show a copy of the closed notch.
+    private var hostScreen: NSScreen? {
+        guard model.showsOnEveryDisplay, let hostID else { return NSScreen.notchHost }
+        return NSScreen.screens.first { $0.displayID == hostID } ?? NSScreen.notchHost
+    }
+
     func positionWindow() {
-        guard let screen = NSScreen.notchHost else { return }
-        let frame = screen.frame
-        let hasNotch = screen.safeAreaInsets.top > 0
+        guard let screen = hostScreen else { return }
+        let notch = DisplayNotch(screen)
+        notchCenterX = notch.centerX
+        screenTop = notch.top
+        model.hasPhysicalNotch = notch.hasHousing
+        model.notchSize = notch.size
+        panel.setFrame(notch.windowFrame(size: windowSize), display: true)
+        updateCopies(host: screen)
+    }
 
-        var notchWidth: CGFloat = 190
-        var notchHeight: CGFloat = min(max(frame.maxY - screen.visibleFrame.maxY, 24), 34)
-        var centerX = frame.midX
-
-        if hasNotch, let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
-            notchWidth = frame.width - left.width - right.width
-            notchHeight = screen.safeAreaInsets.top
-            centerX = frame.minX + left.width + notchWidth / 2
+    private func updateCopies(host: NSScreen) {
+        let others = model.showsOnEveryDisplay ? NSScreen.screens.filter { $0 != host && $0.displayID != nil } : []
+        let wanted = Dictionary(others.map { ($0.displayID!, DisplayNotch($0)) }) { first, _ in first }
+        for (id, copy) in copies where wanted[id] != copy.notch {
+            copy.panel.orderOut(nil)
+            copy.panel.contentView = nil
+            copies[id] = nil
         }
+        for (id, notch) in wanted where copies[id] == nil {
+            let panel = NotchPanel(size: windowSize)
+            let view = NotchHostingView(rootView: copyView(notch.size))
+            view.sizingOptions = []
+            view.safeAreaRegions = []
+            panel.contentView = view
+            panel.setFrame(notch.windowFrame(size: windowSize), display: true)
+            panel.isHiddenFromCapture = model.hidesFromScreenSharing
+            panel.orderFrontRegardless()
+            copies[id] = (panel, notch)
+        }
+    }
 
-        notchCenterX = centerX
-        screenTop = frame.maxY
-        model.hasPhysicalNotch = hasNotch
-        // +12 for the 6pt concave "ears" on each side.
-        model.notchSize = CGSize(width: notchWidth.rounded() + 12, height: notchHeight)
-
-        let origin = NSPoint(x: (centerX - windowSize.width / 2).rounded(), y: frame.maxY - windowSize.height)
-        panel.setFrame(NSRect(origin: origin, size: windowSize), display: true)
+    /// Brings the working notch to the display whose copy is under the pointer.
+    private func moveHost(to location: NSPoint) {
+        guard model.showsOnEveryDisplay, !model.isExpanded else { return }
+        for (id, copy) in copies
+        where copy.notch.hoverZone(closed: model.collapsedSize(notch: copy.notch.size, showsPeek: true)).contains(location) {
+            hostID = id
+            positionWindow()
+            return
+        }
     }
 
     // MARK: - Mouse tracking
@@ -167,8 +205,18 @@ final class NotchWindowController {
         model.$hidesFromScreenSharing
             .removeDuplicates()
             .sink { [weak self] hidden in
-                MainActor.assumeIsolated { self?.panel.isHiddenFromCapture = hidden }
+                MainActor.assumeIsolated {
+                    self?.panel.isHiddenFromCapture = hidden
+                    self?.copies.values.forEach { $0.panel.isHiddenFromCapture = hidden }
+                }
             }
+            .store(in: &cancellables)
+        model.$showsOnEveryDisplay
+            .removeDuplicates()
+            .dropFirst()
+            // `$` fires before the value changes.
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.positionWindow() } }
             .store(in: &cancellables)
         model.$isExpanded
             .sink { [weak self] expanded in
@@ -226,7 +274,8 @@ final class NotchWindowController {
             matching: [.leftMouseDown],
             handler: { [weak self] event in
                 MainActor.assumeIsolated {
-                    self?.resetDragBaseline(insideNotch: true)
+                    // A file dragged out of a pocket or another NotchDeck window can still go to the notch.
+                    self?.resetDragBaseline(insideNotch: event.window === self?.panel)
                     self?.startDragWatch()
                 }
                 return event
@@ -241,7 +290,8 @@ final class NotchWindowController {
     /// the event monitors alone drive the notch, so it costs nothing at idle.
     private func startDragWatch() {
         guard safetyTimer == nil else { return }
-        let timer = Timer(timeInterval: 0.12, repeats: true) { [weak self] _ in
+        // Often enough to see a shake; it runs only while the button is down.
+        let timer = Timer(timeInterval: onShake == nil ? 0.12 : 0.03, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.evaluateMouse()
@@ -251,7 +301,7 @@ final class NotchWindowController {
                 }
             }
         }
-        timer.tolerance = 0.03
+        timer.tolerance = onShake == nil ? 0.03 : 0.005
         RunLoop.main.add(timer, forMode: .common)
         safetyTimer = timer
     }
@@ -294,6 +344,13 @@ final class NotchWindowController {
         let location = NSEvent.mouseLocation
         let isDragging = detectFileDrag()
         if model.isFileDragActive != isDragging { model.isFileDragActive = isDragging }
+        moveHost(to: location)
+
+        if !isDragging {
+            shake.reset()
+        } else if !model.isExpanded, shake.update(x: location.x, at: ProcessInfo.processInfo.systemUptime) {
+            onShake?(location)
+        }
 
         // Feed the glass light: pointer position in panel coordinates (top-left origin).
         if model.isExpanded {

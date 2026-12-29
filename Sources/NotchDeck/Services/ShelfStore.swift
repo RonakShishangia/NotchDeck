@@ -16,6 +16,9 @@ final class ShelfStore: ObservableObject {
     }
     @Published private(set) var isDownloading = false
     var onDownloadFailed: ((Error) -> Void)?
+    /// The progress of a link download, and a call when it's over either way.
+    var onDownloadStarted: ((Progress, String) -> Void)?
+    var onDownloadEnded: (() -> Void)?
     private var download: Task<Void, Never>?
     private let key = "shelfItems"
 
@@ -70,15 +73,19 @@ final class ShelfStore: ObservableObject {
         }
         guard let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
         isDownloading = true
+        let started: @Sendable (Progress) -> Void = { [weak self] progress in
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.onDownloadStarted?(progress, link.lastPathComponent) } }
+        }
         download = Task {
             do {
-                let file = try await LinkDownload.fetch(link, into: folder)
+                let file = try await LinkDownload.fetch(link, into: folder, onStart: started)
                 add([file])
             } catch {
                 if !Task.isCancelled { onDownloadFailed?(error) }
             }
             isDownloading = false
             download = nil
+            onDownloadEnded?()
         }
     }
 

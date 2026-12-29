@@ -5,13 +5,19 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Choose Home's tiles** (off by default, Settings › Tabs): now playing, clock, battery and timer, system, to-do, countdown, notes and Shelf, in the order you like. Six fit, or Now playing and four others.
+- **Downloads in the notch** (off by default, Settings › Extras): the closed notch shows how far along downloads to your Downloads folder are, and a pop-up says when one is done, with a button to show the file. It works with browsers that report their progress to macOS, and with Paste link.
+- **File pockets** (off by default, Settings › Extras): shake a file from side to side while dragging it, and a small floating window opens to hold it. Drag files out again, or send them all to the Shelf or AirDrop. Up to five can be open.
+- **Shell** in Desk (off by default): type a command, watch its output and stop it. It runs in your login shell and home folder, one at a time. Commands that ask for typed input aren't supported.
+- **Teleprompter that follows your voice** (off by default, Settings › Extras): the script moves as you speak, and copes with skipped lines and slips. Speech is recognised on this Mac only; if your language needs Apple's servers, it won't start.
+- **The notch on every display** (off by default, Settings › General): point at the notch on any display to open it there.
 - **Accent colours** (Settings › Appearance): six presets, your Mac's own accent, or a custom colour. A dark colour is lightened just enough to stay readable.
 - **Colour glow** (off by default): a soft light around the notch, in the colour of the album art or whatever is showing.
 - **Atmospheres** (off by default): aurora, rain, snow or fireflies behind the open notch. They stand still with Reduce Motion or in Low Power Mode.
 - **Party Mode** (off by default): a button on Home that fills the screen with the album art and its colours, moving slowly and never flashing. Esc, a click or switching apps closes it.
 - **Standby** (off by default): after 1 to 10 minutes away, the closed notch shows the time, date and battery until you're back. It never covers a full-screen app or keeps the display awake.
 - **Volume and brightness in the notch** (off by default, Settings › Alerts). macOS still shows its own display as well. Brightness works on a MacBook's own display.
-- **Desk tab** (off by default, Settings › Extras). Turn on any of its five tools and the tab appears:
+- **Desk tab** (off by default, Settings › Extras). Turn on any of its six tools and the tab appears:
   - **Notes:** a page for quick notes.
   - **To-do:** a list of up to 100 things to tick off.
   - **Countdown:** the days left until up to eight dates.
