@@ -50,9 +50,9 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - Release notes written for users come from `release-notes/<tag>.md`, with the CHANGELOG as the fallback.
   - Release branches: each version line ships from `release/<major>.<minor>`, starting with `release/1.0`. The workflow refuses a tag that isn't on its release branch, and a build that isn't newer than every build in the appcast. CI also runs on release branches.
 - **Launch page** at https://ronakshishangia.github.io/NotchDeck/:
-  - The hero notch melts open like the app.
-  - The tabs are shown with the app's own renders.
-  - Redesigned with a dusk atmosphere and molten light. The navigation is shaped like the closed notch and drops in as you scroll. Liquid Glass panels hold the tabs and privacy facts, and the closed-notch moments are cropped to the notch so they read at full size. The type is the system font, with no web fonts to download.
+  - The page is a Mac's screen that goes from morning to night as you scroll. The notch at the top is a working model of the app's: hover or click to open it, switch tabs and try its buttons.
+  - Each part of the day shows one job: a meeting, a Claude Code request, the Shelf, Focus, music and charging.
+  - It uses fonts already on your Mac, with no web fonts to download, and respects Reduce Motion.
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed
