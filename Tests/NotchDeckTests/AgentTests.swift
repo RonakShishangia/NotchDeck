@@ -269,8 +269,18 @@ struct AgentServerTests {
         }
     }
 
-    /// Short, because a socket's path can't be longer than 103 bytes.
-    private func withServer(verify: @escaping @Sendable (Int32) -> Bool = { _ in true }, _ body: (URL, Inbox) throws -> Void) throws {
+    /// Runs `body` on a thread of its own. It blocks while it waits, and on a Mac with few cores, blocked tests
+    /// would use up the threads that the server needs to answer them.
+    private func withServer(
+        verify: @escaping @Sendable (Int32) -> Bool = { _ in true }, _ body: @escaping @Sendable (URL, Inbox) throws -> Void
+    ) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            Thread.detachNewThread { done.resume(with: Result { try Self.serve(verify: verify, body) }) }
+        }
+    }
+
+    /// The folder's name is short, because a socket's path can't be longer than 103 bytes.
+    private static func serve(verify: @escaping @Sendable (Int32) -> Bool, _ body: (URL, Inbox) throws -> Void) throws {
         let folder = URL(filePath: "/tmp/nd-\(UUID().uuidString.prefix(8))")
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "hook.sock")
@@ -289,8 +299,8 @@ struct AgentServerTests {
     private let request = AgentMessage(
         event: .permission, session: "s", project: "p", request: .init(tool: "Bash", folder: "/", input: "{}"))
 
-    @Test func anAnswerReachesTheHook() throws {
-        try withServer { url, inbox in
+    @Test func anAnswerReachesTheHook() async throws {
+        try await withServer { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             #expect(AgentSocket.writeLine(request, to: client))
@@ -303,8 +313,8 @@ struct AgentServerTests {
         }
     }
 
-    @Test func aHookThatLeavesWithdrawsItsRequest() throws {
-        try withServer { url, inbox in
+    @Test func aHookThatLeavesWithdrawsItsRequest() async throws {
+        try await withServer { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             AgentSocket.writeLine(request, to: client)
             #expect(inbox.received.wait(timeout: .now() + 2) == .success)
@@ -315,8 +325,8 @@ struct AgentServerTests {
         }
     }
 
-    @Test func aForgottenRequestHangsUp() throws {
-        try withServer { url, inbox in
+    @Test func aForgottenRequestHangsUp() async throws {
+        try await withServer { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             AgentSocket.writeLine(request, to: client)
@@ -328,15 +338,15 @@ struct AgentServerTests {
         }
     }
 
-    @Test func statusGetsNoReplyAndStrangersGetNothing() throws {
-        try withServer { url, inbox in
+    @Test func statusGetsNoReplyAndStrangersGetNothing() async throws {
+        try await withServer { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             AgentSocket.writeLine(AgentMessage(event: .working, session: "s", project: "p"), to: client)
             #expect(inbox.received.wait(timeout: .now() + 2) == .success)
             #expect(inbox.reply == nil)
         }
-        try withServer(verify: { _ in false }) { url, inbox in
+        try await withServer(verify: { _ in false }) { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             AgentSocket.writeLine(request, to: client)
@@ -345,8 +355,8 @@ struct AgentServerTests {
         }
     }
 
-    @Test func theSocketIsPrivate() throws {
-        try withServer { url, _ in
+    @Test func theSocketIsPrivate() async throws {
+        try await withServer { url, _ in
             let files = FileManager.default
             #expect(try files.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int == 0o600)
             #expect(try files.attributesOfItem(atPath: url.deletingLastPathComponent().path)[.posixPermissions] as? Int == 0o700)
