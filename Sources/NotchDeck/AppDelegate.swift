@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let fullScreen = FullScreenMonitor()
     let power = PowerMonitor()
     let calendar = CalendarService()
+    let bluetooth = BluetoothMonitor()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -64,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.media)
                     .environmentObject(self.power)
                     .environmentObject(self.calendar)
+                    .environmentObject(self.bluetooth)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -224,6 +226,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         power.onAlert = { [weak self] alert in self?.model.showPeek(alert.peek) }
         power.start()
+
+        bluetooth.onAlert = { [weak self] peek in self?.model.showPeek(peek) }
+        bluetooth.start()
 
         calendar.onHeadsUp = { [weak self] event in
             guard let self else { return }

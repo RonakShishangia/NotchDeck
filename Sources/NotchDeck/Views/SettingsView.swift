@@ -143,6 +143,8 @@ private struct AlertSettings: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var power: PowerMonitor
     @EnvironmentObject var calendar: CalendarService
+    @EnvironmentObject var bluetooth: BluetoothMonitor
+    @State private var bluetoothAccess = Permissions.bluetooth
 
     var body: some View {
         Form {
@@ -156,6 +158,23 @@ private struct AlertSettings: View {
             }
             Section("Battery") {
                 Toggle("Pop up when you plug in or the battery drops to \(PowerAlerts.lowPercent)%", isOn: $power.isEnabled)
+            }
+            Section("Bluetooth") {
+                Toggle("Pop up when a device connects or disconnects", isOn: $bluetooth.isEnabled)
+                Text(
+                    "Shows the names of paired devices, such as headphones. macOS asks for Bluetooth access. NotchDeck never scans for devices."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                if bluetooth.isEnabled && bluetoothAccess == .denied {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("NotchDeck isn't allowed to use Bluetooth.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Settings") { PrivacyPane.bluetooth.open() }
+                    }
+                }
             }
             Section("Meetings") {
                 Toggle("Show upcoming meetings", isOn: $calendar.isEnabled)
@@ -180,6 +199,7 @@ private struct AlertSettings: View {
         .formStyle(.grouped)
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             if calendar.isEnabled { calendar.refresh() }
+            bluetoothAccess = Permissions.bluetooth
         }
     }
 }
@@ -277,6 +297,7 @@ private struct PermissionSettings: View {
     @State private var systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
     @State private var screenRecording = Permissions.screenRecording
     @State private var calendars = Permissions.calendars
+    @State private var bluetooth = Permissions.bluetooth
 
     var body: some View {
         Form {
@@ -286,6 +307,7 @@ private struct PermissionSettings: View {
                     title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
                     pane: .screenRecording)
                 PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
+                PermissionRow(title: "Bluetooth", detail: "Device pop-ups, if you turn them on", state: bluetooth, pane: .bluetooth)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -311,6 +333,7 @@ private struct PermissionSettings: View {
         systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
         screenRecording = Permissions.screenRecording
         calendars = Permissions.calendars
+        bluetooth = Permissions.bluetooth
     }
 }
 
