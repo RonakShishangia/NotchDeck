@@ -7,6 +7,8 @@ struct SettingsView: View {
         TabView {
             GeneralSettings()
                 .tabItem { Label("General", systemImage: "gearshape") }
+            TabSettings()
+                .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
             MediaSettings()
                 .tabItem { Label("Media", systemImage: "play.rectangle") }
             AppearanceSettings()
@@ -16,7 +18,7 @@ struct SettingsView: View {
             AboutSettings()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 500, height: 420)
+        .frame(width: 540, height: 460)
     }
 }
 
@@ -53,6 +55,11 @@ private struct GeneralSettings: View {
                     Text(model.hotKeyAvailable ? "⌃⌥N" : "⌃⌥N is in use by another app")
                         .foregroundStyle(model.hotKeyAvailable ? .primary : .secondary)
                 }
+                LabeledContent("Switch tabs", value: "⌘1 – ⌘\(model.tabLayout.visible.count)")
+                LabeledContent("Close the notch", value: "Esc")
+                Text("⌘ number and Esc work after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Check for updates automatically", isOn: $updates.automaticallyChecksForUpdates)
@@ -76,6 +83,57 @@ private struct GeneralSettings: View {
         return updates.automaticallyChecksForUpdates
             ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
             : "NotchDeck only contacts \(host) when you click Check Now."
+    }
+}
+
+private struct TabSettings: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(model.tabLayout.order) { tab in
+                    HStack(spacing: 10) {
+                        Toggle(isOn: visible(tab)) {
+                            Label(tab.title, systemImage: tab.symbol)
+                        }
+                        .toggleStyle(.checkbox)
+                        .disabled(tab == .home)
+                        Spacer()
+                        moveButton(tab, by: -1, symbol: "chevron.up", label: "Move \(tab.title) earlier")
+                        moveButton(tab, by: 1, symbol: "chevron.down", label: "Move \(tab.title) later")
+                    }
+                }
+            } footer: {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Home is always first. A hidden tab still opens from the menu bar, from links, and when you drop files.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Reset") { model.tabLayout = .standard }
+                        .disabled(model.tabLayout == .standard)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func visible(_ tab: NotchTab) -> Binding<Bool> {
+        Binding(
+            get: { !model.tabLayout.hidden.contains(tab) },
+            set: { model.tabLayout.setVisible($0, tab) })
+    }
+
+    private func moveButton(_ tab: NotchTab, by offset: Int, symbol: String, label: String) -> some View {
+        Button {
+            model.tabLayout.move(tab, by: offset)
+        } label: {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!model.tabLayout.canMove(tab, by: offset))
+        .help(label)
+        .accessibilityLabel(label)
     }
 }
 

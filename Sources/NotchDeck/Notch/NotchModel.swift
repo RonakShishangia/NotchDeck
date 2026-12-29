@@ -59,7 +59,15 @@ final class NotchModel: ObservableObject {
     @Published var tab: NotchTab {
         didSet { UserDefaults.standard.set(tab.rawValue, forKey: Keys.tab) }
     }
+    @Published var tabLayout: TabLayout {
+        didSet {
+            UserDefaults.standard.set(tabLayout.order.map(\.rawValue), forKey: Keys.tabOrder)
+            UserDefaults.standard.set(tabLayout.hidden.map(\.rawValue).sorted(), forKey: Keys.hiddenTabs)
+        }
+    }
     @Published var isPinned = false
+    /// True while a text field in the notch is being typed in. The notch then has the keyboard and stays open.
+    @Published var isEditingText = false
     @Published var isDropTargeted = false
     /// True while files dragged from another app are held over the screen; the expanded
     /// notch then shows Shelf / AirDrop drop zones instead of the current tab.
@@ -118,6 +126,8 @@ final class NotchModel: ObservableObject {
 
     private enum Keys {
         static let tab = "selectedTab"
+        static let tabOrder = "tabOrder"
+        static let hiddenTabs = "hiddenTabs"
         static let openOnHover = "openOnHover"
         static let liveActivity = "showLiveActivity"
         static let appearance = "appearance"
@@ -127,6 +137,8 @@ final class NotchModel: ObservableObject {
     init() {
         let defaults = UserDefaults.standard
         tab = NotchTab(rawValue: defaults.string(forKey: Keys.tab) ?? "") ?? .home
+        tabLayout = TabLayout(
+            savedOrder: defaults.stringArray(forKey: Keys.tabOrder) ?? [], savedHidden: defaults.stringArray(forKey: Keys.hiddenTabs) ?? [])
         openOnHover = defaults.object(forKey: Keys.openOnHover) as? Bool ?? true
         showLiveActivity = defaults.object(forKey: Keys.liveActivity) as? Bool ?? true
         appearance = NotchAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .liquidGlass

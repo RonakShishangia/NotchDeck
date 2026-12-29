@@ -292,12 +292,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openFromMenu() {
-        notch?.expand(manual: true)
+        notch?.expand(manual: true, takesKeys: true)
     }
 
     @objc private func openTab(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let tab = NotchTab(rawValue: raw) else { return }
-        notch?.expand(tab: tab, manual: true)
+        notch?.expand(tab: tab, manual: true, takesKeys: true)
     }
 }
 
