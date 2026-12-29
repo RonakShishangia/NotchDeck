@@ -30,6 +30,8 @@ struct NowPlayingCard: View {
 /// Music and Spotify in full detail, or "Nothing playing".
 private struct MusicContent: View {
     @EnvironmentObject var media: MediaController
+    @EnvironmentObject var look: LookStore
+    @EnvironmentObject var model: NotchModel
 
     private var isPlaying: Bool { media.nowPlaying?.isPlaying ?? false }
 
@@ -101,6 +103,9 @@ private struct MusicContent: View {
                     media.send(.playPause)
                 }
                 IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) }
+                if look.partyMode && media.nowPlaying != nil {
+                    IconButton(symbol: "party.popper.fill", help: "Party Mode") { model.openPartyMode?() }
+                }
                 Spacer(minLength: 10)
                 VolumeControl()
             }

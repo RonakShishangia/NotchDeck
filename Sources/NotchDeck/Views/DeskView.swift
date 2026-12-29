@@ -29,6 +29,7 @@ struct DeskView: View {
             case .todo: TodoTool()
             case .countdown: CountdownTool()
             case .teleprompter: TeleprompterTool()
+            case .typewriter: TypewriterTool()
             case nil: EmptyView()
             }
         }
@@ -44,6 +45,7 @@ private struct DeskEditor: View {
     let placeholder: String
     /// Ready to type at once, for when a button already said "edit".
     var startsEditing = false
+    var isPaper = false
     @State private var isEditing = false
     @FocusState private var isFocused: Bool
 
@@ -51,7 +53,8 @@ private struct DeskEditor: View {
         ZStack(alignment: .topLeading) {
             if isEditing {
                 TextEditor(text: $text)
-                    .font(.system(size: 12.5))
+                    .font(font)
+                    .foregroundStyle(ink)
                     .scrollContentBackground(.hidden)
                     .focused($isFocused)
                     .onAppear { isFocused = true }
@@ -62,8 +65,8 @@ private struct DeskEditor: View {
                     AdaptiveScroll(axis: .vertical) {
                         Button(action: begin) {
                             Text(text.isEmpty ? placeholder : text)
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(text.isEmpty ? Theme.tertiary : Color.white)
+                                .font(font)
+                                .foregroundStyle(text.isEmpty ? (isPaper ? ink.opacity(0.6) : Theme.tertiary) : ink)
                                 .multilineTextAlignment(.leading)
                                 // Lines the text up with where the editor puts it.
                                 .padding(.horizontal, 5)
@@ -79,7 +82,9 @@ private struct DeskEditor: View {
         .padding(.vertical, 9)
         .padding(.horizontal, 7)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(isPaper ? Color(red: 0.93, green: 0.91, blue: 0.86) : Theme.card)
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Theme.accent.opacity(isEditing ? 0.7 : 0), lineWidth: 1)
@@ -87,6 +92,9 @@ private struct DeskEditor: View {
         .onChange(of: model.isEditingText) { _, editing in if !editing { isEditing = false } }
         .onAppear { if startsEditing { begin() } }
     }
+
+    private var font: Font { isPaper ? .custom("American Typewriter", size: 14) : .system(size: 12.5) }
+    private var ink: Color { isPaper ? Color(red: 0.15, green: 0.13, blue: 0.12) : .white }
 
     private func begin() {
         isEditing = true
@@ -99,6 +107,37 @@ private struct NotesTool: View {
 
     var body: some View {
         DeskEditor(text: $desk.content.notes, placeholder: "Click to write a note")
+    }
+}
+
+/// A sheet of paper with the sound of keys.
+private struct TypewriterTool: View {
+    @EnvironmentObject var desk: DeskStore
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        DeskEditor(text: $desk.content.page, placeholder: "Click to start typing", isPaper: true)
+            .onChange(of: desk.content.page) { old, new in
+                guard desk.typewriterSounds, model.isEditingText, new.count > old.count else { return }
+                new.last == "\n" && old.last != "\n" ? KeySounds.ringBell() : KeySounds.strike()
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    desk.typewriterSounds.toggle()
+                } label: {
+                    Image(systemName: desk.typewriterSounds ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.7))
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(.black.opacity(0.08)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(PressableStyle())
+                .notchTooltip(desk.typewriterSounds ? "Turn off key sounds" : "Turn on key sounds")
+                .accessibilityLabel("Key sounds")
+                .accessibilityValue(desk.typewriterSounds ? "On" : "Off")
+                .padding(8)
+            }
     }
 }
 

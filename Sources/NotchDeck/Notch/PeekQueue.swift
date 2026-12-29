@@ -37,6 +37,8 @@ struct Peek: Equatable, Identifiable {
     /// Pop-ups with the same topic replace each other instead of queueing up.
     var topic: String?
     var action: Action?
+    /// From 0 to 1: shows a bar instead of a subtitle, for volume and brightness.
+    var level: Double?
 }
 
 /// Decides which pop-up shows and which wait. Knows nothing about time: the model calls `finish` when one is done.

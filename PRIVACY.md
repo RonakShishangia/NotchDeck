@@ -19,10 +19,12 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Pinned clips | When you pin a clip | Saved on this Mac in `~/Library/Application Support/NotchDeck/Pins` so they survive quitting, unless you turn off **Remember pinned clips** in Settings › General (which deletes that folder). Only pins are saved, never the history. Never sent anywhere |
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded. Converting an image, when you choose to, saves a new file next to the original |
 | Files from links | Only if you turn on **Download copied links** in Settings › Extras, and only when you click Paste link | The link you copied is read from the clipboard and downloaded to your Downloads folder. The link itself is kept only in macOS's own record of downloaded files |
-| Desk (notes, to-do, countdown dates and teleprompter script) | Only if you turn on a Desk tool in Settings › Extras | Saved on this Mac in `~/Library/Application Support/NotchDeck/Desk`, readable only by your account. Kept if you turn a tool off; delete that folder to remove it. Never sent anywhere |
+| Desk (notes, to-do, countdown dates, teleprompter script and typewriter page) | Only if you turn on a Desk tool in Settings › Extras | Saved on this Mac in `~/Library/Application Support/NotchDeck/Desk`, readable only by your account. Kept if you turn a tool off; delete that folder to remove it. Never sent anywhere |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |
 | CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |
+| How long the Mac has been idle | Only if you turn on **Show a clock when you're away** in Settings › Appearance | macOS reports the seconds since the last key, click or movement, never what it was. Not stored |
+| Volume and brightness | Only if you turn on their pop-ups in Settings › Alerts | The levels are shown in the notch as they change. Not stored |
 | Preferences | Always | NotchDeck's own preferences on your Mac, including Sparkle's update settings and last check time |
 | Update checks | Once a day if you allow automatic checks, or when you choose Check for Updates… | A request to the update feed on GitHub Pages; see Network |
 

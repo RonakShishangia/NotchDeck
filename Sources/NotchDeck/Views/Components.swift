@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// Tokens from the NotchDeck design canvas (native macOS look).
 enum Theme {
-    static let accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
+    /// Chosen in Settings › Appearance. Only `LookStore` changes it, on the main thread, where every view reads it.
+    nonisolated(unsafe) static var accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
     static let card = Color.white.opacity(0.09)
     static let cardStroke = Color.white.opacity(0.13)
     static let secondary = Color.white.opacity(0.62)

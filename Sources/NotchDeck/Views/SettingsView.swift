@@ -199,6 +199,7 @@ private struct ExtraSettings: View {
         case .todo: "A short list you tick off."
         case .countdown: "Days left until dates you choose."
         case .teleprompter: "Scrolls your script right below the camera, so you look at it while you read."
+        case .typewriter: "A sheet of paper with the sound of keys. You can turn the sound off."
         }
     }
 }
@@ -208,7 +209,9 @@ private struct AlertSettings: View {
     @EnvironmentObject var power: PowerMonitor
     @EnvironmentObject var calendar: CalendarService
     @EnvironmentObject var bluetooth: BluetoothMonitor
+    @EnvironmentObject var levels: LevelMonitor
     @State private var bluetoothAccess = Permissions.bluetooth
+    @State private var canReadBrightness = LevelMonitor.canReadBrightness
 
     var body: some View {
         Form {
@@ -222,6 +225,22 @@ private struct AlertSettings: View {
             }
             Section("Battery") {
                 Toggle("Pop up when you plug in or the battery drops to \(PowerAlerts.lowPercent)%", isOn: $power.isEnabled)
+            }
+            Section {
+                Toggle("Show the volume as it changes", isOn: $levels.showsVolume)
+                Toggle("Show the brightness as it changes", isOn: $levels.showsBrightness)
+                    .disabled(!canReadBrightness)
+            } header: {
+                Text("Volume and brightness")
+            } footer: {
+                Text(
+                    canReadBrightness
+                        ? "macOS still shows its own display as well. Apps can't turn that off."
+                        : "Brightness works on a MacBook's own display. macOS still shows its own volume display as well."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Section("Bluetooth") {
                 Toggle("Pop up when a device connects or disconnects", isOn: $bluetooth.isEnabled)
@@ -327,6 +346,8 @@ private struct LiveVideoSettings: View {
 
 private struct AppearanceSettings: View {
     @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var look: LookStore
+    @EnvironmentObject var standby: StandbyMonitor
 
     var body: some View {
         Form {
@@ -348,8 +369,54 @@ private struct AppearanceSettings: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+            Section("Colour") {
+                Picker("Accent", selection: $look.accentStyle) {
+                    ForEach(AccentStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                if look.accentStyle == .custom {
+                    ColorPicker("Custom colour", selection: customAccent, supportsOpacity: false)
+                }
+                Toggle(isOn: $look.glows) {
+                    Text("Colour glow")
+                    Text("A soft light around the notch, in the colour of the album art or whatever is showing.")
+                }
+            }
+            Section("Atmosphere") {
+                Picker(selection: $look.atmosphere) {
+                    ForEach(Atmosphere.allCases) { scene in
+                        Text(scene.title).tag(scene)
+                    }
+                } label: {
+                    Text("Scene behind the open notch")
+                    Text("It stands still with Reduce Motion or in Low Power Mode.")
+                }
+                Toggle(isOn: $look.partyMode) {
+                    Text("Party Mode")
+                    Text("Adds a button to Home that fills the screen with the music that's playing. Esc closes it.")
+                }
+            }
+            Section("Standby") {
+                Toggle(isOn: $standby.isEnabled) {
+                    Text("Show a clock when you're away")
+                    Text(
+                        "The notch shows the time, date and battery until you're back. It never covers a full-screen app, and your display still sleeps as usual."
+                    )
+                }
+                Picker("After", selection: $standby.minutes) {
+                    ForEach(StandbyMonitor.delays, id: \.self) { Text($0 == 1 ? "1 minute" : "\($0) minutes").tag($0) }
+                }
+                .disabled(!standby.isEnabled)
+            }
         }
         .formStyle(.grouped)
+    }
+}
+
+extension AppearanceSettings {
+    fileprivate var customAccent: Binding<Color> {
+        Binding(get: { look.customAccent.color }, set: { look.customAccent = RGB(NSColor($0)) ?? look.customAccent })
     }
 }
 
