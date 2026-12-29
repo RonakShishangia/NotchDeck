@@ -182,6 +182,7 @@ struct CollapsedView: View {
 
 struct PeekRow: View {
     let peek: Peek
+    var isBanner = false
 
     var body: some View {
         HStack(spacing: 9) {
@@ -197,8 +198,39 @@ struct PeekRow: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 2)
+        .padding(.horizontal, isBanner ? 0 : 20)
+        .padding(.bottom, isBanner ? 0 : 2)
+    }
+}
+
+/// An important pop-up while the notch is open: the same row on a solid capsule, with its action and a close button.
+struct PeekBanner: View {
+    @EnvironmentObject var model: NotchModel
+    let peek: Peek
+
+    var body: some View {
+        HStack(spacing: 10) {
+            PeekRow(peek: peek, isBanner: true)
+            if let action = peek.action {
+                Chip(title: action.title, selected: true) {
+                    model.performPeekAction?(action)
+                    model.dismissPeek()
+                }
+            }
+            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: "Dismiss") { model.dismissPeek() }
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 8)
+        .frame(height: 40)
+        .frame(maxWidth: 420)
+        .fixedSize(horizontal: true, vertical: false)
+        .background(
+            Capsule()
+                .fill(Color(white: 0.11))
+                .overlay(Capsule().strokeBorder(Theme.rim(top: 0.34, bottom: 0.08), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
+        )
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -225,6 +257,13 @@ struct ExpandedView: View {
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
+        .overlay(alignment: .bottom) {
+            if let peek = model.peek, !model.isFileDragActive {
+                PeekBanner(peek: peek)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
         .foregroundStyle(.white)
     }
 

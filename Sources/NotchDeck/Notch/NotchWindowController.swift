@@ -55,7 +55,7 @@ final class NotchWindowController {
         closeWork = nil
         if let tab { model.tab = tab }
         openedManually = manual
-        model.peek = nil
+        model.prepareToOpen()
         if !model.isExpanded { model.isExpanded = true }
     }
 

@@ -5,6 +5,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Pop-ups take turns:** important ones, such as a finished timer, wait for each other instead of being replaced, and a track change never covers them. While the notch is open they show as a banner, with a button when there's something to do.
 - **Pinned clips** in the Clipboard tab:
   - Hover a clip and click the pin, or right-click › Pin. Pins sit in a row at the top, newest first, up to 20, text or images.
   - Click a pin to copy it. Clear never removes pins, and new copies never push them out; right-click › Unpin removes one.
@@ -39,6 +40,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
   - It's published from `site/` with GitHub Pages.
 
 ### Fixed
+- **The "Show music, timers and pop-ups" setting covers every pop-up.** Timer and AirDrop pop-ups used to show even when it was off.
 - **Full-screen video stays uncluttered** ([#15](https://github.com/RonakShishangia/NotchDeck/issues/15)):
   - While an app is in full screen on the notch's display, the closed notch no longer shows that app's own playback. For example, a full-screen video in Chrome no longer puts Chrome's icon and a level meter beside the notch, and a full-screen Music or Spotify player gets no track pop-ups.
   - Everything else still shows: a running timer, music from another app, and pop-ups for timers and AirDrop.

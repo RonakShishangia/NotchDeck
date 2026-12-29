@@ -53,16 +53,6 @@ enum LiveActivity: Equatable {
     }
 }
 
-/// A short notification that grows out of the collapsed notch.
-struct Peek: Equatable {
-    let id = UUID()
-    var symbol: String
-    var title: String
-    var subtitle: String?
-    var tint: Color = Theme.accent
-    var glyph: Color = .black
-}
-
 @MainActor
 final class NotchModel: ObservableObject {
     @Published var isExpanded = false
@@ -75,7 +65,8 @@ final class NotchModel: ObservableObject {
     /// notch then shows Shelf / AirDrop drop zones instead of the current tab.
     @Published var isFileDragActive = false
     @Published var liveActivity: LiveActivity = .none
-    @Published var peek: Peek?
+    /// The pop-up on screen: below the closed notch, or a banner in the open one.
+    @Published private(set) var peek: Peek?
 
     /// Size of the black shape when idle: the physical notch plus its small "ears".
     @Published var notchSize = CGSize(width: 200, height: 32)
@@ -85,7 +76,13 @@ final class NotchModel: ObservableObject {
         didSet { UserDefaults.standard.set(openOnHover, forKey: Keys.openOnHover) }
     }
     @Published var showLiveActivity: Bool {
-        didSet { UserDefaults.standard.set(showLiveActivity, forKey: Keys.liveActivity) }
+        didSet {
+            UserDefaults.standard.set(showLiveActivity, forKey: Keys.liveActivity)
+            if !showLiveActivity {
+                peeks.removeAll()
+                showCurrentPeek()
+            }
+        }
     }
     @Published var appearance: NotchAppearance {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
@@ -107,12 +104,17 @@ final class NotchModel: ObservableObject {
 
     /// Opens the Settings window; set by the app delegate.
     var openSettings: (@MainActor () -> Void)?
+    /// Runs a banner's button; set by the app delegate.
+    var performPeekAction: (@MainActor (Peek.Action) -> Void)?
     /// False when another app already owns the ⌃⌥N shortcut.
     @Published var hotKeyAvailable = true
 
     let expandedSize = CGSize(width: 680, height: 254)
 
+    private var peeks = PeekQueue()
     private var peekDismissal: DispatchWorkItem?
+    /// In the open notch a banner stays long enough to reach its button.
+    private static let bannerDuration: TimeInterval = 8
 
     private enum Keys {
         static let tab = "selectedTab"
@@ -146,16 +148,59 @@ final class NotchModel: ObservableObject {
         }
     }
 
-    func showPeek(_ peek: Peek, duration: TimeInterval = 3) {
+    /// Shows a pop-up, or queues it. Turning off live activity turns off every pop-up.
+    func showPeek(_ peek: Peek) {
+        guard showLiveActivity else { return }
+        peeks.add(peek, isOpen: isExpanded)
+        showCurrentPeek()
+    }
+
+    func dismissPeek() {
+        guard let peek else { return }
+        peeks.finish(peek.id)
+        showCurrentPeek()
+    }
+
+    func removePeeks(topic: String) {
+        peeks.remove(topic: topic)
+        showCurrentPeek()
+    }
+
+    /// Called just before the notch opens.
+    func prepareToOpen() {
         guard !isExpanded else { return }
+        peeks.notchOpened()
+        showCurrentPeek()
+        if let peek { scheduleDismissal(of: peek, after: Self.bannerDuration) }
+    }
+
+    private func showCurrentPeek() {
+        guard peeks.current != peek else { return }
+        peek = peeks.current
         peekDismissal?.cancel()
-        self.peek = peek
+        guard let peek else { return }
+        scheduleDismissal(of: peek, after: isExpanded ? max(peek.duration, Self.bannerDuration) : peek.duration)
+        let text = [peek.title, peek.subtitle].compactMap { $0 }.joined(separator: ", ")
+        if peek.priority == .important { AccessibilityNotification.Announcement(text).post() }
+    }
+
+    private func scheduleDismissal(of peek: Peek, after duration: TimeInterval) {
+        peekDismissal?.cancel()
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
-                if self?.peek?.id == peek.id { self?.peek = nil }
+                guard let self else { return }
+                self.peeks.finish(peek.id)
+                self.showCurrentPeek()
             }
         }
         peekDismissal = work
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
     }
+
+    #if DEBUG
+        /// Shows a pop-up without a queue or a timer, for `--snapshot` renders and layout tests.
+        func debugShowPeek(_ peek: Peek?) {
+            self.peek = peek
+        }
+    #endif
 }

@@ -42,7 +42,7 @@
                     model.isExpanded = expanded
                     model.tab = tab
                     model.liveActivity = activity
-                    model.peek = peek
+                    model.debugShowPeek(peek)
                 }
                 let view = ZStack(alignment: .top) {
                     SnapshotWallpaper()
@@ -101,6 +101,12 @@
                 "14-airdrop-peek", expanded: false,
                 peek: Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: "3 files", tint: Theme.airdrop, glyph: .white),
                 size: collapsedSize)
+
+            render(
+                "18-banner", expanded: true,
+                peek: Peek(
+                    symbol: "timer", title: "Focus finished", subtitle: "25 minutes done", priority: .important, action: .startBreak),
+                size: expandedSize)
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()
