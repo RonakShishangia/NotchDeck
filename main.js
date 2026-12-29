@@ -119,6 +119,12 @@ $$("[data-convert]").forEach((item) =>
 $$(".toggles button").forEach((item) =>
   item.addEventListener("click", () => item.setAttribute("aria-pressed", String(item.getAttribute("aria-pressed") !== "true"))),
 );
+const share = $("[data-share]");
+share.addEventListener("click", () => {
+  const hidden = share.getAttribute("aria-checked") !== "true";
+  share.setAttribute("aria-checked", String(hidden));
+  share.parentElement.dataset.hidden = String(hidden);
+});
 const play = $("[data-play]");
 notch.classList.add("playing");
 play.addEventListener("click", () => {
@@ -152,7 +158,7 @@ function onScroll() {
   }
   // Text fades before it slides under the notch.
   const edge = notch.dataset.mode === "closed" ? 32 : notch.offsetHeight;
-  for (const item of $$(".scene:not(.plain) .copy > *")) {
+  for (const item of $$(".scene:not(.plain) .copy > :not(.words), .words > *")) {
     const { top, bottom } = item.getBoundingClientRect();
     if (bottom < -200 || top > window.innerHeight) continue;
     item.style.opacity = top > edge + 40 ? "" : String(Math.max(0, (top - edge + 10) / 50));
