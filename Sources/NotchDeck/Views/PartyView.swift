@@ -64,6 +64,15 @@ struct PartyView: View {
         }
     }
 
+    /// Where each light has drifted to. In small steps, because Xcode 26 can't type-check it as one expression.
+    static func lightCentre(_ index: Int, at time: TimeInterval, in size: CGSize) -> CGPoint {
+        let number = Double(index)
+        let phase: Double = number * 1.7
+        let across: Double = sin(time * (0.21 + number * 0.035) + phase)
+        let down: Double = cos(time * (0.17 + number * 0.03) + phase * 1.3)
+        return CGPoint(x: size.width * (0.5 + 0.42 * across), y: size.height * (0.5 + 0.4 * down))
+    }
+
     var body: some View {
         let colors = Self.palette(from: look.artworkColor ?? look.accent)
         ZStack {
@@ -74,10 +83,7 @@ struct PartyView: View {
                     let time = context.date.timeIntervalSinceReferenceDate
                     let radius = max(size.width, size.height) * 0.42
                     for (index, color) in colors.enumerated() {
-                        let phase = Double(index) * 1.7
-                        let center = CGPoint(
-                            x: size.width * (0.5 + 0.42 * sin(time * (0.21 + Double(index) * 0.035) + phase)),
-                            y: size.height * (0.5 + 0.4 * cos(time * (0.17 + Double(index) * 0.03) + phase * 1.3)))
+                        let center = Self.lightCentre(index, at: time, in: size)
                         canvas.fill(
                             Path(CGRect(origin: .zero, size: size)),
                             with: .radialGradient(
