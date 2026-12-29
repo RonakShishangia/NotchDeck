@@ -9,6 +9,7 @@ import AppKit
 final class AgentController: ObservableObject {
     struct Pending: Identifiable, Equatable {
         let id = UUID()
+        let received = Date()
         var session: String
         var project: String
         var text: AgentRequestText
@@ -153,9 +154,21 @@ final class AgentController: ObservableObject {
             action: opensHost ? session.host.map(Peek.Action.openApp) : nil)
     }
 
+    /// The hook left before anyone answered here. Usually that's because you answered in the terminal.
     private func withdrawn(_ message: AgentMessage) {
-        // Only one request per session can be open in the terminal at a time, but its subagents may have others.
-        pending.removeAll { $0.reply?.isOpen == false }
+        let gone = pending.filter { $0.reply?.isOpen == false }
+        pending.removeAll { gone.contains($0) }
+        for request in gone where !pending.contains(where: { $0.session == request.session }) {
+            guard Self.wasAnsweredInTerminal(after: Date().timeIntervalSince(request.received)) else { continue }
+            board.answered(request.session, at: Date())
+            scheduleExpiry()
+            onSettled?(Self.topic(request.session))
+        }
+    }
+
+    /// A hook that waited its full time gave up, and the terminal is still asking.
+    static func wasAnsweredInTerminal(after wait: TimeInterval) -> Bool {
+        wait < AgentSocket.approvalTimeout - 5
     }
 
     // MARK: Answering

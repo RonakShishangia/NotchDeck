@@ -132,6 +132,11 @@ struct AgentBoardTests {
         #expect(board.featured?.id == "b")
     }
 
+    @MainActor @Test func aHookThatRanOutOfTimeIsStillWaiting() {
+        #expect(AgentController.wasAnsweredInTerminal(after: 3))
+        #expect(!AgentController.wasAnsweredInTerminal(after: AgentSocket.approvalTimeout))
+    }
+
     @Test func aQuietSessionExpires() {
         var board = AgentBoard()
         _ = board.apply(message(.working), host: nil, at: start)
