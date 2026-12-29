@@ -9,6 +9,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             TabSettings()
                 .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
+            AlertSettings()
+                .tabItem { Label("Alerts", systemImage: "bell") }
             MediaSettings()
                 .tabItem { Label("Media", systemImage: "play.rectangle") }
             AppearanceSettings()
@@ -26,15 +28,12 @@ private struct GeneralSettings: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var clipboard: ClipboardStore
     @EnvironmentObject var updates: UpdateController
-    @EnvironmentObject var power: PowerMonitor
 
     var body: some View {
         Form {
             Section {
                 Toggle("Open when the pointer hovers the notch", isOn: $model.openOnHover)
                 Toggle("Show music, timers and pop-ups in the closed notch", isOn: $model.showLiveActivity)
-                Toggle("Pop up when you plug in or the battery is low", isOn: $power.isEnabled)
-                    .disabled(!model.showLiveActivity)
                 Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
             }
             Section {
@@ -140,6 +139,51 @@ private struct TabSettings: View {
     }
 }
 
+private struct AlertSettings: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var power: PowerMonitor
+    @EnvironmentObject var calendar: CalendarService
+
+    var body: some View {
+        Form {
+            if !model.showLiveActivity {
+                Section {
+                    Text(
+                        "Pop-ups are off. Turn on \u{201C}Show music, timers and pop-ups in the closed notch\u{201D} in General to see these."
+                    )
+                    .foregroundStyle(.secondary)
+                }
+            }
+            Section("Battery") {
+                Toggle("Pop up when you plug in or the battery drops to \(PowerAlerts.lowPercent)%", isOn: $power.isEnabled)
+            }
+            Section("Meetings") {
+                Toggle("Show upcoming meetings", isOn: $calendar.isEnabled)
+                Text(
+                    "Five minutes before a meeting, a pop-up and a countdown appear in the notch. Home shows your next event, with Join for video calls. macOS calls this full access to your calendars, but NotchDeck only reads events. It never changes, saves or sends them."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                Toggle("Hide event titles", isOn: $calendar.hidesTitles)
+                    .disabled(!calendar.isEnabled)
+                if calendar.isEnabled && calendar.access == .denied {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("NotchDeck isn't allowed to read your calendars.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Settings") { PrivacyPane.calendars.open() }
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            if calendar.isEnabled { calendar.refresh() }
+        }
+    }
+}
+
 private struct MediaSettings: View {
     @EnvironmentObject var media: MediaController
 
@@ -232,6 +276,7 @@ private struct PermissionSettings: View {
     @State private var spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
     @State private var systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
     @State private var screenRecording = Permissions.screenRecording
+    @State private var calendars = Permissions.calendars
 
     var body: some View {
         Form {
@@ -240,6 +285,7 @@ private struct PermissionSettings: View {
                 PermissionRow(
                     title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
                     pane: .screenRecording)
+                PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
                 PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
                 PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
                 PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
@@ -264,6 +310,7 @@ private struct PermissionSettings: View {
         spotify = Permissions.automation(bundleID: MediaSource.spotify.bundleID)
         systemEvents = Permissions.automation(bundleID: "com.apple.systemevents")
         screenRecording = Permissions.screenRecording
+        calendars = Permissions.calendars
     }
 }
 

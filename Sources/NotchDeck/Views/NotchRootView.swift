@@ -120,6 +120,7 @@ struct CollapsedView: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var media: MediaController
     @EnvironmentObject var timer: TimerController
+    @EnvironmentObject var calendar: CalendarService
 
     var body: some View {
         VStack(spacing: 0) {
@@ -156,6 +157,11 @@ struct CollapsedView: View {
             Image(systemName: timer.mode.symbol)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
+        case .meeting:
+            Image(systemName: "calendar")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.airdropLight)
+                .accessibilityLabel("Meeting soon")
         case .none:
             EmptyView()
         }
@@ -174,6 +180,15 @@ struct CollapsedView: View {
                 .font(.rounded(12.5))
                 .monospacedDigit()
                 .foregroundStyle(Theme.accent)
+        case .meeting:
+            if let meeting = calendar.plan.countdown {
+                TimelineView(.periodic(from: meeting.start, by: 1)) { context in
+                    Text(TimerController.format(meeting.start.timeIntervalSince(context.date)))
+                        .font(.rounded(12.5))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.airdropLight)
+                }
+            }
         case .none:
             EmptyView()
         }

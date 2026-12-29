@@ -10,6 +10,7 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Now playing (title, artist, album, artwork) | While Music or Spotify is running | Shown in the notch. For Spotify, the artwork image is downloaded from the address Spotify provides |
 | Which app is playing sound | While NotchDeck runs, unless you turn it off in Settings › Media | The app's name and icon only, read from macOS audio with no permission. Never titles, web addresses or the audio itself. Not stored. Calls and meetings are never shown |
 | A live picture of the playing app's window | Only if you turn on Live video in Settings › Media, and only while the notch is open on the Home tab | Shown live in the tile, cropped to the video. Never recorded, saved or sent. Needs Screen Recording; macOS shows its recording indicator while it runs |
+| Calendar events (title, time, call link, whether others are invited) | Only if you turn on **Show upcoming meetings** in Settings › Alerts | Read from the Calendar database on this Mac and shown in the notch. Never changed, stored or sent. A call link opens only when you click Join |
 | Clipboard text and images | Only if you turn on clipboard history | Kept in memory (last 30 items, up to 10 of them images) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
 | Pinned clips | When you pin a clip | Saved on this Mac in `~/Library/Application Support/NotchDeck/Pins` so they survive quitting, unless you turn off **Remember pinned clips** in Settings › General (which deletes that folder). Only pins are saved, never the history. Never sent anywhere |
 | Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded |
@@ -34,7 +35,7 @@ GitHub hosts the feed and the downloads, so GitHub sees your IP address for thos
 
 ## Permissions
 
-macOS asks before NotchDeck uses the camera, controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
+macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
 
 The app's privacy manifest (`Resources/PrivacyInfo.xcprivacy`) declares no tracking and no collected data. It lists the required-reason APIs:
 

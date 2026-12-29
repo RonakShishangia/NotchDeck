@@ -44,6 +44,8 @@
     <true/>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>NotchDeck shows your next event and counts down to meetings in the notch. It only reads events, and nothing is changed, saved or sent.</string>
     <key>NSCameraUsageDescription</key>
     <string>NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.</string>
     <!--
