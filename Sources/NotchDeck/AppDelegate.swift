@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let updates = UpdateController()
     let fullScreen = FullScreenMonitor()
     let power = PowerMonitor()
+    let calendar = CalendarService()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -51,6 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(airdrop)
             .environmentObject(pointer)
             .environmentObject(melt)
+            .environmentObject(calendar)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
         settings = SettingsWindowController { [unowned self] in
@@ -61,9 +63,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.updates)
                     .environmentObject(self.media)
                     .environmentObject(self.power)
+                    .environmentObject(self.calendar)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
+        model.joinMeeting = { [weak self] url in self?.join(url) }
         bindServices()
         installStatusItem()
         updates.start()
@@ -126,9 +130,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let otherApp { return LiveActivity.Playback(bundleID: otherApp.bundleID, isPlaying: otherApp.isPlaying) }
                 return nowPlaying.map { LiveActivity.Playback(bundleID: $0.source.bundleID, isPlaying: $0.isPlaying) }
             }
+        let meetingSoon = calendar.$plan.map { $0.countdown != nil }
         Publishers.CombineLatest4(playback, timer.$isRunning, model.$showLiveActivity, fullScreen.$bundleIDs)
-            .map { playback, timerRunning, enabled, fullScreenApps in
-                LiveActivity.resolve(playback: playback, timerRunning: timerRunning, enabled: enabled, fullScreenApps: fullScreenApps)
+            .combineLatest(meetingSoon)
+            .map { basics, meetingSoon in
+                let (playback, timerRunning, enabled, fullScreenApps) = basics
+                return LiveActivity.resolve(
+                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, enabled: enabled,
+                    fullScreenApps: fullScreenApps)
             }
             .removeDuplicates()
             .assign(to: &model.$liveActivity)
@@ -209,13 +218,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         power.onAlert = { [weak self] alert in self?.model.showPeek(alert.peek) }
         power.start()
 
+        calendar.onHeadsUp = { [weak self] event in
+            guard let self else { return }
+            self.model.showPeek(event.peek(title: self.calendar.displayTitle(event)))
+        }
+        calendar.onHeadsUpOver = { [weak self] in self?.model.removePeeks(topic: UpcomingEvent.topic) }
+        calendar.start()
+
         model.performPeekAction = { [weak self] action in
             guard let self else { return }
             switch action {
             case .startBreak: self.timer.startBreak()
             case .startFocus: self.timer.startFocus()
+            case .join(let url): self.join(url)
             }
         }
+    }
+
+    private func join(_ url: URL) {
+        NSWorkspace.shared.open(url)
+        model.isPinned = false
+        notch?.collapse()
     }
 
     private func handle(_ url: URL) {

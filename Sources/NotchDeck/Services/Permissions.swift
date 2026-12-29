@@ -2,6 +2,7 @@
 import AppKit
 import ApplicationServices
 import CoreServices
+import EventKit
 
 /// What macOS currently allows NotchDeck to do. Every check is silent: none of them shows a prompt.
 enum PermissionState: Equatable {
@@ -22,6 +23,7 @@ enum PrivacyPane: String {
     case accessibility = "Privacy_Accessibility"
     case automation = "Privacy_Automation"
     case screenRecording = "Privacy_ScreenCapture"
+    case calendars = "Privacy_Calendars"
 
     func open() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(rawValue)") else { return }
@@ -33,6 +35,15 @@ enum Permissions {
     static var camera: PermissionState {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Needed only for meetings, which are off unless you turn them on.
+    static var calendars: PermissionState {
+        switch EKEventStore.authorizationStatus(for: .event) {
+        case .fullAccess: .granted
         case .notDetermined: .notDetermined
         default: .denied
         }

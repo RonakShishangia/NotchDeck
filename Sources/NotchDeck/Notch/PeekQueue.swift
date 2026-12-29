@@ -13,11 +13,13 @@ struct Peek: Equatable, Identifiable {
     /// What the banner's button does. The closed notch ignores clicks, so hovering the pop-up opens the notch first.
     enum Action: Equatable {
         case startBreak, startFocus
+        case join(URL)
 
         var title: String {
             switch self {
             case .startBreak: "Start break"
             case .startFocus: "Start focus"
+            case .join: "Join"
             }
         }
     }

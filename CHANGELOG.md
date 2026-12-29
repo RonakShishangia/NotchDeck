@@ -5,8 +5,13 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Meetings** (off by default, Settings › Alerts):
+  - Five minutes before a meeting, a pop-up shows its title and time, and the closed notch counts down until it starts.
+  - Home shows your next event, with a Join button for Zoom, Google Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.
+  - Hide event titles for when you share your screen.
+  - It needs calendar access. NotchDeck only reads events, and never changes, saves or sends them.
 - **Focus and Break** in Tools: Focus runs for 25 minutes, then offers a 5 minute break. Neither starts by itself, and the closed notch shows a cup during a break.
-- **Battery pop-ups** when you plug in, and once when the battery drops to 20%. On by default; turn them off in Settings › General. macOS reports these changes, so nothing runs in the background.
+- **Battery pop-ups** when you plug in, and once when the battery drops to 20%. On by default; turn them off in Settings › Alerts. macOS reports these changes, so nothing runs in the background.
 - **Choose your tabs** (Settings › Tabs): hide the ones you don't use and change their order. Home stays first. Hidden tabs still open from the menu bar, from links and when you drop files.
 - **Keyboard shortcuts in the open notch:** ⌘1–⌘7 switch tabs and Esc closes, after you open the notch with ⌃⌥N or from the menu bar. Hovering never takes the keyboard, and closing hands it back to the app you were in.
 - **Pop-ups take turns:** important ones, such as a finished timer, wait for each other instead of being replaced, and a track change never covers them. While the notch is open they show as a banner, with a button when there's something to do.

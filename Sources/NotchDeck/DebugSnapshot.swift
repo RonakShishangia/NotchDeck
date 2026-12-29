@@ -60,6 +60,7 @@
                         .environmentObject(delegate.airdrop)
                         .environmentObject(delegate.pointer)
                         .environmentObject(delegate.melt)
+                        .environmentObject(delegate.calendar)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -110,6 +111,15 @@
             render("18-banner", expanded: true, peek: TimerMode.focus.finishedPeek, size: expandedSize)
             let charging = BatteryInfo(level: 0.62, isCharging: true, isPluggedIn: true)
             render("21-charging-peek", expanded: false, peek: PowerAlerts.Alert.pluggedIn(charging).peek, size: collapsedSize)
+
+            let soon = UpcomingEvent(
+                id: "sample", title: "Design review", start: Date() + 270, end: Date() + 2_070,
+                link: URL(string: "https://meet.google.com/abc-defg-hij"), isMeeting: true)
+            delegate.calendar.debugShowSample([soon])
+            render("22-live-meeting", expanded: false, activity: .meeting, size: collapsedSize)
+            render("23-meeting-peek", expanded: false, activity: .meeting, peek: soon.peek(title: soon.title), size: collapsedSize)
+            render("24-home-meeting", expanded: true, tab: .home, size: expandedSize)
+            delegate.calendar.debugShowSample([])
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()
