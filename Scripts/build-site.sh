@@ -13,6 +13,5 @@ cp -R site/. "$OUT/"
 # The picture that link previews show. The page itself draws the notch in HTML.
 sips -s format jpeg -s formatOptions 82 media/snapshots/5-home.png --out "$OUT/assets/og.jpg" >/dev/null
 sips -z 256 256 media/icon/icon_1024.png --out "$OUT/assets/icon-256.png" >/dev/null
-sips -z 64 64 media/icon/icon_1024.png --out "$OUT/assets/favicon.png" >/dev/null
 
 echo "Launch page built in $OUT ($(du -sh "$OUT" | cut -f1))"
