@@ -50,13 +50,15 @@ final class NotchWindowController {
 
     // MARK: - Open / close
 
-    /// `takesKeys` gives the notch the keyboard, so ⌘1–⌘7 and Esc work. Only for deliberate keyboard use: hovering
+    /// `takesKeys` gives the notch the keyboard, so ⌘1–⌘8 and Esc work. Only for deliberate keyboard use: hovering
     /// or opening a link must never take typing away from another app.
     func expand(tab: NotchTab? = nil, manual: Bool, takesKeys: Bool = false) {
         openWork?.cancel()
         openWork = nil
         closeWork?.cancel()
         closeWork = nil
+        // A link can name a tab whose features are off.
+        let tab = tab.flatMap { model.tabLayout.unavailable.contains($0) ? nil : $0 }
         if let tab { model.tab = tab }
         openedManually = manual
         model.prepareToOpen()

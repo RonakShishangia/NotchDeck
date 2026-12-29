@@ -63,6 +63,7 @@
                         .environmentObject(delegate.melt)
                         .environmentObject(delegate.calendar)
                         .environmentObject(delegate.agents)
+                        .environmentObject(delegate.desk)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -92,7 +93,8 @@
             render(
                 "4-peek", expanded: false, activity: .media,
                 peek: Peek(symbol: "music.note", title: "Low Tide", subtitle: "Saltwater Radio"), size: collapsedSize)
-            for (index, tab) in NotchTab.allCases.enumerated() {
+            model.tabLayout.unavailable = [.desk]
+            for (index, tab) in NotchTab.allCases.filter({ $0 != .desk }).enumerated() {
                 if tab == .tools { delegate.timer.start(minutes: 5) }
                 render("\(index + 5)-\(tab.rawValue)", expanded: true, tab: tab, size: expandedSize)
             }
@@ -141,6 +143,13 @@
                 size: collapsedSize)
             render("28-agent-approval", expanded: true, tab: .home, size: expandedSize)
             delegate.agents.debugShow([])
+
+            model.tabLayout.unavailable = []
+            for tool in DeskTool.allCases {
+                delegate.desk.debugShowSample(tool)
+                render("29-desk-\(tool.rawValue)", expanded: true, tab: .desk, size: expandedSize)
+            }
+            model.tabLayout.unavailable = [.desk]
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()

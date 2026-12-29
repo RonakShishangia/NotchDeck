@@ -23,11 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let calendar = CalendarService()
     let bluetooth = BluetoothMonitor()
     let agents = AgentController()
+    let desk = DeskStore()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
     private var statusItem: NSStatusItem?
     private var updateItem: NSMenuItem?
+    private var tabItems: [NotchTab: NSMenuItem] = [:]
     private var hotKey: HotKey?
     private var cancellables = Set<AnyCancellable>()
 
@@ -56,6 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(melt)
             .environmentObject(calendar)
             .environmentObject(agents)
+            .environmentObject(desk)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
         settings = SettingsWindowController { [unowned self] in
@@ -69,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.calendar)
                     .environmentObject(self.bluetooth)
                     .environmentObject(self.agents)
+                    .environmentObject(self.desk)
+                    .environmentObject(self.shelf)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
@@ -95,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         actions.releaseKeepAwake()
         camera.setActive(false)
         agents.stopListening()
+        desk.saveNow()
     }
 
     /// On the very first launch, a short pop-up points at the notch so people know where the app lives.
@@ -223,6 +229,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
         }
 
+        shelf.onDownloadFailed = { [weak self] error in
+            self?.model.showPeek(
+                Peek(
+                    symbol: "exclamationmark", title: "Nothing was downloaded", subtitle: error.localizedDescription,
+                    tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
+        }
+
+        // The Desk tab is only there while one of its tools is on.
+        desk.$enabled
+            .map(\.isEmpty)
+            .removeDuplicates()
+            .sink { [weak self] isEmpty in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.model.tabLayout.unavailable = isEmpty ? [.desk] : []
+                    if isEmpty, self.model.tab == .desk { self.model.tab = .home }
+                }
+            }
+            .store(in: &cancellables)
+
         timer.onFinish = { [weak self] mode in
             NSSound(named: "Glass")?.play()
             self?.model.showPeek(mode.finishedPeek)
@@ -306,7 +332,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             entry.representedObject = tab.rawValue
             entry.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
             menu.addItem(entry)
+            tabItems[tab] = entry
         }
+        model.$tabLayout
+            .map(\.unavailable)
+            .removeDuplicates()
+            .sink { [weak self] unavailable in
+                MainActor.assumeIsolated { self?.tabItems.forEach { $0.value.isHidden = unavailable.contains($0.key) } }
+            }
+            .store(in: &cancellables)
 
         menu.addItem(.separator())
         let hide = NSMenuItem(title: "Hide from Screen Sharing", action: #selector(toggleScreenSharing), keyEquivalent: "")

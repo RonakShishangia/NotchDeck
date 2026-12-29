@@ -13,10 +13,11 @@
 | **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
-| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF |
+| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF. Opt-in: Paste link downloads a link you copied |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
 | **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only, with search. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, Focus (25 minutes) and Break (5 minutes), CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
+| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates) and a Teleprompter that scrolls your script below the camera. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
 
 **In the closed notch:**
 - **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs. If you turn them on, also a countdown to your next meeting and what Claude Code is doing.
@@ -71,10 +72,10 @@ make install    # build, copy to /Applications, launch
 | --- | --- |
 | Open | Hover the notch, press **⌃⌥N**, or click the menu bar icon |
 | Keep open | The pin button in the panel |
-| Switch tabs, close | **⌘1**–**⌘7** and **Esc**, after opening with ⌃⌥N or from the menu bar |
+| Switch tabs, close | **⌘1**–**⌘8** and **Esc**, after opening with ⌃⌥N or from the menu bar |
 | Settings | ⋯ › Settings…, or the menu bar icon › Settings… |
 | Update | Menu bar icon › Check for Updates…. Automatic checks are in Settings › General |
-| Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
+| Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools, desk; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
 
 ### Permissions
 

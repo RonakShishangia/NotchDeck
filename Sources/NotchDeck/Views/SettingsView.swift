@@ -9,6 +9,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             TabSettings()
                 .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
+            ExtraSettings()
+                .tabItem { Label("Extras", systemImage: "puzzlepiece") }
             AlertSettings()
                 .tabItem { Label("Alerts", systemImage: "bell") }
             AgentSettings()
@@ -22,7 +24,7 @@ struct SettingsView: View {
             AboutSettings()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 580, height: 480)
+        .frame(width: 640, height: 480)
     }
 }
 
@@ -104,7 +106,7 @@ private struct TabSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(model.tabLayout.order) { tab in
+                ForEach(model.tabLayout.available) { tab in
                     HStack(spacing: 10) {
                         Toggle(isOn: visible(tab)) {
                             Label(tab.title, systemImage: tab.symbol)
@@ -122,8 +124,8 @@ private struct TabSettings: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Reset") { model.tabLayout = .standard }
-                        .disabled(model.tabLayout == .standard)
+                    Button("Reset") { model.tabLayout.reset() }
+                        .disabled(model.tabLayout.isStandard)
                 }
             }
         }
@@ -146,6 +148,58 @@ private struct TabSettings: View {
         .disabled(!model.tabLayout.canMove(tab, by: offset))
         .help(label)
         .accessibilityLabel(label)
+    }
+}
+
+private struct ExtraSettings: View {
+    @EnvironmentObject var desk: DeskStore
+    @EnvironmentObject var shelf: ShelfStore
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(DeskTool.allCases) { tool in
+                    Toggle(isOn: isOn(tool)) {
+                        Label(tool.title, systemImage: tool.symbol)
+                        Text(detail(tool))
+                    }
+                }
+            } header: {
+                Text("Desk")
+            } footer: {
+                Text(
+                    "Turning any of these on adds a Desk tab to the notch. What you write is saved only on this Mac, and it's kept if you turn a tool off."
+                )
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Section("Shelf") {
+                Toggle(isOn: $shelf.downloadsLinks) {
+                    Text("Download copied links")
+                    Text(
+                        "Adds Paste link to the Shelf. It downloads the https link you copied to your Downloads folder, only when you click it. The website sees the request, as it would from a browser."
+                    )
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func isOn(_ tool: DeskTool) -> Binding<Bool> {
+        Binding(
+            get: { desk.enabled.contains(tool) },
+            set: { if $0 { desk.enabled.insert(tool) } else { desk.enabled.remove(tool) } })
+    }
+
+    private func detail(_ tool: DeskTool) -> String {
+        switch tool {
+        case .notes: "A page for quick notes."
+        case .todo: "A short list you tick off."
+        case .countdown: "Days left until dates you choose."
+        case .teleprompter: "Scrolls your script right below the camera, so you look at it while you read."
+        }
     }
 }
 
@@ -325,9 +379,11 @@ private struct PermissionSettings: View {
                     title: "Accessibility", detail: "Media keys for other players, like a browser", state: accessibility,
                     pane: .accessibility)
             } footer: {
-                Text("macOS asks for each one the first time a feature needs it. Nothing NotchDeck sees leaves your Mac.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "macOS asks for each one the first time a feature needs it, and may ask before NotchDeck saves to your Desktop, Documents or Downloads folder. Nothing NotchDeck sees leaves your Mac."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
