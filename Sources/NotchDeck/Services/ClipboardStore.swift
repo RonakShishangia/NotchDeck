@@ -79,6 +79,18 @@ struct ClipItem: Identifiable, Equatable {
         if case .image = content { true } else { false }
     }
 
+    /// Matches the whole text, not just the line on the card, ignoring case and accents. Images match "image" and
+    /// their size.
+    func matches(_ query: String) -> Bool {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        let text: String
+        switch content {
+        case .text(let string): text = string
+        case .image: text = preview
+        }
+        return words.allSatisfy { text.localizedStandardContains($0) }
+    }
+
     var preview: String {
         switch content {
         case .text(let text):

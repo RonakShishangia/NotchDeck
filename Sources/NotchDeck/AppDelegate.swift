@@ -19,6 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let melt = MeltDriver()
     let updates = UpdateController()
     let fullScreen = FullScreenMonitor()
+    let power = PowerMonitor()
+    let calendar = CalendarService()
+    let bluetooth = BluetoothMonitor()
+    let agents = AgentController()
 
     private var notch: NotchWindowController?
     private var settings: SettingsWindowController?
@@ -50,6 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(airdrop)
             .environmentObject(pointer)
             .environmentObject(melt)
+            .environmentObject(calendar)
+            .environmentObject(agents)
 
         notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
         settings = SettingsWindowController { [unowned self] in
@@ -59,9 +65,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.clipboard)
                     .environmentObject(self.updates)
                     .environmentObject(self.media)
+                    .environmentObject(self.power)
+                    .environmentObject(self.calendar)
+                    .environmentObject(self.bluetooth)
+                    .environmentObject(self.agents)
             )
         }
         model.openSettings = { [weak self] in self?.showSettings() }
+        model.joinMeeting = { [weak self] url in self?.join(url) }
         bindServices()
         installStatusItem()
         updates.start()
@@ -83,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Leave nothing behind: no display-sleep assertion, no running camera.
         actions.releaseKeepAwake()
         camera.setActive(false)
+        agents.stopListening()
     }
 
     /// On the very first launch, a short pop-up points at the notch so people know where the app lives.
@@ -93,9 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             MainActor.assumeIsolated {
                 self?.model.showPeek(
-                    Peek(symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N"),
-                    duration: 7
-                )
+                    Peek(
+                        symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N",
+                        duration: 7))
             }
         }
     }
@@ -124,9 +136,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let otherApp { return LiveActivity.Playback(bundleID: otherApp.bundleID, isPlaying: otherApp.isPlaying) }
                 return nowPlaying.map { LiveActivity.Playback(bundleID: $0.source.bundleID, isPlaying: $0.isPlaying) }
             }
+        let meetingSoon = calendar.$plan.map { $0.countdown != nil }
         Publishers.CombineLatest4(playback, timer.$isRunning, model.$showLiveActivity, fullScreen.$bundleIDs)
-            .map { playback, timerRunning, enabled, fullScreenApps in
-                LiveActivity.resolve(playback: playback, timerRunning: timerRunning, enabled: enabled, fullScreenApps: fullScreenApps)
+            .combineLatest(meetingSoon, agents.$board.map { $0.featured?.phase })
+            .map { basics, meetingSoon, agent in
+                let (playback, timerRunning, enabled, fullScreenApps) = basics
+                return LiveActivity.resolve(
+                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, agent: agent, enabled: enabled,
+                    fullScreenApps: fullScreenApps)
             }
             .removeDuplicates()
             .assign(to: &model.$liveActivity)
@@ -176,35 +193,79 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         media.onTrackChange = { [weak self] track in
             // No pop-up over the player itself while it's in full screen.
-            guard let self, self.model.showLiveActivity, !self.fullScreen.bundleIDs.contains(track.source.bundleID) else {
+            guard let self, !self.fullScreen.bundleIDs.contains(track.source.bundleID) else {
                 return
             }
-            self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist), duration: 2.6)
+            self.model.showPeek(Peek(symbol: "music.note", title: track.title, subtitle: track.artist, duration: 2.6))
         }
 
         airdrop.onFinish = { [weak self] record in
             switch record.outcome {
             case .sent:
                 self?.model.showPeek(
-                    Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white),
-                    duration: 3
-                )
+                    Peek(
+                        symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white,
+                        priority: .important))
             case .failed(let message):
                 self?.model.showPeek(
                     Peek(
                         symbol: "exclamationmark", title: "AirDrop didn't send", subtitle: message,
-                        tint: Color(red: 1, green: 0.271, blue: 0.227), glyph: .white),
-                    duration: 4
-                )
+                        tint: Theme.failure, glyph: .white, priority: .important, duration: 4))
             case .sending, .cancelled:
                 break
             }
         }
 
-        timer.onFinish = { [weak self] in
-            NSSound(named: "Glass")?.play()
-            self?.model.showPeek(Peek(symbol: "timer", title: "Time's up", subtitle: "Your timer has finished"), duration: 5)
+        shelf.onConversionFailed = { [weak self] url, error in
+            self?.model.showPeek(
+                Peek(
+                    symbol: "exclamationmark", title: "\(url.lastPathComponent) wasn't converted", subtitle: error.localizedDescription,
+                    tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
         }
+
+        timer.onFinish = { [weak self] mode in
+            NSSound(named: "Glass")?.play()
+            self?.model.showPeek(mode.finishedPeek)
+        }
+
+        power.onAlert = { [weak self] alert in self?.model.showPeek(alert.peek) }
+        power.start()
+
+        bluetooth.onAlert = { [weak self] peek in self?.model.showPeek(peek) }
+        bluetooth.start()
+
+        agents.canShowRequests = { [weak self] in self?.model.showLiveActivity ?? false }
+        agents.onPeek = { [weak self] peek in self?.model.showPeek(peek) }
+        agents.onSettled = { [weak self] topic in self?.model.removePeeks(topic: topic) }
+        agents.refresh()
+        // With pop-ups off nobody would see a request, so hand any that are waiting back to the terminal.
+        model.$showLiveActivity
+            .filter { !$0 }
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.agents.releaseAll() } }
+            .store(in: &cancellables)
+
+        calendar.onHeadsUp = { [weak self] event in
+            guard let self else { return }
+            self.model.showPeek(event.peek(title: self.calendar.displayTitle(event)))
+        }
+        calendar.onHeadsUpOver = { [weak self] in self?.model.removePeeks(topic: UpcomingEvent.topic) }
+        calendar.start()
+
+        model.performPeekAction = { [weak self] action in
+            guard let self else { return }
+            switch action {
+            case .startBreak: self.timer.startBreak()
+            case .startFocus: self.timer.startFocus()
+            case .join(let url): self.join(url)
+            case .openApp(let host): self.agents.open(host)
+            }
+        }
+    }
+
+    private func join(_ url: URL) {
+        NSWorkspace.shared.open(url)
+        model.isPinned = false
+        notch?.collapse()
     }
 
     private func handle(_ url: URL) {
@@ -293,12 +354,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openFromMenu() {
-        notch?.expand(manual: true)
+        notch?.expand(manual: true, takesKeys: true)
     }
 
     @objc private func openTab(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let tab = NotchTab(rawValue: raw) else { return }
-        notch?.expand(tab: tab, manual: true)
+        notch?.expand(tab: tab, manual: true, takesKeys: true)
     }
 }
 

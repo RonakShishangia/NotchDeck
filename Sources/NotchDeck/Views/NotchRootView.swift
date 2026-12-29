@@ -120,6 +120,7 @@ struct CollapsedView: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var media: MediaController
     @EnvironmentObject var timer: TimerController
+    @EnvironmentObject var calendar: CalendarService
 
     var body: some View {
         VStack(spacing: 0) {
@@ -153,9 +154,19 @@ struct CollapsedView: View {
                 ArtworkView(image: media.artwork, size: 22, corner: 6)
             }
         case .timer:
-            Image(systemName: "timer")
+            Image(systemName: timer.mode.symbol)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
+        case .meeting:
+            Image(systemName: "calendar")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.airdropLight)
+                .accessibilityLabel("Meeting soon")
+        case .agentWorking, .agentWaiting:
+            Image(systemName: "terminal.fill")
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.agent)
+                .accessibilityLabel("Claude")
         case .none:
             EmptyView()
         }
@@ -174,6 +185,26 @@ struct CollapsedView: View {
                 .font(.rounded(12.5))
                 .monospacedDigit()
                 .foregroundStyle(Theme.accent)
+        case .meeting:
+            if let meeting = calendar.plan.countdown {
+                TimelineView(.periodic(from: meeting.start, by: 1)) { context in
+                    Text(TimerController.format(meeting.start.timeIntervalSince(context.date)))
+                        .font(.rounded(12.5))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.airdropLight)
+                }
+            }
+        case .agentWorking:
+            // Still, not animated: an agent can work for a long time.
+            Image(systemName: "ellipsis")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.secondary)
+                .accessibilityLabel("Working")
+        case .agentWaiting:
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.agent)
+                .accessibilityLabel("Needs you")
         case .none:
             EmptyView()
         }
@@ -182,6 +213,7 @@ struct CollapsedView: View {
 
 struct PeekRow: View {
     let peek: Peek
+    var isBanner = false
 
     var body: some View {
         HStack(spacing: 9) {
@@ -197,8 +229,39 @@ struct PeekRow: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 2)
+        .padding(.horizontal, isBanner ? 0 : 20)
+        .padding(.bottom, isBanner ? 0 : 2)
+    }
+}
+
+/// An important pop-up while the notch is open: the same row on a solid capsule, with its action and a close button.
+struct PeekBanner: View {
+    @EnvironmentObject var model: NotchModel
+    let peek: Peek
+
+    var body: some View {
+        HStack(spacing: 10) {
+            PeekRow(peek: peek, isBanner: true)
+            if let action = peek.action {
+                Chip(title: action.title, selected: true) {
+                    model.performPeekAction?(action)
+                    model.dismissPeek()
+                }
+            }
+            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: "Dismiss") { model.dismissPeek() }
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 8)
+        .frame(height: 40)
+        .frame(maxWidth: 420)
+        .fixedSize(horizontal: true, vertical: false)
+        .background(
+            Capsule()
+                .fill(Color(white: 0.11))
+                .overlay(Capsule().strokeBorder(Theme.rim(top: 0.34, bottom: 0.08), lineWidth: 1))
+                .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
+        )
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -206,6 +269,7 @@ struct PeekRow: View {
 
 struct ExpandedView: View {
     @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var agents: AgentController
 
     var body: some View {
         VStack(spacing: 8) {
@@ -214,6 +278,10 @@ struct ExpandedView: View {
                 if model.isFileDragActive {
                     DropChoiceView()
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else if let request = agents.pending.first {
+                    ApprovalCard(request: request, count: agents.pending.count)
+                        .id(request.id)
+                        .transition(.opacity)
                 } else {
                     tabContent
                         .id(model.tab)
@@ -225,6 +293,13 @@ struct ExpandedView: View {
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
+        .overlay(alignment: .bottom) {
+            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty {
+                PeekBanner(peek: peek)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
         .foregroundStyle(.white)
     }
 
@@ -250,8 +325,8 @@ struct HeaderBar: View {
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 3) {
-                ForEach(NotchTab.allCases) { tab in
-                    TabButton(tab: tab, selected: model.tab == tab, lensNamespace: lensNamespace) {
+                ForEach(Array(model.tabLayout.shown(selected: model.tab).enumerated()), id: \.element) { index, tab in
+                    TabButton(tab: tab, number: index + 1, selected: model.tab == tab, lensNamespace: lensNamespace) {
                         withAnimation(reduceMotion ? .easeOut(duration: 0.15) : Theme.lens) { model.tab = tab }
                     }
                 }
@@ -298,6 +373,7 @@ struct HeaderBar: View {
 struct TabButton: View {
     @EnvironmentObject var model: NotchModel
     let tab: NotchTab
+    let number: Int
     let selected: Bool
     let lensNamespace: Namespace.ID
     let action: () -> Void
@@ -316,8 +392,9 @@ struct TabButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help(tab.title)
+        .help("\(tab.title) (⌘\(number))")
         .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
         // Spring-loaded: hovering a tab while dragging files switches to it.
         .fileDropTarget(
             isTargeted: Binding(

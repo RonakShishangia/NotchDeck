@@ -2,7 +2,14 @@ import SwiftUI
 
 struct ClipboardView: View {
     @EnvironmentObject var clipboard: ClipboardStore
+    @EnvironmentObject var model: NotchModel
     @State private var copiedID: UUID?
+    @State private var query = ""
+    @State private var isSearching = false
+
+    private var results: [ClipItem] {
+        isSearching ? clipboard.items.filter { $0.matches(query) } : clipboard.items
+    }
 
     private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
@@ -17,12 +24,22 @@ struct ClipboardView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if !clipboard.pins.isEmpty { PinnedRow(copiedID: $copiedID) }
                 HStack(spacing: 6) {
-                    SectionLabel(title: "Clipboard history")
-                    Label("Passwords are never saved", systemImage: "lock.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Theme.tertiary)
-                        .labelStyle(.titleAndIcon)
+                    if isSearching {
+                        ClipSearchField(query: $query) { endSearch() }
+                    } else {
+                        SectionLabel(title: "Clipboard history")
+                        Label("Passwords are never saved", systemImage: "lock.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(Theme.tertiary)
+                            .labelStyle(.titleAndIcon)
+                    }
                     Spacer()
+                    if !isSearching && !clipboard.items.isEmpty {
+                        PillButton(title: "Search", symbol: "magnifyingglass") {
+                            isSearching = true
+                            model.isEditingText = true
+                        }
+                    }
                     PillButton(title: clipboard.isPaused ? "Resume" : "Pause", symbol: clipboard.isPaused ? "play.fill" : "pause.fill") {
                         clipboard.isPaused.toggle()
                     }
@@ -44,17 +61,30 @@ struct ClipboardView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if results.isEmpty {
+                    Text("Nothing in the last \(ClipboardStore.limit) copies matches.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     AdaptiveScroll(axis: .vertical) {
                         LazyVGrid(columns: columns, spacing: 8) {
-                            ForEach(clipboard.items) { item in
+                            ForEach(results) { item in
                                 HistoryCard(item: item, copiedID: $copiedID)
                             }
                         }
                     }
                 }
             }
+            // Esc, or closing the notch, ends the search.
+            .onChange(of: model.isEditingText) { _, editing in if !editing { endSearch() } }
         }
+    }
+
+    private func endSearch() {
+        isSearching = false
+        query = ""
+        if model.isEditingText { model.isEditingText = false }
     }
 
     private var emptyMessage: String {
@@ -96,6 +126,38 @@ struct ClipboardView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
+    }
+}
+
+/// Search in the clipboard history. Showing it gives the notch the keyboard, until it's closed.
+private struct ClipSearchField: View {
+    @Binding var query: String
+    let onClose: () -> Void
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(Theme.tertiary)
+            TextField("Search copies", text: $query)
+                .textFieldStyle(.plain)
+                .font(.system(size: 11.5))
+                .focused($isFocused)
+            Button(action: onClose) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.tertiary)
+            }
+            .buttonStyle(.plain)
+            .help("Close search (Esc)")
+            .accessibilityLabel("Close search")
+        }
+        .padding(.horizontal, 8)
+        .frame(width: 240, height: 22)
+        .background(Capsule().fill(Color.white.opacity(0.1)))
+        .overlay(Capsule().strokeBorder(Theme.accent.opacity(isFocused ? 0.7 : 0), lineWidth: 1))
+        .onAppear { isFocused = true }
     }
 }
 

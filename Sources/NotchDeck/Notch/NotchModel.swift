@@ -32,7 +32,9 @@ enum NotchTab: String, CaseIterable, Identifiable {
 
 /// What the collapsed notch shows on either side of the camera housing.
 enum LiveActivity: Equatable {
-    case none, media, timer
+    case none, media, timer, meeting
+    /// A coding agent at work, or waiting for you.
+    case agentWorking, agentWaiting
 
     /// The app whose playback the tile shows: Music, Spotify or another app playing sound.
     struct Playback: Equatable {
@@ -40,27 +42,23 @@ enum LiveActivity: Equatable {
         var isPlaying: Bool
     }
 
-    /// Picks the closed notch's activity. A running timer wins over playback.
+    /// Picks the closed notch's activity: an agent waiting for you, a meeting about to start,
+    /// a running timer, playback, and last an agent that's just working.
     ///
     /// An app's own playback isn't shown while that app is in full screen, for example a video in a full-screen
     /// browser: it would only repeat what's already on screen. Everything else still shows, including music from
     /// another app.
-    static func resolve(playback: Playback?, timerRunning: Bool, enabled: Bool, fullScreenApps: Set<String>) -> LiveActivity {
+    static func resolve(
+        playback: Playback?, timerRunning: Bool, meetingSoon: Bool = false, agent: AgentBoard.Phase? = nil, enabled: Bool,
+        fullScreenApps: Set<String>
+    ) -> LiveActivity {
         guard enabled else { return .none }
+        if agent == .waiting { return .agentWaiting }
+        if meetingSoon { return .meeting }
         if timerRunning { return .timer }
         if let playback, playback.isPlaying, !fullScreenApps.contains(playback.bundleID) { return .media }
-        return .none
+        return agent == .working ? .agentWorking : .none
     }
-}
-
-/// A short notification that grows out of the collapsed notch.
-struct Peek: Equatable {
-    let id = UUID()
-    var symbol: String
-    var title: String
-    var subtitle: String?
-    var tint: Color = Theme.accent
-    var glyph: Color = .black
 }
 
 @MainActor
@@ -69,13 +67,22 @@ final class NotchModel: ObservableObject {
     @Published var tab: NotchTab {
         didSet { UserDefaults.standard.set(tab.rawValue, forKey: Keys.tab) }
     }
+    @Published var tabLayout: TabLayout {
+        didSet {
+            UserDefaults.standard.set(tabLayout.order.map(\.rawValue), forKey: Keys.tabOrder)
+            UserDefaults.standard.set(tabLayout.hidden.map(\.rawValue).sorted(), forKey: Keys.hiddenTabs)
+        }
+    }
     @Published var isPinned = false
+    /// True while a text field in the notch is being typed in. The notch then has the keyboard and stays open.
+    @Published var isEditingText = false
     @Published var isDropTargeted = false
     /// True while files dragged from another app are held over the screen; the expanded
     /// notch then shows Shelf / AirDrop drop zones instead of the current tab.
     @Published var isFileDragActive = false
     @Published var liveActivity: LiveActivity = .none
-    @Published var peek: Peek?
+    /// The pop-up on screen: below the closed notch, or a banner in the open one.
+    @Published private(set) var peek: Peek?
 
     /// Size of the black shape when idle: the physical notch plus its small "ears".
     @Published var notchSize = CGSize(width: 200, height: 32)
@@ -85,7 +92,13 @@ final class NotchModel: ObservableObject {
         didSet { UserDefaults.standard.set(openOnHover, forKey: Keys.openOnHover) }
     }
     @Published var showLiveActivity: Bool {
-        didSet { UserDefaults.standard.set(showLiveActivity, forKey: Keys.liveActivity) }
+        didSet {
+            UserDefaults.standard.set(showLiveActivity, forKey: Keys.liveActivity)
+            if !showLiveActivity {
+                peeks.removeAll()
+                showCurrentPeek()
+            }
+        }
     }
     @Published var appearance: NotchAppearance {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
@@ -107,15 +120,24 @@ final class NotchModel: ObservableObject {
 
     /// Opens the Settings window; set by the app delegate.
     var openSettings: (@MainActor () -> Void)?
+    /// Opens a call and closes the notch; set by the app delegate.
+    var joinMeeting: (@MainActor (URL) -> Void)?
+    /// Runs a banner's button; set by the app delegate.
+    var performPeekAction: (@MainActor (Peek.Action) -> Void)?
     /// False when another app already owns the ⌃⌥N shortcut.
     @Published var hotKeyAvailable = true
 
     let expandedSize = CGSize(width: 680, height: 254)
 
+    private var peeks = PeekQueue()
     private var peekDismissal: DispatchWorkItem?
+    /// In the open notch a banner stays long enough to reach its button.
+    private static let bannerDuration: TimeInterval = 8
 
     private enum Keys {
         static let tab = "selectedTab"
+        static let tabOrder = "tabOrder"
+        static let hiddenTabs = "hiddenTabs"
         static let openOnHover = "openOnHover"
         static let liveActivity = "showLiveActivity"
         static let appearance = "appearance"
@@ -125,6 +147,8 @@ final class NotchModel: ObservableObject {
     init() {
         let defaults = UserDefaults.standard
         tab = NotchTab(rawValue: defaults.string(forKey: Keys.tab) ?? "") ?? .home
+        tabLayout = TabLayout(
+            savedOrder: defaults.stringArray(forKey: Keys.tabOrder) ?? [], savedHidden: defaults.stringArray(forKey: Keys.hiddenTabs) ?? [])
         openOnHover = defaults.object(forKey: Keys.openOnHover) as? Bool ?? true
         showLiveActivity = defaults.object(forKey: Keys.liveActivity) as? Bool ?? true
         appearance = NotchAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .liquidGlass
@@ -139,23 +163,66 @@ final class NotchModel: ObservableObject {
         switch liveActivity {
         case .none:
             return notchSize
-        case .media:
+        case .media, .agentWorking, .agentWaiting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 10), height: notchSize.height)
-        case .timer:
+        case .timer, .meeting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 26), height: notchSize.height)
         }
     }
 
-    func showPeek(_ peek: Peek, duration: TimeInterval = 3) {
+    /// Shows a pop-up, or queues it. Turning off live activity turns off every pop-up.
+    func showPeek(_ peek: Peek) {
+        guard showLiveActivity else { return }
+        peeks.add(peek, isOpen: isExpanded)
+        showCurrentPeek()
+    }
+
+    func dismissPeek() {
+        guard let peek else { return }
+        peeks.finish(peek.id)
+        showCurrentPeek()
+    }
+
+    func removePeeks(topic: String) {
+        peeks.remove(topic: topic)
+        showCurrentPeek()
+    }
+
+    /// Called just before the notch opens.
+    func prepareToOpen() {
         guard !isExpanded else { return }
+        peeks.notchOpened()
+        showCurrentPeek()
+        if let peek { scheduleDismissal(of: peek, after: Self.bannerDuration) }
+    }
+
+    private func showCurrentPeek() {
+        guard peeks.current != peek else { return }
+        peek = peeks.current
         peekDismissal?.cancel()
-        self.peek = peek
+        guard let peek else { return }
+        scheduleDismissal(of: peek, after: isExpanded ? max(peek.duration, Self.bannerDuration) : peek.duration)
+        let text = [peek.title, peek.subtitle].compactMap { $0 }.joined(separator: ", ")
+        if peek.priority == .important { AccessibilityNotification.Announcement(text).post() }
+    }
+
+    private func scheduleDismissal(of peek: Peek, after duration: TimeInterval) {
+        peekDismissal?.cancel()
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
-                if self?.peek?.id == peek.id { self?.peek = nil }
+                guard let self else { return }
+                self.peeks.finish(peek.id)
+                self.showCurrentPeek()
             }
         }
         peekDismissal = work
         DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
     }
+
+    #if DEBUG
+        /// Shows a pop-up without a queue or a timer, for `--snapshot` renders and layout tests.
+        func debugShowPeek(_ peek: Peek?) {
+            self.peek = peek
+        }
+    #endif
 }

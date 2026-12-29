@@ -9,14 +9,21 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1")
     ],
     targets: [
+        // Shared by the app and its Claude Code hook. Foundation only, so the hook starts fast.
+        .target(name: "AgentWire", path: "Sources/AgentWire"),
+        // Bundled next to the app's executable as notchdeck-hook.
+        .executableTarget(name: "notchdeck-hook", dependencies: ["AgentWire"], path: "Sources/NotchDeckHook"),
         .executableTarget(
             name: "NotchDeck",
-            dependencies: [.product(name: "Sparkle", package: "Sparkle")],
+            dependencies: ["AgentWire", .product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/NotchDeck",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("AVFoundation"),
+                .linkedFramework("EventKit"),
+                .linkedFramework("CoreBluetooth"),
+                .linkedFramework("IOBluetooth"),
                 .linkedFramework("IOKit"),
                 .linkedFramework("Carbon"),
                 .linkedFramework("ServiceManagement"),
@@ -28,7 +35,7 @@ let package = Package(
         ),
         .testTarget(
             name: "NotchDeckTests",
-            dependencies: ["NotchDeck"],
+            dependencies: ["NotchDeck", "AgentWire"],
             path: "Tests/NotchDeckTests"
         ),
     ]
