@@ -34,6 +34,38 @@ extension Font {
     }
 }
 
+private struct ShowsTooltipsKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// Off while the notch is hidden from screen sharing: macOS draws a tooltip in a window of its own, which would
+    /// still be shared.
+    var showsTooltips: Bool {
+        get { self[ShowsTooltipsKey.self] }
+        set { self[ShowsTooltipsKey.self] = newValue }
+    }
+}
+
+private struct NotchTooltip: ViewModifier {
+    @Environment(\.showsTooltips) private var showsTooltips
+    let text: String
+
+    func body(content: Content) -> some View {
+        // An empty tooltip isn't shown. VoiceOver still gets the text, which `help` would otherwise give it.
+        content
+            .help(showsTooltips ? text : "")
+            .accessibilityHint(showsTooltips ? "" : text)
+    }
+}
+
+extension View {
+    /// Use this in the notch instead of `help`, so the tooltip isn't shared while the notch is hidden.
+    func notchTooltip(_ text: String) -> some View {
+        modifier(NotchTooltip(text: text))
+    }
+}
+
 struct Card<Content: View>: View {
     var padding: CGFloat = 12
     @ViewBuilder var content: Content
@@ -98,7 +130,7 @@ struct IconButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
-        .help(help)
+        .notchTooltip(help)
         .accessibilityLabel(help.isEmpty ? symbol : help)
     }
 }

@@ -31,6 +31,12 @@ final class NotchPanel: NSPanel {
     var acceptsKeys = false
     var onCommand: ((PanelCommand) -> Bool)?
 
+    /// Leaves the panel out of screen sharing, recordings and screenshots. It stays visible on this Mac.
+    var isHiddenFromCapture: Bool {
+        get { sharingType == .none }
+        set { sharingType = newValue ? .none : .readOnly }
+    }
+
     override var canBecomeKey: Bool { acceptsKeys }
     override var canBecomeMain: Bool { false }
 

@@ -5,6 +5,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Hide the notch from screen sharing** (off by default): you still see the notch, but it's left out of screen sharing, recordings and screenshots. Switch it from the menu bar icon, the notch's ⋯ menu or Settings › General. It needs no permission. Whether it's hidden depends on your macOS version and the app you share with, so check with a test call first. Menus and the Settings window can still be seen; the notch's tooltips are turned off.
 - **Claude Code in the notch** (off by default, Settings › Agents):
   - The closed notch and Home show when Claude Code is working or needs you, and a pop-up tells you when a longer turn finishes. NotchDeck gets the project folder's name, never your prompts, Claude's replies or your code.
   - Connecting adds hooks to `~/.claude/settings.json`. NotchDeck shows the exact change first and saves a backup, and Disconnect takes out only its own hooks.

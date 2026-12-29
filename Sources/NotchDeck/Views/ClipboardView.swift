@@ -150,7 +150,7 @@ private struct ClipSearchField: View {
                     .foregroundStyle(Theme.tertiary)
             }
             .buttonStyle(.plain)
-            .help("Close search (Esc)")
+            .notchTooltip("Close search (Esc)")
             .accessibilityLabel("Close search")
         }
         .padding(.horizontal, 8)
@@ -230,7 +230,7 @@ private struct PinChip: View {
             .fixedSize(horizontal: true, vertical: false)
         }
         .buttonStyle(PressableStyle())
-        .help(copied ? "Copied" : "Click to copy")
+        .notchTooltip(copied ? "Copied" : "Click to copy")
     }
 }
 
@@ -282,7 +282,7 @@ private struct HistoryCard: View {
         .buttonStyle(PressableStyle())
         .disabled(!isPinned && !clipboard.canPin(item))
         .opacity(!isPinned && !clipboard.canPin(item) ? 0.4 : 1)
-        .help(helpText)
+        .notchTooltip(helpText)
         .accessibilityLabel(isPinned ? "Unpin" : "Pin")
     }
 
@@ -348,7 +348,7 @@ struct ClipCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help("Click to copy")
+        .notchTooltip("Click to copy")
     }
 
     static func age(of date: Date, now: Date) -> String {

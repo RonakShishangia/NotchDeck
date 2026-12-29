@@ -20,6 +20,26 @@ struct NotchModelTests {
         #expect(model.collapsedSize == CGSize(width: 191, height: 32))
     }
 
+    @Test func hidingFromScreenSharingIsRemembered() {
+        let key = "hidesFromScreenSharing"
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+
+        UserDefaults.standard.removeObject(forKey: key)
+        #expect(!NotchModel().hidesFromScreenSharing)
+        NotchModel().hidesFromScreenSharing = true
+        #expect(NotchModel().hidesFromScreenSharing)
+    }
+
+    @Test func hiddenPanelIsLeftOutOfCaptures() {
+        let panel = NotchPanel(size: CGSize(width: 100, height: 40))
+        #expect(!panel.isHiddenFromCapture)
+        panel.isHiddenFromCapture = true
+        #expect(panel.sharingType == .none)
+        panel.isHiddenFromCapture = false
+        #expect(panel.sharingType == .readOnly)
+    }
+
     @Test func liveActivitiesWidenTheNotch() {
         let model = makeModel()
         model.liveActivity = .media

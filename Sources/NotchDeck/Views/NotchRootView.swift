@@ -36,6 +36,7 @@ struct NotchRootView: View {
                 staticNotch
             }
         }
+        .environment(\.showsTooltips, !model.hidesFromScreenSharing)
     }
 
     private func liquidState(at date: Date) -> LiquidState? {
@@ -361,7 +362,7 @@ struct HeaderBar: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
-                .help(model.isPinned ? "Unpin" : "Keep open")
+                .notchTooltip(model.isPinned ? "Unpin" : "Keep open")
                 SettingsMenu()
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -392,7 +393,7 @@ struct TabButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help("\(tab.title) (⌘\(number))")
+        .notchTooltip("\(tab.title) (⌘\(number))")
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         // Spring-loaded: hovering a tab while dragging files switches to it.
@@ -423,6 +424,7 @@ struct SettingsMenu: View {
             Divider()
             Toggle("Open on hover", isOn: $model.openOnHover)
             Toggle("Live activities in the notch", isOn: $model.showLiveActivity)
+            Toggle("Hide from screen sharing", isOn: $model.hidesFromScreenSharing)
             Toggle("Launch at login", isOn: $model.launchAtLogin)
             Divider()
             Text("Toggle notch: ⌃⌥N")
@@ -441,6 +443,6 @@ struct SettingsMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Settings")
+        .notchTooltip("Settings")
     }
 }
