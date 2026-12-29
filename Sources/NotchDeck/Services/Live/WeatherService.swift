@@ -101,8 +101,18 @@ struct WeatherReport: Equatable {
 final class WeatherService: ObservableObject {
     struct Place: Codable, Equatable {
         var name: String
+        /// Region and country, because many towns share a name.
+        var area: String?
         var latitude: Double
         var longitude: Double
+
+        var fullName: String { [name, area].compactMap { $0 }.joined(separator: ", ") }
+
+        /// Region and country, without repeating the town itself (as in Berlin, Berlin).
+        static func area(of name: String, region: String?, country: String?) -> String? {
+            let parts = [region, country].compactMap { $0 }.filter { !$0.isEmpty && $0 != name }
+            return parts.isEmpty ? nil : parts.joined(separator: ", ")
+        }
     }
 
     @Published var isEnabled: Bool {
@@ -152,14 +162,17 @@ final class WeatherService: ObservableObject {
                 problem = "\u{201C}\(town)\u{201D} wasn't found."
                 return
             }
-            set(Place(name: found.locality ?? found.name ?? town, latitude: at.latitude, longitude: at.longitude))
+            let name = found.locality ?? found.name ?? town
+            let area = Place.area(of: name, region: found.administrativeArea, country: found.country)
+            set(Place(name: name, area: area, latitude: at.latitude, longitude: at.longitude))
         }
     }
 
     func set(_ new: Place) {
         // Two decimals is about a kilometre: right for the weather, and not an address.
         let rounded = Place(
-            name: new.name, latitude: (new.latitude * 100).rounded() / 100, longitude: (new.longitude * 100).rounded() / 100)
+            name: new.name, area: new.area, latitude: (new.latitude * 100).rounded() / 100, longitude: (new.longitude * 100).rounded() / 100
+        )
         place = rounded
         defaults.set(try? JSONEncoder().encode(rounded), forKey: "weatherPlace")
         report = nil

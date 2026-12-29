@@ -6,7 +6,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 
 ### Added
 - **Live features** (all off by default, Settings › Live):
-  - **Weather** on Home for a town you type, from MET Norway. It never asks for your location. It needs a contact address in the build (`NDWeatherContact`).
+  - **Weather** on Home for a town you type, from MET Norway. It never asks for your location.
   - **Messages:** new iMessages and texts pop up, and Reply answers them from the notch. You can blur the text until you point at it, play a chime, and show names from Contacts. It needs Full Disk Access, because macOS has no official way to read messages, so a macOS update could stop it working. Nothing is sent until you press Send or Return.
   - **Lyrics** under the closed notch for Music and Spotify, line by line. NotchDeck comes with none: choose a folder of timed `.lrc` files, or enter the address of a server that works like LRCLIB.
   - **Markets:** prices for up to four symbols on Home, from Finnhub with your own key, which is kept in your keychain.

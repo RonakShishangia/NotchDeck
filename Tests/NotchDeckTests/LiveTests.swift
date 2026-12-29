@@ -51,6 +51,22 @@ struct WeatherTests {
         {"time":"2026-12-31T13:00:00Z","data":{"instant":{"details":{"air_temperature":20}}}}]}}
         """
 
+    @Test func saysWhichTownItFound() throws {
+        typealias Place = WeatherService.Place
+        let mons = Place(
+            name: "Mons", area: Place.area(of: "Mons", region: "Hainault", country: "Belgium"), latitude: 50.45, longitude: 3.95)
+        #expect(mons.fullName == "Mons, Hainault, Belgium")
+        #expect(Place.area(of: "Berlin", region: "Berlin", country: "Germany") == "Germany")
+        #expect(Place.area(of: "Singapore", region: nil, country: "Singapore") == nil)
+        #expect(Place(name: "Bergen", latitude: 60.39, longitude: 5.32).fullName == "Bergen")
+    }
+
+    @Test func theAppNamesAContact() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Info.plist")
+        let contact = try #require(NSDictionary(contentsOf: file)?["NDWeatherContact"] as? String)
+        #expect(URL(string: contact)?.scheme == "https")
+    }
+
     @Test func reads() throws {
         let report = try WeatherReport.parse(Data(Self.forecast.utf8), now: now)
         #expect(report == WeatherReport(temperature: 4.2, high: 6, low: -1.5, code: "partlycloudy_day"))
