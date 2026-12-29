@@ -234,8 +234,7 @@ final class NotchModel: ObservableObject {
         peekDismissal?.cancel()
         guard let peek else { return }
         scheduleDismissal(of: peek, after: isExpanded ? max(peek.duration, Self.bannerDuration) : peek.duration)
-        let text = [peek.title, peek.subtitle].compactMap { $0 }.joined(separator: ", ")
-        if peek.priority == .important { AccessibilityNotification.Announcement(text).post() }
+        if peek.priority == .important { AccessibilityNotification.Announcement(peek.announcement).post() }
     }
 
     private func scheduleDismissal(of peek: Peek, after duration: TimeInterval) {

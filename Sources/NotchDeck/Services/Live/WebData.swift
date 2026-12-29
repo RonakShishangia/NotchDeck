@@ -25,11 +25,30 @@ enum WebData {
         guard request.url?.scheme == "https" else { throw Failure.notHTTPS }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 15
+        configuration.timeoutIntervalForResource = 30
         configuration.httpShouldSetCookies = false
         let session = URLSession(configuration: configuration)
         defer { session.finishTasksAndInvalidate() }
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, data.count <= limit else { throw Failure.unreadable }
-        return (data, http)
+        let (bytes, response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse, http.expectedContentLength <= Int64(limit) else {
+            bytes.task.cancel()
+            throw Failure.unreadable
+        }
+        do {
+            return (try await collect(bytes, limit: limit), http)
+        } catch {
+            bytes.task.cancel()
+            throw error
+        }
+    }
+
+    /// Stops reading at the limit, so an endless answer can't fill the memory.
+    static func collect<Bytes: AsyncSequence>(_ bytes: Bytes, limit: Int) async throws -> Data where Bytes.Element == UInt8 {
+        var data = Data()
+        for try await byte in bytes {
+            guard data.count < limit else { throw Failure.unreadable }
+            data.append(byte)
+        }
+        return data
     }
 }

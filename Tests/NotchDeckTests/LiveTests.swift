@@ -370,6 +370,27 @@ struct MessagesTests {
     }
 }
 
+@Suite("Live safety")
+struct LiveSafetyTests {
+    @Test func blurredTextIsNotReadAloud() {
+        var peek = Peek(symbol: "message.fill", title: "Maya", subtitle: "The code is 1234")
+        #expect(peek.announcement == "Maya, The code is 1234")
+        peek.isPrivate = true
+        #expect(peek.announcement == "Maya, Hidden message")
+    }
+
+    /// An answer without an end has to stop at the limit, or this test never finishes.
+    @Test(.timeLimit(.minutes(1))) func stopsReadingAtTheLimit() async throws {
+        let endless = AsyncStream<UInt8>(unfolding: { 65 })
+        await #expect(throws: WebData.Failure.unreadable) { try await WebData.collect(endless, limit: 1_000) }
+        let short = AsyncStream<UInt8> { stream in
+            for byte in 0..<UInt8(10) { stream.yield(byte) }
+            stream.finish()
+        }
+        #expect(try await WebData.collect(short, limit: 10) == Data(0..<10))
+    }
+}
+
 @Suite("Live tiles", .serialized)
 @MainActor
 struct LiveTileTests {

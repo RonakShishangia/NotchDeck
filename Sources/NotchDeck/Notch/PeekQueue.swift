@@ -45,6 +45,11 @@ struct Peek: Equatable, Identifiable {
     var level: Double?
     /// The subtitle stays blurred until you point at it.
     var isPrivate = false
+
+    /// What VoiceOver says when it appears. Text that's blurred on screen isn't read aloud either.
+    var announcement: String {
+        [title, isPrivate && subtitle != nil ? "Hidden message" : subtitle].compactMap { $0 }.joined(separator: ", ")
+    }
 }
 
 /// Decides which pop-up shows and which wait. Knows nothing about time: the model calls `finish` when one is done.
