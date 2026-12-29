@@ -13,7 +13,7 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Calendar events (title, time, call link, whether others are invited) | Only if you turn on **Show upcoming meetings** in Settings › Alerts | Read from the Calendar database on this Mac and shown in the notch. Never changed, stored or sent. A call link opens only when you click Join |
 | Clipboard text and images | Only if you turn on clipboard history | Kept in memory (last 30 items, up to 10 of them images) and gone when NotchDeck quits. Items marked as concealed by password managers are skipped |
 | Pinned clips | When you pin a clip | Saved on this Mac in `~/Library/Application Support/NotchDeck/Pins` so they survive quitting, unless you turn off **Remember pinned clips** in Settings › General (which deletes that folder). Only pins are saved, never the history. Never sent anywhere |
-| Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded |
+| Files on the Shelf | When you drop them there | Only their locations are remembered, in NotchDeck's preferences. Files are never copied or uploaded. Converting an image, when you choose to, saves a new file next to the original |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |
 | CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |

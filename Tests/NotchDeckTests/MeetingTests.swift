@@ -10,6 +10,8 @@ struct MeetingLinkTests {
     @Test(arguments: [
         "https://zoom.us/j/123456789?pwd=abc", "https://acme.zoom.us/j/123456789", "https://meet.google.com/abc-defg-hij",
         "https://teams.microsoft.com/l/meetup-join/19%3ameeting", "https://teams.live.com/meet/9312", "https://acme.webex.com/meet/sam",
+        "https://acme.webex.com/acme/j.php?MTID=m1", "https://zoom.us/my/sam.lee",
+        "https://teams.microsoft.com/l/meetup-join/19%3am_x%40thread.v2/0?context=%7b%7d",
         "https://facetime.apple.com/join#v=1&p=x", "https://whereby.com/acme",
     ])
     func knownServicesAreRecognised(link: String) {
@@ -20,6 +22,8 @@ struct MeetingLinkTests {
         "http://zoom.us/j/123", "https://zoom.us.evil.com/j/123", "https://evilzoom.us/j/123", "https://zoom.us@evil.com/j/123",
         "https://zoom.us/u/abc", "https://meet.google.com/tel/123", "https://teams.microsoft.com/meetingOptions/?x=1",
         "https://user@zoom.us/j/123", "https://zoom.us:8443/j/123", "https://example.com/zoom.us/j/1", "file:///j/1",
+        "https://zoom.us/j/../signin", "https://zoom.us/j/%2e%2e/signin",
+        "https://zoom.us/j/1%2f..%2fsignin", "https://meet.google.com/lookup/../tel/1", "https://acme.webex.com/x/y/meet/../z",
     ])
     func everythingElseIsNot(link: String) {
         #expect(!isMeeting(link))

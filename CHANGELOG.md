@@ -5,6 +5,8 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **Convert images on the Shelf:** right-click › Convert to PNG, JPEG, HEIC or TIFF. The new file is saved next to the original and added to the Shelf. Nothing is overwritten.
+- **Search in Clipboard history:** matches the whole text of each copy, not just the line on its card. Esc closes the search.
 - **Meetings** (off by default, Settings › Alerts):
   - Five minutes before a meeting, a pop-up shows its title and time, and the closed notch counts down until it starts.
   - Home shows your next event, with a Join button for Zoom, Google Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.

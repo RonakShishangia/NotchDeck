@@ -210,6 +210,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        shelf.onConversionFailed = { [weak self] url, error in
+            self?.model.showPeek(
+                Peek(
+                    symbol: "exclamationmark", title: "\(url.lastPathComponent) wasn't converted", subtitle: error.localizedDescription,
+                    tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
+        }
+
         timer.onFinish = { [weak self] mode in
             NSSound(named: "Glass")?.play()
             self?.model.showPeek(mode.finishedPeek)
