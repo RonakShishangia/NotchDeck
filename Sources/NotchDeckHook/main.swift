@@ -31,7 +31,9 @@ let input = FileHandle.standardInput.readDataToEndOfFile()
 guard let message = AgentMessage(claudeHookInput: input, approvals: arguments.contains("--approvals"), ancestors: ancestors()),
     let socket = AgentSocket.connect(to: AgentSocket.defaultURL),
     // Something else could be listening there, and it mustn't see requests or answer them.
-    let app = AgentPeer.sibling("NotchDeck"), AgentPeer.isRunning(app, on: socket),
+    let app = AgentPeer.sibling("NotchDeck"), let peer = AgentPeer.verifiedToken(running: app, on: socket),
+    // Nothing can answer before the question is sent.
+    !AgentSocket.hasInput(socket),
     AgentSocket.writeLine(message, to: socket)
 else { exit(0) }
 
@@ -39,8 +41,8 @@ else { exit(0) }
 let timeout = message.event == .permission ? AgentSocket.approvalTimeout : 1
 if let line = AgentSocket.readLine(from: socket, timeout: timeout),
     message.event == .permission,
-    // Check again: the socket could have been shared with another process, and this is the one that answered.
-    AgentPeer.isRunning(app, on: socket),
+    // The socket could be shared with another process, so the answer must come from the very one that was checked.
+    AgentPeer.token(on: socket) == peer,
     let decision = try? JSONDecoder().decode(AgentDecision.self, from: line),
     let output = decision.claudeHookOutput
 {

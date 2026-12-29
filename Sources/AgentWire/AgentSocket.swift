@@ -58,6 +58,12 @@ public enum AgentSocket {
         }
     }
 
+    /// Whether something has already arrived, or the other end has closed.
+    public static func hasInput(_ descriptor: Int32) -> Bool {
+        var poller = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
+        return poll(&poller, 1, 0) != 0
+    }
+
     /// Reads one line. Nil on a timeout, a closed connection, or more than `messageLimit` bytes.
     public static func readLine(from descriptor: Int32, timeout: TimeInterval) -> Data? {
         let deadline = Date().addingTimeInterval(timeout)
