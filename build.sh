@@ -92,6 +92,8 @@ step "Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
+# The Claude Code hook. It uses system libraries only.
+cp "$BIN_DIR/notchdeck-hook" "$APP/Contents/MacOS/notchdeck-hook"
 # Sparkle (in-app updates). ditto keeps the framework's symlinks; headers and modules aren't needed at run time.
 SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
 ditto "$BIN_DIR/Sparkle.framework" "$SPARKLE"
@@ -136,6 +138,7 @@ done
 sign "$SPARKLE/Versions/B/Autoupdate"
 sign "$SPARKLE/Versions/B/Updater.app"
 sign "$SPARKLE"
+sign --identifier app.notchdeck.NotchDeck.hook "$APP/Contents/MacOS/notchdeck-hook"
 sign --entitlements "$APP_ENTITLEMENTS" "$APP"
 codesign --verify --deep --strict --verbose=1 "$APP" 2>&1 | sed 's/^/  /'
 

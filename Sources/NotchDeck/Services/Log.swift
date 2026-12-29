@@ -12,5 +12,6 @@ enum Log {
     static let camera = Logger(subsystem: subsystem, category: "camera")
     static let airdrop = Logger(subsystem: subsystem, category: "airdrop")
     static let system = Logger(subsystem: subsystem, category: "system")
+    static let agents = Logger(subsystem: subsystem, category: "agents")
     static let updates = Logger(subsystem: subsystem, category: "updates")
 }

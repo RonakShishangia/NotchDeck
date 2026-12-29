@@ -1,4 +1,5 @@
 #if DEBUG
+    import AgentWire
     import AppKit
     import SwiftUI
 
@@ -61,6 +62,7 @@
                         .environmentObject(delegate.pointer)
                         .environmentObject(delegate.melt)
                         .environmentObject(delegate.calendar)
+                        .environmentObject(delegate.agents)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -120,6 +122,25 @@
             render("23-meeting-peek", expanded: false, activity: .meeting, peek: soon.peek(title: soon.title), size: collapsedSize)
             render("24-home-meeting", expanded: true, tab: .home, size: expandedSize)
             delegate.calendar.debugShowSample([])
+
+            let working = AgentMessage(event: .working, session: "a", project: "harbour-site")
+            delegate.agents.debugShow([working])
+            render("25-live-agent-working", expanded: false, activity: .agentWorking, size: collapsedSize)
+            render("26-home-agent", expanded: true, tab: .home, size: expandedSize)
+            delegate.agents.debugShow([
+                AgentMessage(
+                    event: .permission, session: "a", project: "harbour-site",
+                    request: .init(
+                        tool: "Bash", folder: "/Users/sam/Code/harbour-site",
+                        input: #"{"command":"npm run build && rsync -a dist/ staging:/srv/www/","description":"Build and copy to staging"}"#
+                    ))
+            ])
+            render(
+                "27-agent-needs-you", expanded: false, activity: .agentWaiting,
+                peek: Peek(symbol: "hand.raised.fill", title: "Claude needs you", subtitle: "harbour-site", tint: Theme.agent),
+                size: collapsedSize)
+            render("28-agent-approval", expanded: true, tab: .home, size: expandedSize)
+            delegate.agents.debugShow([])
 
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()

@@ -162,6 +162,11 @@ struct CollapsedView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.airdropLight)
                 .accessibilityLabel("Meeting soon")
+        case .agentWorking, .agentWaiting:
+            Image(systemName: "terminal.fill")
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.agent)
+                .accessibilityLabel("Claude")
         case .none:
             EmptyView()
         }
@@ -189,6 +194,17 @@ struct CollapsedView: View {
                         .foregroundStyle(Theme.airdropLight)
                 }
             }
+        case .agentWorking:
+            // Still, not animated: an agent can work for a long time.
+            Image(systemName: "ellipsis")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.secondary)
+                .accessibilityLabel("Working")
+        case .agentWaiting:
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.agent)
+                .accessibilityLabel("Needs you")
         case .none:
             EmptyView()
         }
@@ -253,6 +269,7 @@ struct PeekBanner: View {
 
 struct ExpandedView: View {
     @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var agents: AgentController
 
     var body: some View {
         VStack(spacing: 8) {
@@ -261,6 +278,10 @@ struct ExpandedView: View {
                 if model.isFileDragActive {
                     DropChoiceView()
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                } else if let request = agents.pending.first {
+                    ApprovalCard(request: request, count: agents.pending.count)
+                        .id(request.id)
+                        .transition(.opacity)
                 } else {
                     tabContent
                         .id(model.tab)
@@ -273,7 +294,7 @@ struct ExpandedView: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
         .overlay(alignment: .bottom) {
-            if let peek = model.peek, !model.isFileDragActive {
+            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty {
                 PeekBanner(peek: peek)
                     .padding(.bottom, 12)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))

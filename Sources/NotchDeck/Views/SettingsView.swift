@@ -11,6 +11,8 @@ struct SettingsView: View {
                 .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
             AlertSettings()
                 .tabItem { Label("Alerts", systemImage: "bell") }
+            AgentSettings()
+                .tabItem { Label("Agents", systemImage: "terminal") }
             MediaSettings()
                 .tabItem { Label("Media", systemImage: "play.rectangle") }
             AppearanceSettings()
@@ -20,7 +22,7 @@ struct SettingsView: View {
             AboutSettings()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 540, height: 460)
+        .frame(width: 580, height: 480)
     }
 }
 

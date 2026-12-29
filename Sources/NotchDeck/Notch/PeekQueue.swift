@@ -14,12 +14,14 @@ struct Peek: Equatable, Identifiable {
     enum Action: Equatable {
         case startBreak, startFocus
         case join(URL)
+        case openApp(pid_t)
 
         var title: String {
             switch self {
             case .startBreak: "Start break"
             case .startFocus: "Start focus"
             case .join: "Join"
+            case .openApp: "Open"
             }
         }
     }
