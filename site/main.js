@@ -21,6 +21,7 @@ let leaveTimer = 0;
 let sayTimer = 0;
 let flash = null; // a pop-up that covers everything else for a moment
 let flashTimer = 0;
+let isPopUpDismissed = false; // closed with its own button: gone until the next part of the day
 
 function show({ panel = null, activity = null, peek = null }) {
   const mode = panel ? "open" : peek ? "peek" : "closed";
@@ -36,6 +37,8 @@ function show({ panel = null, activity = null, peek = null }) {
   $$(".peek").forEach((item) => {
     item.classList.toggle("on", mode === "peek" && item.dataset.peek === peek);
   });
+  $$(".banner").forEach((item) => (item.hidden = !panel || panel === "reply" || item.dataset.banner !== peek));
+  tabs.at(-1).hidden = scene.dataset.open !== "prompter"; // Desk: in the app it's there while one of its tools is on
   if (panel) {
     $$(".panel").forEach((item) => item.classList.toggle("on", item.dataset.panel === panel));
     tabs.forEach((tab) => {
@@ -51,7 +54,8 @@ function show({ panel = null, activity = null, peek = null }) {
 }
 
 function update() {
-  const { open, activity, peek } = scene.dataset;
+  const { open, activity } = scene.dataset;
+  const peek = isPopUpDismissed ? null : scene.dataset.peek;
   if (flash) show({ activity, peek: flash });
   else if (held === "closed") show({ activity });
   else show({ panel: held ?? open, activity, peek });
@@ -103,11 +107,12 @@ document.addEventListener("keydown", (event) => {
 for (const tab of tabs) {
   tab.addEventListener("click", () => hold(tab.dataset.tab));
   tab.addEventListener("keydown", (event) => {
-    const index = tabs.indexOf(tab);
-    const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    const shown = tabs.filter((item) => !item.hidden);
+    const index = shown.indexOf(tab);
+    const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: shown.length - 1 }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    const next = tabs[(target + tabs.length) % tabs.length];
+    const next = shown[(target + shown.length) % shown.length];
     hold(next.dataset.tab);
     next.focus();
   });
@@ -119,6 +124,13 @@ $$("[data-hold]").forEach((item) =>
   item.addEventListener("click", () => {
     hold(item.dataset.hold);
     $(`[data-panel="${item.dataset.hold}"] input`)?.focus({ preventScroll: true });
+  }),
+);
+$$("[data-dismiss]").forEach((item) =>
+  item.addEventListener("click", () => {
+    isPopUpDismissed = true;
+    trigger.focus({ preventScroll: true });
+    update();
   }),
 );
 $(".p-reply").addEventListener("submit", (event) => {
@@ -246,7 +258,7 @@ $$(".checks button").forEach((item) =>
 );
 pick(tool);
 
-// ── The teleprompter: each word lights up as if it had just been said ──
+// ── The teleprompter: the script moves on as if each word had just been said ──
 const script = $("[data-script]");
 script.innerHTML = script.textContent.split(" ").map((word) => `<span>${word}</span>`).join(" ");
 const words = $$("span", script);
@@ -267,7 +279,6 @@ function runPrompter() {
 function sayWord() {
   if (document.hidden) return;
   said = said > words.length + 6 ? 0 : said + 1; // a breath at the end, then from the top
-  words.forEach((word, index) => word.classList.toggle("said", index < said));
   const current = words[Math.min(said, words.length - 1)];
   script.style.transform = `translateY(${-Math.max(0, current.offsetTop - current.offsetHeight * 0.9)}px)`;
 }
@@ -381,13 +392,16 @@ $("[data-glow]").addEventListener("click", ({ currentTarget }) => {
   currentTarget.setAttribute("aria-pressed", notch.dataset.glow);
 });
 
+const minutesAndSeconds = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 let left = 24 * 60 + 59;
+let untilMeeting = 4 * 60 + 59;
 setInterval(() => {
   if (document.hidden) return;
   if (left % 4 === 0 && !reduceMotion.matches) $("[data-lyric]").textContent = lyrics[(left / 4) % lyrics.length];
   left = left > 0 ? left - 1 : 25 * 60;
-  const text = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  $$("[data-countdown]").forEach((item) => (item.textContent = text));
+  $$("[data-countdown]").forEach((item) => (item.textContent = minutesAndSeconds(left)));
+  untilMeeting = Math.max(0, untilMeeting - 1);
+  $("[data-until]").textContent = minutesAndSeconds(untilMeeting);
 }, 1000);
 
 // ── The day ──
@@ -400,6 +414,8 @@ function onScroll() {
     scene = current;
     held = null;
     flash = null;
+    isPopUpDismissed = false;
+    untilMeeting = 4 * 60 + 59;
     $(".say").classList.remove("on");
     root.dataset.time = scene.dataset.time;
     $$(".clock").forEach((item) => (item.textContent = scene.dataset.clock));
