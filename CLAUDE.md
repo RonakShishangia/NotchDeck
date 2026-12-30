@@ -67,4 +67,4 @@ A macOS 14+ menu-bar app (`LSUIElement`, no Dock icon) that turns the MacBook no
   - `ci.yml`: `make check` on pull requests, `main` and `release/*`.
   - `release.yml`: runs on tag pushes.
   - `site.yml`: publishes the launch page to `gh-pages`.
-- `media/snapshots/`: the renders used by the README and the launch page's link preview. `site/` is the launch page source.
+- `media/snapshots/`: the renders used by the README. `media/social-preview.jpg` is the picture that links to the launch page and the repository show. `site/` is the launch page source.
