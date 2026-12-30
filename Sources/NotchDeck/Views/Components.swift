@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// Tokens from the NotchDeck design canvas (native macOS look).
 enum Theme {
-    static let accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
+    /// Chosen in Settings › Appearance. Only `LookStore` changes it, on the main thread, where every view reads it.
+    nonisolated(unsafe) static var accent = Color(red: 1.0, green: 0.624, blue: 0.263)  // #FF9F43
     static let card = Color.white.opacity(0.09)
     static let cardStroke = Color.white.opacity(0.13)
     static let secondary = Color.white.opacity(0.62)
@@ -31,6 +32,38 @@ enum Theme {
 extension Font {
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .rounded)
+    }
+}
+
+private struct ShowsTooltipsKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// Off while the notch is hidden from screen sharing: macOS draws a tooltip in a window of its own, which would
+    /// still be shared.
+    var showsTooltips: Bool {
+        get { self[ShowsTooltipsKey.self] }
+        set { self[ShowsTooltipsKey.self] = newValue }
+    }
+}
+
+private struct NotchTooltip: ViewModifier {
+    @Environment(\.showsTooltips) private var showsTooltips
+    let text: String
+
+    func body(content: Content) -> some View {
+        // An empty tooltip isn't shown. VoiceOver still gets the text, which `help` would otherwise give it.
+        content
+            .help(showsTooltips ? text : "")
+            .accessibilityHint(showsTooltips ? "" : text)
+    }
+}
+
+extension View {
+    /// Use this in the notch instead of `help`, so the tooltip isn't shared while the notch is hidden.
+    func notchTooltip(_ text: String) -> some View {
+        modifier(NotchTooltip(text: text))
     }
 }
 
@@ -98,7 +131,7 @@ struct IconButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
-        .help(help)
+        .notchTooltip(help)
         .accessibilityLabel(help.isEmpty ? symbol : help)
     }
 }
@@ -140,6 +173,8 @@ struct Chip: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 10.5, weight: selected ? .bold : .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? Color.black : Color.white.opacity(0.85))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -156,16 +191,22 @@ struct EqualizerBars: View {
     var height: CGFloat = 15
     var barWidth: CGFloat = 3
 
+    /// How tall a bar is, from 0.3 to 1. In small steps, because Xcode 26 can't type-check it as one expression.
+    static func level(_ index: Int, at time: TimeInterval) -> CGFloat {
+        let number = Double(index)
+        let speed: Double = 6.2 + number * 1.9
+        let wave: Double = sin(time * speed + number * 1.4)
+        return 0.3 + 0.7 * abs(wave)
+    }
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 24, paused: !isAnimating)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2) {
                 ForEach(0..<4, id: \.self) { index in
-                    let phase = sin(t * (6.2 + Double(index) * 1.9) + Double(index) * 1.4)
-                    let level = isAnimating ? 0.3 + 0.7 * abs(phase) : 0.25
                     Capsule()
                         .fill(color)
-                        .frame(width: barWidth, height: max(barWidth, height * level))
+                        .frame(width: barWidth, height: max(barWidth, height * (isAnimating ? Self.level(index, at: t) : 0.25)))
                 }
             }
             .frame(height: height)
@@ -209,6 +250,11 @@ struct AppIconView: View {
             .interpolation(.high)
             .frame(width: size, height: size)
     }
+}
+
+extension View {
+    /// Keeps a view left to right in right-to-left languages too: playback controls, commands, code, and drawing that follows the pointer.
+    func alwaysLeftToRight() -> some View { environment(\.layoutDirection, .leftToRight) }
 }
 
 /// A thin capsule slider. `onChange` fires while dragging, `onCommit` once on release.

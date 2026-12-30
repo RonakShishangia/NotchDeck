@@ -1,16 +1,7 @@
 import SwiftUI
 
 struct HomeView: View {
-    var body: some View {
-        HStack(spacing: 10) {
-            NowPlayingCard()
-            VStack(spacing: 10) {
-                ClockCard()
-                StatusCard()
-            }
-            .frame(width: 184)
-        }
-    }
+    var body: some View { WidgetHome() }
 }
 
 struct NowPlayingCard: View {
@@ -30,16 +21,18 @@ struct NowPlayingCard: View {
 /// Music and Spotify in full detail, or "Nothing playing".
 private struct MusicContent: View {
     @EnvironmentObject var media: MediaController
+    @EnvironmentObject var look: LookStore
+    @EnvironmentObject var model: NotchModel
 
     private var isPlaying: Bool { media.nowPlaying?.isPlaying ?? false }
 
     private var subtitle: String {
         if let denied = media.deniedSource {
-            return "Allow control of \(denied.displayName) in Privacy & Security › Automation"
+            return String(localized: "Allow control of \(denied.displayName) in Privacy & Security › Automation")
         }
         guard let track = media.nowPlaying else {
             return media.showsOtherApps && media.otherAppsAvailable
-                ? "Play music or a video and it shows up here" : "Play something in Music or Spotify"
+                ? String(localized: "Play music or a video and it shows up here") : String(localized: "Play something in Music or Spotify")
         }
         return [track.artist, track.album].filter { !$0.isEmpty }.joined(separator: " — ")
     }
@@ -53,10 +46,10 @@ private struct MusicContent: View {
                     ArtworkView(image: media.artwork, size: 62, corner: 12)
                 }
                 .buttonStyle(PressableStyle())
-                .help("Open player")
+                .notchTooltip(String(localized: "Open player"))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(media.nowPlaying?.title ?? "Nothing playing")
+                    Text(media.nowPlaying?.title ?? String(localized: "Nothing playing"))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
                     Text(subtitle)
@@ -93,17 +86,21 @@ private struct MusicContent: View {
             Spacer(minLength: 0)
 
             HStack(spacing: 8) {
-                IconButton(symbol: "backward.fill", help: "Previous track") { media.send(.previous) }
+                IconButton(symbol: "backward.fill", help: String(localized: "Previous track")) { media.send(.previous) }
                 IconButton(
                     symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
-                    help: isPlaying ? "Pause" : "Play"
+                    help: isPlaying ? String(localized: "Pause") : String(localized: "Play")
                 ) {
                     media.send(.playPause)
                 }
-                IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) }
+                IconButton(symbol: "forward.fill", help: String(localized: "Next track")) { media.send(.next) }
+                if look.partyMode && media.nowPlaying != nil {
+                    IconButton(symbol: "party.popper.fill", help: String(localized: "Party Mode")) { model.openPartyMode?() }
+                }
                 Spacer(minLength: 10)
                 VolumeControl()
             }
+            .alwaysLeftToRight()
         }
     }
 }
@@ -123,7 +120,7 @@ private struct OtherAppContent: View {
                     OtherAppArtwork(live: media.liveVideo, icon: media.otherAppIcon)
                 }
                 .buttonStyle(PressableStyle())
-                .help("Open \(app.name)")
+                .notchTooltip(String(localized: "Open \(app.name)"))
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(app.isPlaying ? "Playing in \(app.name)" : "Paused in \(app.name)")
@@ -159,12 +156,12 @@ private struct OtherAppContent: View {
                 if media.otherAppCanPlayPause {
                     IconButton(
                         symbol: app.isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
-                        help: app.isPlaying ? "Pause \(app.name)" : "Play \(app.name)"
+                        help: app.isPlaying ? String(localized: "Pause \(app.name)") : String(localized: "Play \(app.name)")
                     ) {
                         media.send(.playPause)
                     }
                 }
-                PillButton(title: "Open \(app.name)", symbol: "arrow.up.forward.app") { media.openOtherApp() }
+                PillButton(title: String(localized: "Open \(app.name)"), symbol: "arrow.up.forward.app") { media.openOtherApp() }
                 Spacer(minLength: 10)
                 VolumeControl()
             }
@@ -215,7 +212,7 @@ private struct LiveVideoPermissionHint: View {
                     .lineLimit(1)
             }
             .buttonStyle(.plain)
-            .help("Opens Privacy & Security › Screen & System Audio Recording")
+            .notchTooltip(String(localized: "Opens Privacy & Security › Screen & System Audio Recording"))
         }
     }
 }
@@ -270,7 +267,7 @@ private struct BackToMusicButton: View {
             .background(Capsule().fill(Color.white.opacity(0.14)))
         }
         .buttonStyle(PressableStyle())
-        .help("Show \(source.displayName) instead")
+        .notchTooltip(String(localized: "Show \(source.displayName) instead"))
     }
 }
 
@@ -290,6 +287,7 @@ struct PlaybackProgress: View {
             .font(.system(size: 10, weight: .medium).monospacedDigit())
             .foregroundStyle(Theme.secondary)
         }
+        .alwaysLeftToRight()
     }
 
     static func format(_ seconds: Double) -> String {
@@ -320,7 +318,7 @@ struct VolumeControl: View {
                     .frame(width: 18)
             }
             .buttonStyle(.plain)
-            .help(media.isMuted ? "Unmute" : "Mute")
+            .notchTooltip(media.isMuted ? String(localized: "Unmute") : String(localized: "Mute"))
 
             ThinSlider(
                 value: media.isMuted ? 0 : media.volume,
@@ -329,6 +327,7 @@ struct VolumeControl: View {
             )
             .frame(width: 92)
         }
+        .alwaysLeftToRight()
     }
 }
 
@@ -366,12 +365,13 @@ struct ClockCard: View {
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(Theme.secondary)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 
     private func withEvent(_ event: UpcomingEvent, now: Date) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                time(now, size: 19)
+                time(now, size: 19).fixedSize()
                 Spacer(minLength: 4)
                 date(now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
             }
@@ -387,8 +387,9 @@ struct ClockCard: View {
                 }
                 Spacer(minLength: 0)
                 if let link = event.link {
-                    Chip(title: "Join", selected: event.start - MeetingPlan.headsUp <= now) { model.joinMeeting?(link) }
-                        .help("Join on \(link.host ?? "the web")")
+                    Chip(title: String(localized: "Join"), selected: event.start - MeetingPlan.headsUp <= now) { model.joinMeeting?(link) }
+                        .fixedSize()
+                        .notchTooltip(String(localized: "Join on \(link.host ?? "the web")"))
                 }
             }
         }
@@ -454,7 +455,7 @@ struct StatusCard: View {
                     .font(.system(size: 11.5, weight: .semibold))
                     .monospacedDigit()
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(Theme.tertiary)
             }

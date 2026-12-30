@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "يقرأ NotchDeck ما يتم تشغيله في الموسيقى وSpotify، ويرسل أوامر التشغيل والإيقاف المؤقت والتخطي. كما يبدّل النمط الداكن عبر System Events ويرسل ردًا عبر الرسائل عندما تطلب منه ذلك.";
+NSBluetoothAlwaysUsageDescription = "يعرض NotchDeck إشعارًا منبثقًا عند اتصال جهاز مقترن، مثل سماعات الرأس، أو انقطاعه. ولا يبحث عن الأجهزة.";
+NSCalendarsFullAccessUsageDescription = "يعرض NotchDeck الحدث التالي والعد التنازلي للاجتماعات في النوتش. يقرأ الأحداث فقط، ولا يغيّر أي شيء أو يحفظه أو يرسله.";
+NSCameraUsageDescription = "يعرض NotchDeck مرآة مباشرة من الكاميرا في النوتش. يبقى الفيديو على الـ Mac، وتتوقف الكاميرا عند مغادرة علامة تبويب المرآة.";
+NSContactsUsageDescription = "يبحث NotchDeck عن مرسل الرسالة لترى اسمًا بدلًا من رقم. تبقى جهات الاتصال على الـ Mac.";
+NSDesktopFolderUsageDescription = "يحفظ NotchDeck الصورة المحوّلة بجوار الأصلية الموجودة على سطح المكتب.";
+NSDocumentsFolderUsageDescription = "يحفظ NotchDeck الصورة المحوّلة بجوار الأصلية الموجودة في مجلد المستندات.";
+NSDownloadsFolderUsageDescription = "يحفظ NotchDeck الصورة المحوّلة بجوار الأصلية في مجلد التنزيلات، إضافةً إلى ملفات الروابط التي تختار تنزيلها.";
+NSMicrophoneUsageDescription = "يستمع NotchDeck فقط أثناء عمل الملقّن ليتمكن النص من متابعة صوتك. لا يُسجّل الصوت أو يُرسل أبدًا.";
+NSSpeechRecognitionUsageDescription = "يتعرف NotchDeck على كلامك على هذا الـ Mac ليواكب الملقّن سرعتك. لا يُرسل أي شيء إلى Apple أو أي جهة أخرى.";

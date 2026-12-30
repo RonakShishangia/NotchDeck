@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck membaca yang diputar di Musik dan Spotify serta mengirim putar, jeda, dan lewati. NotchDeck juga mengganti Mode Gelap melalui System Events dan mengirim balasan melalui Pesan, saat Anda memintanya.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck menampilkan pop-up saat perangkat yang dipasangkan, seperti headphone Anda, terhubung atau terputus. NotchDeck tidak memindai perangkat.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck menampilkan acara berikutnya dan menghitung mundur ke rapat di notch. NotchDeck hanya membaca acara, dan tidak ada yang diubah, disimpan, atau dikirim.";
+NSCameraUsageDescription = "NotchDeck menampilkan cermin langsung dari kamera Anda di notch. Video tetap di Mac Anda, dan kamera mati saat Anda meninggalkan tab Cermin.";
+NSContactsUsageDescription = "NotchDeck mencari tahu pengirim pesan, agar Anda melihat nama, bukan nomor. Kontak Anda tetap di Mac Anda.";
+NSDesktopFolderUsageDescription = "NotchDeck menyimpan gambar hasil konversi di sebelah aslinya, yang ada di Desktop Anda.";
+NSDocumentsFolderUsageDescription = "NotchDeck menyimpan gambar hasil konversi di sebelah aslinya, yang ada di folder Dokumen Anda.";
+NSDownloadsFolderUsageDescription = "NotchDeck menyimpan gambar hasil konversi di sebelah aslinya di folder Unduhan Anda, serta file dari tautan yang Anda pilih untuk diunduh.";
+NSMicrophoneUsageDescription = "NotchDeck hanya mendengarkan saat prompter berjalan, agar naskah dapat mengikuti suara Anda. Audio tidak pernah direkam atau dikirim.";
+NSSpeechRecognitionUsageDescription = "NotchDeck mengenali ucapan Anda di Mac ini agar prompter dapat mengikuti tempo Anda. Tidak ada yang dikirim ke Apple atau siapa pun.";

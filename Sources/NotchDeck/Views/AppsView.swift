@@ -6,9 +6,9 @@ struct AppsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                SectionLabel(title: "Running · \(apps.running.count)")
+                SectionLabel(title: String(localized: "Running · \(apps.running.count)"))
                 Spacer()
-                PillButton(title: "Hide others", symbol: "eye.slash") { apps.hideOthers() }
+                PillButton(title: String(localized: "Hide others"), symbol: "eye.slash") { apps.hideOthers() }
             }
             .frame(height: 22)
 
@@ -22,7 +22,7 @@ struct AppsView: View {
             .frame(height: 66)
 
             HStack {
-                SectionLabel(title: "Pinned")
+                SectionLabel(title: String(localized: "Pinned"))
                 Spacer()
                 Text("Drop an app here to pin it")
                     .font(.system(size: 10))
@@ -78,14 +78,14 @@ struct RunningAppTile: View {
                         .background(Circle().fill(Color(red: 0.898, green: 0.282, blue: 0.302)))
                 }
                 .buttonStyle(PressableStyle())
-                .help("Quit \(app.name)")
+                .notchTooltip(String(localized: "Quit \(app.name)"))
                 .offset(x: -6, y: 0)
             }
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { apps.activate(app) }
-        .help(app.name)
+        .notchTooltip(app.name)
         .contextMenu {
             Button("Open") { apps.activate(app) }
             Button(app.isHidden ? "Show" : "Hide") { app.isHidden ? apps.activate(app) : apps.hide(app) }
@@ -128,7 +128,7 @@ struct PinnedAppTile: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture { apps.launch(url) }
-        .help(name)
+        .notchTooltip(name)
         .contextMenu {
             Button("Open") { apps.launch(url) }
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }

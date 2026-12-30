@@ -58,7 +58,7 @@ final class AppsController: ObservableObject {
             .map {
                 RunningApp(
                     id: $0.processIdentifier,
-                    name: $0.localizedName ?? "App",
+                    name: $0.localizedName ?? String(localized: "App"),
                     icon: $0.icon,
                     bundleURL: $0.bundleURL,
                     isActive: $0.isActive,

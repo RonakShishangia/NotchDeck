@@ -9,9 +9,9 @@ enum TimerMode: Equatable {
 
     var title: String {
         switch self {
-        case .timer: "Timer"
-        case .focus: "Focus"
-        case .rest: "Break"
+        case .timer: String(localized: "Timer")
+        case .focus: String(localized: "Focus")
+        case .rest: String(localized: "Break")
         }
     }
 
@@ -27,14 +27,18 @@ enum TimerMode: Equatable {
     var finishedPeek: Peek {
         switch self {
         case .timer:
-            Peek(symbol: symbol, title: "Time's up", subtitle: "Your timer has finished", priority: .important, duration: 5, topic: "timer")
+            Peek(
+                symbol: symbol, title: String(localized: "Time's up"), subtitle: String(localized: "Your timer has finished"),
+                priority: .important, duration: 5, topic: "timer")
         case .focus:
             Peek(
-                symbol: symbol, title: "Focus finished", subtitle: "Hover for a \(Self.restMinutes) minute break", priority: .important,
+                symbol: symbol, title: String(localized: "Focus finished"),
+                subtitle: String(localized: "Hover for a \(Self.restMinutes) minute break"), priority: .important,
                 duration: 7, topic: "timer", action: .startBreak)
         case .rest:
             Peek(
-                symbol: symbol, title: "Break's over", subtitle: "Hover to focus again", priority: .important, duration: 7,
+                symbol: symbol, title: String(localized: "Break's over"), subtitle: String(localized: "Hover to focus again"),
+                priority: .important, duration: 7,
                 topic: "timer", action: .startFocus)
         }
     }

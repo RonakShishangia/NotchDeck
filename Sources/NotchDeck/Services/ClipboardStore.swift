@@ -97,7 +97,7 @@ struct ClipItem: Identifiable, Equatable {
             text.split(whereSeparator: \.isNewline).first.map(String.init)?
                 .trimmingCharacters(in: .whitespaces) ?? text
         case .image(let image):
-            "\(Int(image.pixelSize.width)) × \(Int(image.pixelSize.height)) image"
+            String(localized: "\(Int(image.pixelSize.width)) × \(Int(image.pixelSize.height)) image")
         }
     }
 }

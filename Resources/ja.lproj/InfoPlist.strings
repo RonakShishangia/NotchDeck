@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeckは、「ミュージック」とSpotifyで再生中の項目を読み取り、再生、一時停止、スキップを送ります。また、あなたが求めたときに、System Eventsでダークモードを切り替え、「メッセージ」で返信を送ります。";
+NSBluetoothAlwaysUsageDescription = "ヘッドフォンなどのペアリング済みデバイスが接続または接続解除されたとき、NotchDeckがポップアップを表示します。デバイスのスキャンはしません。";
+NSCalendarsFullAccessUsageDescription = "NotchDeckは、次の予定と会議までのカウントダウンをノッチに表示します。予定を読み取るだけで、変更、保存、送信は一切しません。";
+NSCameraUsageDescription = "NotchDeckは、カメラの映像を鏡のようにノッチに表示します。映像はMacの中にとどまり、「ミラー」タブを離れるとカメラはオフになります。";
+NSContactsUsageDescription = "NotchDeckは、メッセージの差出人を調べ、番号の代わりに名前を表示します。連絡先はMacの中にとどまります。";
+NSDesktopFolderUsageDescription = "NotchDeckは、変換した画像をデスクトップにある元のファイルの横に保存します。";
+NSDocumentsFolderUsageDescription = "NotchDeckは、変換した画像を「書類」フォルダにある元のファイルの横に保存します。";
+NSDownloadsFolderUsageDescription = "NotchDeckは、変換した画像を「ダウンロード」フォルダにある元のファイルの横に保存します。ダウンロードを選んだリンクのファイルもこのフォルダに保存します。";
+NSMicrophoneUsageDescription = "NotchDeckは、原稿があなたの声に合わせて進むように、プロンプターの動作中だけ音声を聞き取ります。音声の録音も送信もしません。";
+NSSpeechRecognitionUsageDescription = "NotchDeckは、プロンプターがあなたのペースに合わせられるように、このMacで音声を認識します。Appleやほかの誰にも何も送信しません。";

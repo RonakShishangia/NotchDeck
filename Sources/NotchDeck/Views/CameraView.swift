@@ -51,7 +51,7 @@ struct CameraView: View {
                 }
 
                 Spacer(minLength: 0)
-                PillButton(title: "Open Photo Booth", symbol: "camera") { camera.openPhotoBooth() }
+                PillButton(title: String(localized: "Open Photo Booth"), symbol: "camera") { camera.openPhotoBooth() }
             }
             .padding(.top, 4)
         }
@@ -59,9 +59,9 @@ struct CameraView: View {
 
     private var statusText: String {
         switch camera.status {
-        case .authorized: return camera.isRunning ? "Camera on" : "Starting camera…"
-        case .notDetermined: return "Waiting for permission"
-        default: return "Camera access is off"
+        case .authorized: return camera.isRunning ? String(localized: "Camera on") : String(localized: "Starting camera…")
+        case .notDetermined: return String(localized: "Waiting for permission")
+        default: return String(localized: "Camera access is off")
         }
     }
 
@@ -85,11 +85,11 @@ struct CameraView: View {
                     ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             case .notDetermined:
-                placeholder(symbol: "camera", text: "Allow camera access in the prompt to see yourself.")
+                placeholder(symbol: "camera", text: String(localized: "Allow camera access in the prompt to see yourself."))
             default:
                 VStack(spacing: 10) {
-                    placeholder(symbol: "video.slash.fill", text: "Camera access is turned off for NotchDeck.")
-                    PillButton(title: "Open Privacy Settings", symbol: "gearshape") { camera.openPrivacySettings() }
+                    placeholder(symbol: "video.slash.fill", text: String(localized: "Camera access is turned off for NotchDeck."))
+                    PillButton(title: String(localized: "Open Privacy Settings"), symbol: "gearshape") { camera.openPrivacySettings() }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

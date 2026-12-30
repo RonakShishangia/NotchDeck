@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck은 음악과 Spotify에서 재생 중인 항목을 읽고 재생, 일시 정지 및 건너뛰기를 보냅니다. 또한 사용자가 요청하면 System Events로 다크 모드를 전환하고 메시지로 답장을 보냅니다.";
+NSBluetoothAlwaysUsageDescription = "헤드폰처럼 페어링된 기기가 연결되거나 연결 해제되면 NotchDeck이 팝업을 표시합니다. 기기를 스캔하지 않습니다.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck은 노치에 다음 일정과 회의까지 남은 시간을 표시합니다. 일정을 읽기만 하며 아무것도 변경, 저장 또는 전송하지 않습니다.";
+NSCameraUsageDescription = "NotchDeck은 노치에 카메라의 실시간 거울을 표시합니다. 비디오는 Mac에만 남으며 거울 탭을 벗어나면 카메라가 꺼집니다.";
+NSContactsUsageDescription = "NotchDeck은 번호 대신 이름이 보이도록 메시지를 보낸 사람을 찾습니다. 연락처는 Mac에만 남습니다.";
+NSDesktopFolderUsageDescription = "NotchDeck은 변환한 이미지를 데스크탑에 있는 원본 옆에 저장합니다.";
+NSDocumentsFolderUsageDescription = "NotchDeck은 변환한 이미지를 문서 폴더에 있는 원본 옆에 저장합니다.";
+NSDownloadsFolderUsageDescription = "NotchDeck은 변환한 이미지를 다운로드 폴더에 있는 원본 옆에 저장하고, 사용자가 다운로드하기로 선택한 링크의 파일도 저장합니다.";
+NSMicrophoneUsageDescription = "NotchDeck은 대본이 목소리를 따라갈 수 있도록 프롬프터가 실행 중일 때만 듣습니다. 오디오는 절대 녹음되거나 전송되지 않습니다.";
+NSSpeechRecognitionUsageDescription = "NotchDeck은 프롬프터가 사용자의 속도에 맞출 수 있도록 이 Mac에서 음성을 인식합니다. Apple이나 다른 누구에게도 아무것도 전송되지 않습니다.";

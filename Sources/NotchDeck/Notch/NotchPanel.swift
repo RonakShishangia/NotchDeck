@@ -31,6 +31,12 @@ final class NotchPanel: NSPanel {
     var acceptsKeys = false
     var onCommand: ((PanelCommand) -> Bool)?
 
+    /// Leaves the panel out of screen sharing, recordings and screenshots. It stays visible on this Mac.
+    var isHiddenFromCapture: Bool {
+        get { sharingType == .none }
+        set { sharingType = newValue ? .none : .readOnly }
+    }
+
     override var canBecomeKey: Bool { acceptsKeys }
     override var canBecomeMain: Bool { false }
 
@@ -63,7 +69,7 @@ final class NotchPanel: NSPanel {
     }
 }
 
-/// A key the open notch understands while it has the keyboard: ⌘1–⌘7 for tabs, Esc to close.
+/// A key the open notch understands while it has the keyboard: ⌘1–⌘8 for tabs, Esc to close.
 enum PanelCommand: Equatable {
     case tab(Int), close
 

@@ -9,6 +9,10 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             TabSettings()
                 .tabItem { Label("Tabs", systemImage: "square.grid.3x1.below.line.grid.1x2") }
+            ExtraSettings()
+                .tabItem { Label("Extras", systemImage: "puzzlepiece") }
+            LiveSettings()
+                .tabItem { Label("Live", systemImage: "cloud.sun") }
             AlertSettings()
                 .tabItem { Label("Alerts", systemImage: "bell") }
             AgentSettings()
@@ -22,7 +26,7 @@ struct SettingsView: View {
             AboutSettings()
                 .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 580, height: 480)
+        .frame(width: 640, height: 480)
     }
 }
 
@@ -37,6 +41,22 @@ private struct GeneralSettings: View {
                 Toggle("Open when the pointer hovers the notch", isOn: $model.openOnHover)
                 Toggle("Show music, timers and pop-ups in the closed notch", isOn: $model.showLiveActivity)
                 Toggle("Launch NotchDeck at login", isOn: $model.launchAtLogin)
+            }
+            Section {
+                Toggle(isOn: $model.showsOnEveryDisplay) {
+                    Text("Show the notch on every display")
+                    Text(
+                        "Point at the notch on any display to open it there. Off keeps it to one: the display with a camera notch, or your main one."
+                    )
+                }
+            }
+            Section {
+                Toggle("Hide the notch from screen sharing", isOn: $model.hidesFromScreenSharing)
+                Text(
+                    "You still see the notch, but macOS is asked to leave it out of screen sharing, recordings and screenshots. Whether it does depends on your macOS version and the app you share with, so check with a test call first. Menus and this window can still be seen, and the notch's tooltips are turned off."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Keep clipboard history", isOn: $clipboard.isEnabled)
@@ -82,11 +102,13 @@ private struct GeneralSettings: View {
     }
 
     private var updateFootnote: String {
-        guard updates.isAvailable else { return "Updates aren't set up in this build." }
-        let host = updates.feedHost ?? "the update server"
+        guard updates.isAvailable else { return String(localized: "Updates aren't set up in this build.") }
+        let host = updates.feedHost ?? String(localized: "the update server")
         return updates.automaticallyChecksForUpdates
-            ? "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed."
-            : "NotchDeck only contacts \(host) when you click Check Now."
+            ? String(
+                localized:
+                    "Once a day, NotchDeck asks \(host) whether there's a newer version. Updates are verified before they're installed.")
+            : String(localized: "NotchDeck only contacts \(host) when you click Check Now.")
     }
 }
 
@@ -96,7 +118,7 @@ private struct TabSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(model.tabLayout.order) { tab in
+                ForEach(model.tabLayout.available) { tab in
                     HStack(spacing: 10) {
                         Toggle(isOn: visible(tab)) {
                             Label(tab.title, systemImage: tab.symbol)
@@ -104,8 +126,8 @@ private struct TabSettings: View {
                         .toggleStyle(.checkbox)
                         .disabled(tab == .home)
                         Spacer()
-                        moveButton(tab, by: -1, symbol: "chevron.up", label: "Move \(tab.title) earlier")
-                        moveButton(tab, by: 1, symbol: "chevron.down", label: "Move \(tab.title) later")
+                        moveButton(tab, by: -1, symbol: "chevron.up", label: String(localized: "Move \(tab.title) earlier"))
+                        moveButton(tab, by: 1, symbol: "chevron.down", label: String(localized: "Move \(tab.title) later"))
                     }
                 }
             } footer: {
@@ -114,10 +136,11 @@ private struct TabSettings: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button("Reset") { model.tabLayout = .standard }
-                        .disabled(model.tabLayout == .standard)
+                    Button("Reset") { model.tabLayout.reset() }
+                        .disabled(model.tabLayout.isStandard)
                 }
             }
+            HomeTilesSection()
         }
         .formStyle(.grouped)
     }
@@ -141,12 +164,141 @@ private struct TabSettings: View {
     }
 }
 
+/// Which tiles Home shows, and in what order.
+private struct HomeTilesSection: View {
+    @EnvironmentObject var home: HomeStore
+
+    var body: some View {
+        Section {
+            Toggle("Choose Home's tiles", isOn: $home.isCustom)
+            if home.isCustom {
+                ForEach(home.order) { widget in
+                    let isAvailable = !home.unavailable.contains(widget)
+                    HStack(spacing: 10) {
+                        Toggle(isOn: Binding(get: { isAvailable && home.shown.contains(widget) }, set: { home.set(widget, shown: $0) })) {
+                            Label(widget.title, systemImage: widget.symbol)
+                            if !isAvailable { Text(widget.tool == nil ? "Turn it on in Live first" : "Turn it on in Extras first") }
+                        }
+                        .toggleStyle(.checkbox)
+                        .disabled(!isAvailable || (!home.shown.contains(widget) && home.isFull))
+                        Spacer()
+                        move(widget, by: -1, symbol: "chevron.up", label: String(localized: "Move \(widget.title) earlier"))
+                        move(widget, by: 1, symbol: "chevron.down", label: String(localized: "Move \(widget.title) later"))
+                    }
+                }
+            }
+        } header: {
+            Text("Home")
+        } footer: {
+            if home.isCustom {
+                Text("Six tiles fit, or Now playing and four others.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func move(_ widget: HomeWidget, by offset: Int, symbol: String, label: String) -> some View {
+        Button {
+            home.move(widget, by: offset)
+        } label: {
+            Image(systemName: symbol)
+        }
+        .buttonStyle(.borderless)
+        .disabled(!home.canMove(widget, by: offset))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct ExtraSettings: View {
+    @EnvironmentObject var desk: DeskStore
+    @EnvironmentObject var downloads: DownloadMonitor
+    @EnvironmentObject var pockets: PocketController
+    @EnvironmentObject var shelf: ShelfStore
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(DeskTool.allCases) { tool in
+                    Toggle(isOn: isOn(tool)) {
+                        Label(tool.title, systemImage: tool.symbol)
+                        Text(detail(tool))
+                    }
+                }
+            } header: {
+                Text("Desk")
+            } footer: {
+                Text(
+                    "Turning any of these on adds a Desk tab to the notch. What you write is saved only on this Mac, and it's kept if you turn a tool off."
+                )
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Section("Teleprompter") {
+                Toggle(isOn: $desk.followsVoice) {
+                    Text("Follow my voice")
+                    Text(
+                        "The script moves as you speak it. Your voice is recognised on this Mac and never recorded or sent. macOS asks for the microphone and speech recognition."
+                    )
+                }
+                .disabled(!desk.enabled.contains(.teleprompter))
+            }
+            Section("Files") {
+                Toggle(isOn: $downloads.isEnabled) {
+                    Text("Show downloads in the notch")
+                    Text(
+                        "Follows downloads to your Downloads folder in Safari, Chrome and other browsers that report their progress to macOS."
+                    )
+                }
+                Toggle(isOn: $pockets.isEnabled) {
+                    Text("Shake a file to open a pocket")
+                    Text("Shake a file from side to side while dragging it, and a small floating window opens to hold it for now.")
+                }
+                Toggle(isOn: $shelf.downloadsLinks) {
+                    Text("Download copied links")
+                    Text(
+                        "Adds Paste link to the Shelf. It downloads the https link you copied to your Downloads folder, only when you click it. The website sees the request, as it would from a browser."
+                    )
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func isOn(_ tool: DeskTool) -> Binding<Bool> {
+        Binding(
+            get: { desk.enabled.contains(tool) },
+            set: { if $0 { desk.enabled.insert(tool) } else { desk.enabled.remove(tool) } })
+    }
+
+    private func detail(_ tool: DeskTool) -> String {
+        switch tool {
+        case .notes: String(localized: "A page for quick notes.")
+        case .todo: String(localized: "A short list you tick off.")
+        case .countdown: String(localized: "Days left until dates you choose.")
+        case .teleprompter: String(localized: "Scrolls your script right below the camera, so you look at it while you read.")
+        case .shell:
+            String(
+                localized:
+                    "Runs a command you type and shows its output, with a Stop button. Commands run as you, with the same access NotchDeck has."
+            )
+        case .typewriter: String(localized: "A sheet of paper with the sound of keys. You can turn the sound off.")
+        }
+    }
+}
+
 private struct AlertSettings: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var power: PowerMonitor
     @EnvironmentObject var calendar: CalendarService
     @EnvironmentObject var bluetooth: BluetoothMonitor
+    @EnvironmentObject var levels: LevelMonitor
     @State private var bluetoothAccess = Permissions.bluetooth
+    @State private var canReadBrightness = LevelMonitor.canReadBrightness
 
     var body: some View {
         Form {
@@ -160,6 +312,22 @@ private struct AlertSettings: View {
             }
             Section("Battery") {
                 Toggle("Pop up when you plug in or the battery drops to \(PowerAlerts.lowPercent)%", isOn: $power.isEnabled)
+            }
+            Section {
+                Toggle("Show the volume as it changes", isOn: $levels.showsVolume)
+                Toggle("Show the brightness as it changes", isOn: $levels.showsBrightness)
+                    .disabled(!canReadBrightness)
+            } header: {
+                Text("Volume and brightness")
+            } footer: {
+                Text(
+                    canReadBrightness
+                        ? "macOS still shows its own display as well. Apps can't turn that off."
+                        : "Brightness works on a MacBook's own display. macOS still shows its own volume display as well."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Section("Bluetooth") {
                 Toggle("Pop up when a device connects or disconnects", isOn: $bluetooth.isEnabled)
@@ -224,10 +392,13 @@ private struct MediaSettings: View {
     }
 
     private var footnote: String {
-        guard media.otherAppsAvailable else { return "This version of macOS doesn't report which app is playing sound." }
+        guard media.otherAppsAvailable else { return String(localized: "This version of macOS doesn't report which app is playing sound.") }
         return media.showsOtherApps
-            ? "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
-            : "The Home tile shows Music and Spotify only."
+            ? String(
+                localized:
+                    "When a browser or another app plays sound, the Home tile shows which app it is. NotchDeck sees the app and nothing else: no titles, no web addresses. Calls and meetings are never shown."
+            )
+            : String(localized: "The Home tile shows Music and Spotify only.")
     }
 }
 
@@ -265,6 +436,8 @@ private struct LiveVideoSettings: View {
 
 private struct AppearanceSettings: View {
     @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var look: LookStore
+    @EnvironmentObject var standby: StandbyMonitor
 
     var body: some View {
         Form {
@@ -286,12 +459,59 @@ private struct AppearanceSettings: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+            Section("Colour") {
+                Picker("Accent", selection: $look.accentStyle) {
+                    ForEach(AccentStyle.allCases) { style in
+                        Text(style.title).tag(style)
+                    }
+                }
+                if look.accentStyle == .custom {
+                    ColorPicker("Custom colour", selection: customAccent, supportsOpacity: false)
+                }
+                Toggle(isOn: $look.glows) {
+                    Text("Colour glow")
+                    Text("A soft light around the notch, in the colour of the album art or whatever is showing.")
+                }
+            }
+            Section("Atmosphere") {
+                Picker(selection: $look.atmosphere) {
+                    ForEach(Atmosphere.allCases) { scene in
+                        Text(scene.title).tag(scene)
+                    }
+                } label: {
+                    Text("Scene behind the open notch")
+                    Text("It stands still with Reduce Motion or in Low Power Mode.")
+                }
+                Toggle(isOn: $look.partyMode) {
+                    Text("Party Mode")
+                    Text("Adds a button to Home that fills the screen with the music that's playing. Esc closes it.")
+                }
+            }
+            Section("Standby") {
+                Toggle(isOn: $standby.isEnabled) {
+                    Text("Show a clock when you're away")
+                    Text(
+                        "The notch shows the time, date and battery until you're back. It never covers a full-screen app, and your display still sleeps as usual."
+                    )
+                }
+                Picker("After", selection: $standby.minutes) {
+                    ForEach(StandbyMonitor.delays, id: \.self) { Text($0 == 1 ? "1 minute" : "\($0) minutes").tag($0) }
+                }
+                .disabled(!standby.isEnabled)
+            }
         }
         .formStyle(.grouped)
     }
 }
 
+extension AppearanceSettings {
+    fileprivate var customAccent: Binding<Color> {
+        Binding(get: { look.customAccent.color }, set: { look.customAccent = RGB(NSColor($0)) ?? look.customAccent })
+    }
+}
+
 private struct PermissionSettings: View {
+    @EnvironmentObject var messages: MessagesService
     @State private var camera = Permissions.camera
     @State private var accessibility = Permissions.accessibility
     @State private var music = Permissions.automation(bundleID: MediaSource.music.bundleID)
@@ -300,26 +520,57 @@ private struct PermissionSettings: View {
     @State private var screenRecording = Permissions.screenRecording
     @State private var calendars = Permissions.calendars
     @State private var bluetooth = Permissions.bluetooth
+    @State private var microphone = Permissions.microphone
+    @State private var speech = Permissions.speech
+    @State private var contacts = Permissions.contacts
 
     var body: some View {
         Form {
             Section {
-                PermissionRow(title: "Camera", detail: "Mirror tab", state: camera, pane: .camera)
+                PermissionRow(title: String(localized: "Camera"), detail: String(localized: "Mirror tab"), state: camera, pane: .camera)
                 PermissionRow(
-                    title: "Screen Recording", detail: "Live video in the Home tile, if you turn it on", state: screenRecording,
+                    title: String(localized: "Screen Recording"),
+                    detail: String(localized: "Live video in the Home tile, if you turn it on"), state: screenRecording,
                     pane: .screenRecording)
-                PermissionRow(title: "Calendars", detail: "Upcoming meetings, if you turn them on", state: calendars, pane: .calendars)
-                PermissionRow(title: "Bluetooth", detail: "Device pop-ups, if you turn them on", state: bluetooth, pane: .bluetooth)
-                PermissionRow(title: "Automation · Music", detail: "Now playing and controls", state: music, pane: .automation)
-                PermissionRow(title: "Automation · Spotify", detail: "Now playing and controls", state: spotify, pane: .automation)
-                PermissionRow(title: "Automation · System Events", detail: "Dark Mode toggle", state: systemEvents, pane: .automation)
                 PermissionRow(
-                    title: "Accessibility", detail: "Media keys for other players, like a browser", state: accessibility,
+                    title: String(localized: "Calendars"), detail: String(localized: "Upcoming meetings, if you turn them on"),
+                    state: calendars, pane: .calendars)
+                PermissionRow(
+                    title: String(localized: "Bluetooth"), detail: String(localized: "Device pop-ups, if you turn them on"),
+                    state: bluetooth, pane: .bluetooth)
+                PermissionRow(
+                    title: String(localized: "Microphone"),
+                    detail: String(localized: "Teleprompter that follows your voice, if you turn it on"), state: microphone,
+                    pane: .microphone)
+                PermissionRow(
+                    title: String(localized: "Speech Recognition"), detail: String(localized: "Same teleprompter, only on this Mac"),
+                    state: speech, pane: .speechRecognition)
+                PermissionRow(
+                    title: String(localized: "Contacts"), detail: String(localized: "Names on messages, if you turn them on"),
+                    state: contacts, pane: .contacts)
+                PermissionRow(
+                    title: String(localized: "Full Disk Access"), detail: String(localized: "New messages, if you turn them on"),
+                    state: messages.permission,
+                    pane: .fullDiskAccess)
+                PermissionRow(
+                    title: String(localized: "Automation · Music"), detail: String(localized: "Now playing and controls"), state: music,
+                    pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Automation · Spotify"), detail: String(localized: "Now playing and controls"), state: spotify,
+                    pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Automation · System Events"), detail: String(localized: "Dark Mode toggle"),
+                    state: systemEvents, pane: .automation)
+                PermissionRow(
+                    title: String(localized: "Accessibility"), detail: String(localized: "Media keys for other players, like a browser"),
+                    state: accessibility,
                     pane: .accessibility)
             } footer: {
-                Text("macOS asks for each one the first time a feature needs it. Nothing NotchDeck sees leaves your Mac.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "macOS asks for each one the first time a feature needs it, and may ask before NotchDeck saves to your Desktop, Documents or Downloads folder. What NotchDeck sees stays on your Mac, except what you choose to send."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -336,6 +587,9 @@ private struct PermissionSettings: View {
         screenRecording = Permissions.screenRecording
         calendars = Permissions.calendars
         bluetooth = Permissions.bluetooth
+        microphone = Permissions.microphone
+        speech = Permissions.speech
+        contacts = Permissions.contacts
     }
 }
 
@@ -417,8 +671,8 @@ final class SettingsWindowController {
 
     func show() {
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: makeContent()))
-            window.title = "NotchDeck Settings"
+            let window = NSWindow(contentViewController: NSHostingController(rootView: makeContent().followsReadingDirection()))
+            window.title = String(localized: "NotchDeck Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()

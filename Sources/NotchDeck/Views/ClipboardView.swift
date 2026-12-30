@@ -27,23 +27,27 @@ struct ClipboardView: View {
                     if isSearching {
                         ClipSearchField(query: $query) { endSearch() }
                     } else {
-                        SectionLabel(title: "Clipboard history")
+                        SectionLabel(title: String(localized: "Clipboard history"))
                         Label("Passwords are never saved", systemImage: "lock.fill")
                             .font(.system(size: 10))
                             .foregroundStyle(Theme.tertiary)
                             .labelStyle(.titleAndIcon)
+                            .lineLimit(1)
                     }
                     Spacer()
                     if !isSearching && !clipboard.items.isEmpty {
-                        PillButton(title: "Search", symbol: "magnifyingglass") {
+                        PillButton(title: String(localized: "Search"), symbol: "magnifyingglass") {
                             isSearching = true
                             model.isEditingText = true
                         }
                     }
-                    PillButton(title: clipboard.isPaused ? "Resume" : "Pause", symbol: clipboard.isPaused ? "play.fill" : "pause.fill") {
+                    PillButton(
+                        title: clipboard.isPaused ? String(localized: "Resume") : String(localized: "Pause"),
+                        symbol: clipboard.isPaused ? "play.fill" : "pause.fill"
+                    ) {
                         clipboard.isPaused.toggle()
                     }
-                    PillButton(title: "Clear", symbol: "trash") { clipboard.clear() }
+                    PillButton(title: String(localized: "Clear"), symbol: "trash") { clipboard.clear() }
                 }
                 .frame(height: 22)
 
@@ -88,9 +92,9 @@ struct ClipboardView: View {
     }
 
     private var emptyMessage: String {
-        if clipboard.isPaused { return "Paused — new copies aren't recorded." }
-        if clipboard.wasCleared && !clipboard.pins.isEmpty { return "Cleared. Your pins are still here." }
-        return "Copy text or an image and it shows up here."
+        if clipboard.isPaused { return String(localized: "Paused — new copies aren't recorded.") }
+        if clipboard.wasCleared && !clipboard.pins.isEmpty { return String(localized: "Cleared. Your pins are still here.") }
+        return String(localized: "Copy text or an image and it shows up here.")
     }
 
     private var enablePrompt: some View {
@@ -150,7 +154,7 @@ private struct ClipSearchField: View {
                     .foregroundStyle(Theme.tertiary)
             }
             .buttonStyle(.plain)
-            .help("Close search (Esc)")
+            .notchTooltip(String(localized: "Close search (Esc)"))
             .accessibilityLabel("Close search")
         }
         .padding(.horizontal, 8)
@@ -169,7 +173,7 @@ private struct PinnedRow: View {
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                SectionLabel(title: "Pinned")
+                SectionLabel(title: String(localized: "Pinned"))
                 Text("\(clipboard.pins.count) of \(ClipboardStore.pinLimit)")
                     .font(.system(size: 9))
                     .foregroundStyle(Theme.tertiary)
@@ -230,7 +234,7 @@ private struct PinChip: View {
             .fixedSize(horizontal: true, vertical: false)
         }
         .buttonStyle(PressableStyle())
-        .help(copied ? "Copied" : "Click to copy")
+        .notchTooltip(copied ? String(localized: "Copied") : String(localized: "Click to copy"))
     }
 }
 
@@ -282,15 +286,15 @@ private struct HistoryCard: View {
         .buttonStyle(PressableStyle())
         .disabled(!isPinned && !clipboard.canPin(item))
         .opacity(!isPinned && !clipboard.canPin(item) ? 0.4 : 1)
-        .help(helpText)
+        .notchTooltip(helpText)
         .accessibilityLabel(isPinned ? "Unpin" : "Pin")
     }
 
     private var helpText: String {
-        if isPinned { return "Unpin" }
-        if clipboard.isPinnedFull { return "Pinned is full (\(ClipboardStore.pinLimit)). Unpin one to pin this." }
-        if !clipboard.canPin(item) { return "This image is too large to pin." }
-        return "Pin"
+        if isPinned { return String(localized: "Unpin") }
+        if clipboard.isPinnedFull { return String(localized: "Pinned is full (\(ClipboardStore.pinLimit)). Unpin one to pin this.") }
+        if !clipboard.canPin(item) { return String(localized: "This image is too large to pin.") }
+        return String(localized: "Pin")
     }
 }
 
@@ -348,12 +352,12 @@ struct ClipCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help("Click to copy")
+        .notchTooltip(String(localized: "Click to copy"))
     }
 
     static func age(of date: Date, now: Date) -> String {
         let seconds = now.timeIntervalSince(date)
-        if seconds < 60 { return "just now" }
+        if seconds < 60 { return String(localized: "just now") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: now)

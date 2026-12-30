@@ -38,14 +38,14 @@ struct BluetoothAlerts {
         guard connected.insert(device.id).inserted else { return nil }
         let isFlicker = lastSeen[device.id].map { now.timeIntervalSince($0) < Self.flicker } ?? false
         guard now.timeIntervalSince(started) >= Self.settling, !isFlicker else { return nil }
-        return peek(device, "Connected", tint: Theme.airdrop)
+        return peek(device, String(localized: "Connected"), tint: Theme.airdrop)
     }
 
     mutating func disconnected(_ device: Device, at now: Date) -> Peek? {
         guard connected.remove(device.id) != nil else { return nil }
         let isFlicker = lastSeen[device.id].map { now.timeIntervalSince($0) < Self.flicker } ?? false
         lastSeen[device.id] = now
-        return isFlicker ? nil : peek(device, "Disconnected", tint: Color(white: 0.35))
+        return isFlicker ? nil : peek(device, String(localized: "Disconnected"), tint: Color(white: 0.35))
     }
 
     private func peek(_ device: Device, _ state: String, tint: Color) -> Peek {

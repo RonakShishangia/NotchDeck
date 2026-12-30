@@ -10,18 +10,28 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing. Or choose its tiles yourself in Settings › Tabs: system, to-do, countdown, notes, Shelf, weather and market prices as well |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
-| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF |
+| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF. Opt-in: Paste link downloads a link you copied, and shaking a dragged file opens a floating pocket to hold it |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
 | **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only, with search. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, Focus (25 minutes) and Break (5 minutes), CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
+| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates), a Teleprompter that scrolls your script below the camera at a set speed or by following your voice, a Typewriter with key sounds, and a Shell that runs a command and shows its output. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
 
 **In the closed notch:**
 - **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs. If you turn them on, also a countdown to your next meeting and what Claude Code is doing.
 - **Pop-ups:** a short message drops down when the track changes, a timer ends, an AirDrop finishes, you plug in, or the battery runs low. Optional ones cover meetings, Bluetooth devices and Claude Code. Important ones wait their turn instead of replacing each other.
 - **Full screen:** an app in full screen doesn't put its own playback beside the notch, so a full-screen video stays uncluttered. Timers, other music and pop-ups still show.
+
+**Screen sharing:** choose **Hide from Screen Sharing** in the menu bar icon's menu to leave the notch out of screen sharing, recordings and screenshots while you still see it. Whether it's hidden depends on your macOS version and the app you share with (checked on macOS 27.2), so try a test call before relying on it. Menus and the Settings window can still be seen; the notch's tooltips are turned off.
+
+**Look and feel** (Settings › Appearance): choose an accent colour, or match your Mac's. These are off until you turn them on:
+- **Colour glow:** a soft light around the notch, in the colour of the album art or whatever is showing.
+- **Atmospheres:** aurora, rain, snow or fireflies behind the open notch.
+- **Party Mode:** a button on Home that fills the screen with the music.
+- **Standby:** a clock in the notch while you're away.
+- **Volume and brightness** (Settings › Alerts): shown in the notch as they change. macOS still shows its own display too. Brightness is read through a private macOS framework, so a macOS update could stop it working.
 
 **Your tabs:** hide the ones you don't use and reorder the rest in Settings › Tabs. Home stays first.
 
@@ -42,6 +52,8 @@
 - **Closing (0.82 s):** the glass sags into drips that pinch off and are pulled back in.
 - **Reversing:** moving away mid-opening plays the melt backwards from that point.
 
+**Languages:** English plus Arabic, Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese. The app follows your Mac's language, or the one you choose for it in System Settings › General › Language & Region › Applications. The translations were written by Claude, Anthropic's AI, and haven't been checked by native speakers yet; [corrections are welcome](CONTRIBUTING.md#translations).
+
 **Accessibility:** Reduce Transparency switches the panel to solid black, and Reduce Motion replaces the melt and springs with fades.
 
 **Updates:** NotchDeck updates itself with [Sparkle](https://sparkle-project.org). Every update is signed, and the signature is checked before it's installed.
@@ -50,7 +62,7 @@
 
 | | |
 | --- | --- |
-| **Run** | macOS 14 Sonoma or later on Apple silicon. Designed for MacBooks with a notch; other displays get a notch-shaped pill at the top centre |
+| **Run** | macOS 14 Sonoma or later on Apple silicon. Designed for MacBooks with a notch; other displays get a notch-shaped pill at the top centre. One display at a time, or all of them if you turn that on in Settings › General |
 | **Build** | Xcode 26 or later (the Liquid Glass APIs need the macOS 26 SDK) |
 | **Release** | A paid Apple Developer account for Developer ID signing and notarization |
 
@@ -69,10 +81,11 @@ make install    # build, copy to /Applications, launch
 | --- | --- |
 | Open | Hover the notch, press **⌃⌥N**, or click the menu bar icon |
 | Keep open | The pin button in the panel |
-| Switch tabs, close | **⌘1**–**⌘7** and **Esc**, after opening with ⌃⌥N or from the menu bar |
+| Switch tabs, close | **⌘1**–**⌘8** and **Esc**, after opening with ⌃⌥N or from the menu bar |
 | Settings | ⋯ › Settings…, or the menu bar icon › Settings… |
 | Update | Menu bar icon › Check for Updates…. Automatic checks are in Settings › General |
-| Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
+| Reply to a message | Point at its pop-up and click Reply, after turning on messages in Settings › Live |
+| Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools, desk; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
 
 ### Permissions
 
@@ -86,6 +99,10 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
 | Calendars | Upcoming meetings, only if you turn them on in Settings › Alerts |
 | Bluetooth | Device pop-ups, only if you turn them on in Settings › Alerts |
+| Microphone, Speech Recognition | A teleprompter that follows your voice, only if you turn it on in Settings › Extras. Recognised on this Mac |
+| Full Disk Access | New messages in the notch, only if you turn them on in Settings › Live. macOS has no smaller permission for this |
+| Contacts | Names on those messages, only if you turn that on |
+| Automation › Messages | Sending a reply when you press Send |
 | Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development
@@ -96,8 +113,9 @@ make run         # build and launch
 make test        # unit tests (Swift Testing)
 make lint        # strict formatting check (swift-format)
 make format      # format in place
-make check       # lint + test + build: exactly what CI runs
-make snapshots   # render every notch state to PNG with the debug build
+make strings     # check that every text is translated
+make check       # lint + strings + test + build: exactly what CI runs
+make snapshots   # render every notch state to PNG (LANGUAGE=de for another language)
 make site        # build the launch page into build/site
 ```
 
@@ -234,7 +252,7 @@ Upload the DMG to the release before you push the appcast.
 
 ### Launch page
 
-The website lives in [site/](site/) (HTML, CSS and JS; type is the system font, so there are no web fonts). [Scripts/build-site.sh](Scripts/build-site.sh) adds web-sized copies of the renders in `media/`. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
+The website lives in [site/](site/) (HTML, CSS and JS; type is the system font, so there are no web fonts). [Scripts/build-site.sh](Scripts/build-site.sh) adds the icon and the link-preview picture. The notch on the page is a working HTML model of the app's, so change it when the app's tabs or pop-ups change. On every push to `main` that touches them, [.github/workflows/site.yml](.github/workflows/site.yml) publishes the result to the `gh-pages` branch. That branch also holds `appcast.xml`, which the site workflow leaves alone. To preview it locally, run `make site` and serve `build/site`.
 
 ## Project layout
 

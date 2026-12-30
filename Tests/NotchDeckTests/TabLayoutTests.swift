@@ -28,14 +28,15 @@ struct TabLayoutTests {
 
     @Test func movingStaysInBounds() {
         var layout = TabLayout.standard
-        layout.move(.tools, by: 1)
+        layout.move(.desk, by: 1)
         #expect(layout == .standard)
-        layout.move(.tools, by: -1)
-        #expect(layout.order.suffix(2) == [.tools, .clipboard])
+        layout.move(.desk, by: -1)
+        #expect(layout.order.suffix(2) == [.desk, .tools])
     }
 
     @Test func shortcutsCountTheTabsOnScreen() {
         var layout = TabLayout.standard
+        layout.unavailable = [.desk]
         layout.setVisible(false, .apps)
         #expect(layout.tab(forShortcut: 1, selected: .home) == .home)
         #expect(layout.tab(forShortcut: 2, selected: .home) == .camera)
@@ -49,7 +50,7 @@ struct TabLayoutTests {
         #expect(PanelCommand(characters: "3", keyCode: 20, modifiers: [.command, .numericPad, .capsLock]) == .tab(3))
         #expect(PanelCommand(characters: "3", keyCode: 20, modifiers: []) == nil)
         #expect(PanelCommand(characters: "3", keyCode: 20, modifiers: [.command, .shift]) == nil)
-        #expect(PanelCommand(characters: "8", keyCode: 28, modifiers: .command) == nil)
+        #expect(PanelCommand(characters: "8", keyCode: 28, modifiers: .command) == .tab(8))
         #expect(PanelCommand(characters: "\u{1B}", keyCode: 53, modifiers: []) == .close)
     }
 }
