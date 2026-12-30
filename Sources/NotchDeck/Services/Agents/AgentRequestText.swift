@@ -12,18 +12,18 @@ struct AgentRequestText: Equatable {
         var lines: [String] = []
         switch request.tool {
         case "Bash":
-            title = "Run a command"
+            title = String(localized: "Run a command")
             if let command = fields.removeValue(forKey: "command") as? String { lines += Self.split(command) }
         case "Edit", "Write", "NotebookEdit":
-            title = request.tool == "Write" ? "Write a file" : "Edit a file"
+            title = request.tool == "Write" ? String(localized: "Write a file") : String(localized: "Edit a file")
             if let path = (fields.removeValue(forKey: "file_path") ?? fields.removeValue(forKey: "notebook_path")) as? String {
                 lines += Self.split(path)
             }
         case "WebFetch":
-            title = "Open a web page"
+            title = String(localized: "Open a web page")
             if let url = fields.removeValue(forKey: "url") as? String { lines += Self.split(url) }
         default:
-            title = "Use \(Self.visible(request.tool))"
+            title = String(localized: "Use \(Self.visible(request.tool))")
             // The title is one line and can be cut off, so the full name goes here too.
             lines += Self.field("tool", request.tool)
         }
@@ -31,7 +31,7 @@ struct AgentRequestText: Equatable {
         let description = fields.removeValue(forKey: "description")
         for key in fields.keys.sorted() { lines += Self.field(key, fields[key]) }
         if let description { lines += Self.field("description", description) }
-        if lines.isEmpty { lines = ["(no details)"] }
+        if lines.isEmpty { lines = [String(localized: "(no details)")] }
         self.lines = lines + Self.field("folder", request.folder)
     }
 

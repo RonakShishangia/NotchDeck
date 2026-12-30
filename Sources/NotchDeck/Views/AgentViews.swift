@@ -42,15 +42,15 @@ struct ApprovalCard: View {
                 }
                 details
                 HStack(spacing: 8) {
-                    PillButton(title: "Answer in terminal") { agents.answer(request, .none) }
+                    PillButton(title: String(localized: "Answer in terminal")) { agents.answer(request, .none) }
                     Spacer()
                     if !hasReachedEnd {
                         Text("Scroll to the end to allow")
                             .font(.system(size: 10.5))
                             .foregroundStyle(Theme.secondary)
                     }
-                    PillButton(title: "Deny", symbol: "xmark") { agents.answer(request, .deny) }
-                    Chip(title: "Allow once", selected: true) {
+                    PillButton(title: String(localized: "Deny"), symbol: "xmark") { agents.answer(request, .deny) }
+                    Chip(title: String(localized: "Allow once"), selected: true) {
                         if canAllow { agents.answer(request, .allow) }
                     }
                     .disabled(!canAllow)
@@ -76,6 +76,7 @@ struct ApprovalCard: View {
                     }
                 }
                 .padding(8)
+                .alwaysLeftToRight()
                 .background {
                     // Where the end of the text is, measured rather than assumed, so Allow can't unlock early.
                     GeometryReader { content in
@@ -128,8 +129,10 @@ struct AgentRow: View {
         }
         .buttonStyle(.plain)
         .disabled(session.host == nil)
-        .accessibilityLabel("Claude \(session.phase == .waiting ? "needs you" : "is working") in \(session.project)")
-        .help(session.host == nil ? session.project : "Show the app Claude is running in")
+        .accessibilityLabel(
+            session.phase == .waiting ? "Claude needs you in \(session.project)" : "Claude is working in \(session.project)"
+        )
+        .notchTooltip(session.host == nil ? session.project : String(localized: "Show the app Claude is running in"))
     }
 }
 
@@ -242,6 +245,7 @@ private struct ConnectSheet: View {
                     .fixedSize()
                     .padding(8)
             }
+            .alwaysLeftToRight()
             .frame(height: 190)
             .background(RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .textBackgroundColor)))
             HStack {

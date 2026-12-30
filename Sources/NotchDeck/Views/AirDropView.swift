@@ -10,13 +10,13 @@ struct AirDropView: View {
             dropZone.frame(width: 290)
 
             VStack(alignment: .leading, spacing: 6) {
-                SectionLabel(title: "Quick send").frame(height: 14)
+                SectionLabel(title: String(localized: "Quick send")).frame(height: 14)
 
                 QuickSendRow(
                     symbol: "tray.full.fill",
-                    title: "Shelf items",
-                    subtitle: shelf.items.isEmpty ? "Shelf is empty" : "\(shelf.items.count) \(shelf.items.count == 1 ? "file" : "files")",
-                    buttonTitle: "Send",
+                    title: String(localized: "Shelf items"),
+                    subtitle: shelf.items.isEmpty ? String(localized: "Shelf is empty") : Plural.files(shelf.items.count),
+                    buttonTitle: String(localized: "Send"),
                     isPrimary: true,
                     isEnabled: !shelf.items.isEmpty
                 ) { airdrop.send(files: shelf.items) }
@@ -27,7 +27,7 @@ struct AirDropView: View {
                         symbol: kind.symbol,
                         title: kind.title,
                         subtitle: kind.subtitle,
-                        buttonTitle: "Send",
+                        buttonTitle: String(localized: "Send"),
                         isPrimary: true,
                         isEnabled: kind != .empty
                     ) { airdrop.sendClipboard() }
@@ -35,9 +35,9 @@ struct AirDropView: View {
 
                 QuickSendRow(
                     symbol: "folder.fill",
-                    title: "Choose files…",
-                    subtitle: "Pick anything from Finder",
-                    buttonTitle: "Browse",
+                    title: String(localized: "Choose files…"),
+                    subtitle: String(localized: "Pick anything from Finder"),
+                    buttonTitle: String(localized: "Browse"),
                     isPrimary: false,
                     isEnabled: true
                 ) { airdrop.chooseFiles() }
@@ -47,7 +47,9 @@ struct AirDropView: View {
                 HStack(spacing: 6) {
                     LastSendStatus(record: airdrop.lastRecord)
                     Spacer(minLength: 4)
-                    PillButton(title: "Receive: open AirDrop", symbol: "arrow.down.to.line") { airdrop.openAirDropWindow() }
+                    PillButton(title: String(localized: "Receive: open AirDrop"), symbol: "arrow.down.to.line") {
+                        airdrop.openAirDropWindow()
+                    }
                 }
                 .frame(height: 24)
             }
@@ -140,7 +142,7 @@ struct LastSendStatus: View {
             if let record {
                 icon(for: record.outcome)
                 TimelineView(.everyMinute) { context in
-                    Text("Last: \(record.summary) · \(label(for: record.outcome))\(age(record.date, now: context.date))")
+                    Text("Last: \("\(record.summary) · \(label(for: record.outcome))\(age(record.date, now: context.date))")")
                         .font(.system(size: 10.5))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)
@@ -176,10 +178,10 @@ struct LastSendStatus: View {
 
     private func label(for outcome: AirDropRecord.Outcome) -> String {
         switch outcome {
-        case .sending: "sending"
-        case .sent: "sent"
-        case .cancelled: "cancelled"
-        case .failed: "didn't send"
+        case .sending: String(localized: "sending")
+        case .sent: String(localized: "sent")
+        case .cancelled: String(localized: "cancelled")
+        case .failed: String(localized: "didn't send")
         }
     }
 
@@ -202,18 +204,25 @@ struct DropChoiceView: View {
     var body: some View {
         HStack(spacing: 10) {
             if model.tab == .apps {
-                DropChoiceCard(symbol: "pin.fill", title: "Pin to Apps", subtitle: "Drop apps to add launchers", tint: Theme.accent) {
+                DropChoiceCard(
+                    symbol: "pin.fill", title: String(localized: "Pin to Apps"), subtitle: String(localized: "Drop apps to add launchers"),
+                    tint: Theme.accent
+                ) {
                     urls in
                     apps.pin(urls)
                 }
             }
-            DropChoiceCard(symbol: "tray.full.fill", title: "Shelf", subtitle: "Keep the files here for later", tint: Theme.accent) {
+            DropChoiceCard(
+                symbol: "tray.full.fill", title: String(localized: "Shelf"), subtitle: String(localized: "Keep the files here for later"),
+                tint: Theme.accent
+            ) {
                 urls in
                 shelf.add(urls)
                 model.tab = .shelf
             }
             DropChoiceCard(
-                symbol: "dot.radiowaves.up.forward", title: "AirDrop", subtitle: "Send to a nearby iPhone, iPad or Mac", tint: Theme.airdrop
+                symbol: "dot.radiowaves.up.forward", title: "AirDrop", subtitle: String(localized: "Send to a nearby iPhone, iPad or Mac"),
+                tint: Theme.airdrop
             ) { urls in
                 airdrop.send(files: urls)
             }

@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck đọc nội dung đang phát trong Nhạc và Spotify, đồng thời gửi lệnh phát, tạm dừng và chuyển bài. Ứng dụng cũng đổi Chế độ tối qua System Events và gửi trả lời qua Tin nhắn khi bạn yêu cầu.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck hiện thông báo khi một thiết bị đã ghép đôi, như tai nghe của bạn, kết nối hoặc ngắt kết nối. Ứng dụng không quét tìm thiết bị.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck hiển thị sự kiện tiếp theo và đếm ngược đến cuộc họp trong tai thỏ. Ứng dụng chỉ đọc sự kiện, không thay đổi, lưu hay gửi đi bất cứ thứ gì.";
+NSCameraUsageDescription = "NotchDeck hiển thị hình ảnh trực tiếp từ camera như gương trong tai thỏ. Video ở lại máy Mac của bạn và camera tắt khi bạn rời tab Gương.";
+NSContactsUsageDescription = "NotchDeck tra xem tin nhắn từ ai để bạn thấy tên thay vì số điện thoại. Danh bạ của bạn ở lại máy Mac của bạn.";
+NSDesktopFolderUsageDescription = "NotchDeck lưu hình ảnh đã chuyển đổi cạnh bản gốc trên Màn hình nền của bạn.";
+NSDocumentsFolderUsageDescription = "NotchDeck lưu hình ảnh đã chuyển đổi cạnh bản gốc trong thư mục Tài liệu của bạn.";
+NSDownloadsFolderUsageDescription = "NotchDeck lưu hình ảnh đã chuyển đổi cạnh bản gốc trong thư mục Tải về của bạn, cùng các tệp từ liên kết mà bạn chọn tải về.";
+NSMicrophoneUsageDescription = "NotchDeck chỉ nghe khi máy nhắc chữ đang chạy để kịch bản có thể theo giọng nói của bạn. Âm thanh không bao giờ được ghi lại hay gửi đi.";
+NSSpeechRecognitionUsageDescription = "NotchDeck nhận dạng lời nói của bạn trên máy Mac này để máy nhắc chữ theo kịp tốc độ của bạn. Không có gì được gửi cho Apple hay bất kỳ ai khác.";

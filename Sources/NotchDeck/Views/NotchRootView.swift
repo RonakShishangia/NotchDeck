@@ -6,6 +6,8 @@ private struct ShapeKey: Equatable {
     var peek: UUID?
     var activity: LiveActivity
     var notch: CGSize
+    var standby: Bool
+    var lyrics: Bool
 }
 
 struct NotchRootView: View {
@@ -14,16 +16,19 @@ struct NotchRootView: View {
     @EnvironmentObject var apps: AppsController
     @EnvironmentObject var airdrop: AirDropService
     @EnvironmentObject var melt: MeltDriver
+    @EnvironmentObject var look: LookStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private var expanded: Bool { model.isExpanded }
     private var size: CGSize { expanded ? model.expandedSize : model.collapsedSize }
     private var topRadius: CGFloat { expanded ? 14 : 6 }
-    private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : 11) }
+    private var bottomRadius: CGFloat { expanded ? 30 : (model.peek != nil ? 20 : model.isStandby ? 26 : 11) }
 
     private var shapeKey: ShapeKey {
-        ShapeKey(expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize)
+        ShapeKey(
+            expanded: expanded, peek: model.peek?.id, activity: model.liveActivity, notch: model.notchSize, standby: model.isStandby,
+            lyrics: model.showsLyrics)
     }
 
     var body: some View {
@@ -36,6 +41,7 @@ struct NotchRootView: View {
                 staticNotch
             }
         }
+        .environment(\.showsTooltips, !model.hidesFromScreenSharing)
     }
 
     private func liquidState(at date: Date) -> LiquidState? {
@@ -56,11 +62,29 @@ struct NotchRootView: View {
         let isGlass = expanded || model.peek != nil
 
         return ZStack(alignment: .top) {
+            // A soft light around the edges, in the colour of what's showing.
+            if let glow = look.glow(for: model.liveActivity, isExpanded: expanded, isStandby: model.isStandby) {
+                // Only along the edge, so it doesn't tint the glass or the text on it.
+                shape.stroke(glow, lineWidth: expanded ? 12 : 10)
+                    .frame(width: size.width, height: size.height)
+                    .blur(radius: expanded ? 14 : 9)
+                    .opacity(expanded ? 0.6 : 0.95)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
+
             NotchSurface(shape: shape, isGlass: isGlass, size: size, bandHeight: model.notchSize.height)
                 .frame(width: size.width, height: size.height)
 
+            if expanded && look.atmosphere != .none && !reduceTransparency {
+                AtmosphereView(atmosphere: look.atmosphere, size: size, bandHeight: model.notchSize.height)
+                    .clipShape(shape)
+                    .transition(.opacity)
+            }
+
             if isGlass && showsGlassLight {
                 GlassSheen(shape: AnyShape(shape), size: size, bandHeight: model.notchSize.height, followsPointer: expanded)
+                    .alwaysLeftToRight()
                     .frame(width: size.width, height: size.height)
                     .transition(.opacity)
             }
@@ -76,10 +100,12 @@ struct NotchRootView: View {
                             )
                         )
                 } else {
-                    CollapsedView()
+                    CollapsedView(notchSize: model.notchSize)
                         .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
+            // Colours are read once, so a new accent rebuilds what shows it.
+            .id(look.accent.hex)
             .padding(.horizontal, topRadius)
             .frame(width: size.width, height: size.height, alignment: .top)
             .clipShape(shape)
@@ -114,6 +140,41 @@ struct NotchRootView: View {
     }
 }
 
+// MARK: - Copies on other displays
+
+/// The closed notch on a display you're not using it on. It only shows; pointing at it brings the working notch over.
+struct NotchCopyView: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var look: LookStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let notchSize: CGSize
+
+    var body: some View {
+        // While the notch is open elsewhere, its pop-ups are in the panel there.
+        let showsPeek = model.peek != nil && !model.isExpanded
+        let size = model.collapsedSize(notch: notchSize, showsPeek: showsPeek)
+        let shape = NotchShape(topRadius: 6, bottomRadius: showsPeek ? 20 : model.isStandby ? 26 : 11)
+        ZStack(alignment: .top) {
+            if let glow = look.glow(for: model.liveActivity, isExpanded: false, isStandby: model.isStandby) {
+                shape.stroke(glow, lineWidth: 10).blur(radius: 9).opacity(0.95)
+            }
+            shape.fill(.black)
+            CollapsedView(notchSize: notchSize, showsPeek: showsPeek)
+                .id(look.accent.hex)
+                .padding(.horizontal, 6)
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .clipShape(shape)
+        }
+        .frame(width: size.width, height: size.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea()
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : Theme.liquid, value: size)
+        .environment(\.colorScheme, .dark)
+        // VoiceOver reads the working notch, not each copy.
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Collapsed
 
 struct CollapsedView: View {
@@ -121,6 +182,10 @@ struct CollapsedView: View {
     @EnvironmentObject var media: MediaController
     @EnvironmentObject var timer: TimerController
     @EnvironmentObject var calendar: CalendarService
+    @EnvironmentObject var downloads: DownloadMonitor
+    @EnvironmentObject var lyrics: LyricsStore
+    let notchSize: CGSize
+    var showsPeek = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -128,17 +193,31 @@ struct CollapsedView: View {
                 leading
                     .padding(.leading, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Color.clear.frame(width: max(0, model.notchSize.width - 12))
+                Color.clear.frame(width: max(0, notchSize.width - 12))
                 trailing
                     .padding(.trailing, 10)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(height: model.notchSize.height)
+            .frame(height: notchSize.height)
 
-            if let peek = model.peek {
+            if let peek = model.peek, showsPeek {
                 PeekRow(peek: peek)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity.combined(with: .move(edge: .top)))
+            } else if model.isStandby {
+                StandbyView()
+                    .transition(.opacity)
+            } else if model.liveActivity == .media, model.showsLyrics {
+                Text(lyrics.line ?? "♪")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(lyrics.line == nil ? Theme.tertiary : Color.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .contentTransition(.opacity)
+                    .animation(.easeOut(duration: 0.2), value: lyrics.line)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .foregroundStyle(.white)
@@ -162,6 +241,11 @@ struct CollapsedView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.airdropLight)
                 .accessibilityLabel("Meeting soon")
+        case .download:
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .accessibilityLabel("Downloading")
         case .agentWorking, .agentWaiting:
             Image(systemName: "terminal.fill")
                 .font(.system(size: 12.5, weight: .semibold))
@@ -194,6 +278,15 @@ struct CollapsedView: View {
                         .foregroundStyle(Theme.airdropLight)
                 }
             }
+        case .download:
+            if let fraction = DownloadMonitor.overall(downloads.items) {
+                Text("\(Int(fraction * 100))%")
+                    .font(.rounded(12.5))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+            } else {
+                Image(systemName: "ellipsis").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
+            }
         case .agentWorking:
             // Still, not animated: an agent can work for a long time.
             Image(systemName: "ellipsis")
@@ -211,6 +304,41 @@ struct CollapsedView: View {
     }
 }
 
+/// The clock that shows while the Mac is left alone: the time, the date and the battery.
+struct StandbyView: View {
+    @EnvironmentObject var model: NotchModel
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let battery = SystemStats.readBattery()
+            HStack(alignment: .center) {
+                Text(context.date, format: .dateTime.hour().minute())
+                    .font(.rounded(46, .medium))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Spacer(minLength: 12)
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(context.date, format: .dateTime.weekday(.wide))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                    Text(context.date, format: .dateTime.day().month(.wide))
+                        .font(.system(size: 12, weight: .medium))
+                    if let battery {
+                        Label("\(battery.percent)%", systemImage: battery.symbol)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                }
+                .lineLimit(1)
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.bottom, 6)
+    }
+}
+
 struct PeekRow: View {
     let peek: Peek
     var isBanner = false
@@ -224,8 +352,16 @@ struct PeekRow: View {
                 .background(Circle().fill(peek.tint))
             VStack(alignment: .leading, spacing: 0) {
                 Text(peek.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                if let subtitle = peek.subtitle {
-                    Text(subtitle).font(.system(size: 10.5)).foregroundStyle(Theme.secondary).lineLimit(1)
+                if let level = peek.level {
+                    Capsule().fill(Color.white.opacity(0.2))
+                        .overlay(alignment: .leading) { Capsule().fill(Color.white).frame(width: 150 * min(max(level, 0), 1)) }
+                        .clipShape(Capsule())
+                        .frame(width: 150, height: 5)
+                        .padding(.top, 4)
+                        .accessibilityLabel("\(Int((level * 100).rounded()))%")
+                } else if let subtitle = peek.subtitle {
+                    PrivateText(text: subtitle, isBlurred: peek.isPrivate).font(.system(size: 10.5)).foregroundStyle(Theme.secondary)
+                        .lineLimit(1)
                 }
             }
         }
@@ -248,7 +384,7 @@ struct PeekBanner: View {
                     model.dismissPeek()
                 }
             }
-            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: "Dismiss") { model.dismissPeek() }
+            IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: String(localized: "Dismiss")) { model.dismissPeek() }
         }
         .padding(.leading, 8)
         .padding(.trailing, 8)
@@ -270,6 +406,7 @@ struct PeekBanner: View {
 struct ExpandedView: View {
     @EnvironmentObject var model: NotchModel
     @EnvironmentObject var agents: AgentController
+    @EnvironmentObject var messages: MessagesService
 
     var body: some View {
         VStack(spacing: 8) {
@@ -281,6 +418,10 @@ struct ExpandedView: View {
                 } else if let request = agents.pending.first {
                     ApprovalCard(request: request, count: agents.pending.count)
                         .id(request.id)
+                        .transition(.opacity)
+                } else if let message = messages.replying {
+                    ReplyCard(message: message)
+                        .id(message.id)
                         .transition(.opacity)
                 } else {
                     tabContent
@@ -294,7 +435,7 @@ struct ExpandedView: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 14)
         .overlay(alignment: .bottom) {
-            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty {
+            if let peek = model.peek, !model.isFileDragActive, agents.pending.isEmpty, messages.replying == nil {
                 PeekBanner(peek: peek)
                     .padding(.bottom, 12)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -312,6 +453,7 @@ struct ExpandedView: View {
         case .airdrop: AirDropView()
         case .clipboard: ClipboardView()
         case .tools: ToolsView()
+        case .desk: DeskView()
         }
     }
 }
@@ -361,7 +503,7 @@ struct HeaderBar: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
-                .help(model.isPinned ? "Unpin" : "Keep open")
+                .notchTooltip(model.isPinned ? String(localized: "Unpin") : String(localized: "Keep open"))
                 SettingsMenu()
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -383,7 +525,8 @@ struct TabButton: View {
             Image(systemName: tab.symbol)
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(selected ? Color.white : Theme.tertiary)
-                .frame(width: 26, height: 24)
+                // Narrows a little when eight tabs share the space beside the camera.
+                .frame(minWidth: 18, maxWidth: 26, minHeight: 24, maxHeight: 24)
                 .background {
                     if selected {
                         GlassLens().matchedGeometryEffect(id: "tabLens", in: lensNamespace)
@@ -392,7 +535,7 @@ struct TabButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
-        .help("\(tab.title) (⌘\(number))")
+        .notchTooltip("\(tab.title) (⌘\(number))")
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
         // Spring-loaded: hovering a tab while dragging files switches to it.
@@ -423,6 +566,7 @@ struct SettingsMenu: View {
             Divider()
             Toggle("Open on hover", isOn: $model.openOnHover)
             Toggle("Live activities in the notch", isOn: $model.showLiveActivity)
+            Toggle("Hide from screen sharing", isOn: $model.hidesFromScreenSharing)
             Toggle("Launch at login", isOn: $model.launchAtLogin)
             Divider()
             Text("Toggle notch: ⌃⌥N")
@@ -441,6 +585,6 @@ struct SettingsMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("Settings")
+        .notchTooltip(String(localized: "Settings"))
     }
 }

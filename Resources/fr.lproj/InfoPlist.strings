@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck lit ce qui est en lecture dans Musique et Spotify et envoie lecture, pause et morceau suivant. Il bascule aussi le mode sombre via System Events et envoie une réponse via Messages, quand vous le demandez.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck affiche une alerte quand un appareil jumelé, comme votre casque, se connecte ou se déconnecte. Il ne recherche pas d’appareils.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck affiche votre prochain événement et un compte à rebours avant les réunions dans l’encoche. Il ne fait que lire les événements : rien n’est modifié, enregistré ni envoyé.";
+NSCameraUsageDescription = "NotchDeck affiche dans l’encoche un miroir en direct de votre caméra. La vidéo reste sur votre Mac et la caméra s’éteint quand vous quittez l’onglet Miroir.";
+NSContactsUsageDescription = "NotchDeck cherche de qui vient un message pour afficher un nom plutôt qu’un numéro. Vos contacts restent sur votre Mac.";
+NSDesktopFolderUsageDescription = "NotchDeck enregistre une image convertie à côté de l’original, qui est sur votre Bureau.";
+NSDocumentsFolderUsageDescription = "NotchDeck enregistre une image convertie à côté de l’original, qui est dans votre dossier Documents.";
+NSDownloadsFolderUsageDescription = "NotchDeck enregistre une image convertie à côté de l’original dans votre dossier Téléchargements, ainsi que les fichiers des liens que vous choisissez de télécharger.";
+NSMicrophoneUsageDescription = "NotchDeck n’écoute que pendant la lecture du prompteur, pour que le texte suive votre voix. Le son n’est jamais enregistré ni envoyé.";
+NSSpeechRecognitionUsageDescription = "NotchDeck reconnaît votre parole sur ce Mac pour que le prompteur suive votre rythme. Rien n’est envoyé à Apple ni à qui que ce soit.";

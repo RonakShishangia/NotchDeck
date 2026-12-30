@@ -18,15 +18,16 @@ extension UpcomingEvent {
     /// "Now", "In 12 min" or "3:30 PM".
     func timing(now: Date) -> String {
         let minutes = Int((start.timeIntervalSince(now) / 60).rounded(.up))
-        if minutes <= 0 { return "Now" }
-        return minutes < 60 ? "In \(minutes) min" : start.formatted(date: .omitted, time: .shortened)
+        if minutes <= 0 { return String(localized: "Now") }
+        return minutes < 60 ? String(localized: "In \(minutes) min") : start.formatted(date: .omitted, time: .shortened)
     }
 
     func peek(title: String, now: Date = Date()) -> Peek {
         let minutes = max(1, Int((start.timeIntervalSince(now) / 60).rounded(.up)))
         return Peek(
             symbol: link == nil ? "calendar" : "video.fill", title: title,
-            subtitle: "In \(minutes) min · \(start.formatted(date: .omitted, time: .shortened))", tint: Theme.airdrop, glyph: .white,
+            subtitle: String(localized: "In \(minutes) min · \(start.formatted(date: .omitted, time: .shortened))"), tint: Theme.airdrop,
+            glyph: .white,
             priority: .important, duration: 7, topic: Self.topic, action: link.map(Peek.Action.join))
     }
 }
@@ -86,7 +87,7 @@ final class CalendarService: ObservableObject {
     private var announced: Set<String> = []
 
     func displayTitle(_ event: UpcomingEvent) -> String {
-        hidesTitles || event.title.isEmpty ? (event.isMeeting ? "Meeting" : "Event") : event.title
+        hidesTitles || event.title.isEmpty ? (event.isMeeting ? String(localized: "Meeting") : String(localized: "Event")) : event.title
     }
 
     func start() {

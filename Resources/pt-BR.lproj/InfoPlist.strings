@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "O NotchDeck lê o que está tocando no Música e no Spotify e envia reproduzir, pausar e pular. Ele também alterna o Modo Escuro pelo System Events e envia uma resposta pelo Mensagens quando você pede.";
+NSBluetoothAlwaysUsageDescription = "O NotchDeck mostra um alerta quando um dispositivo emparelhado, como seus fones, conecta ou desconecta. Ele não procura dispositivos.";
+NSCalendarsFullAccessUsageDescription = "O NotchDeck mostra no notch seu próximo evento e uma contagem regressiva para reuniões. Ele só lê os eventos: nada é alterado, salvo ou enviado.";
+NSCameraUsageDescription = "O NotchDeck mostra no notch um espelho ao vivo da sua câmera. O vídeo fica no seu Mac e a câmera desliga quando você sai da aba Espelho.";
+NSContactsUsageDescription = "O NotchDeck busca de quem é uma mensagem para você ver um nome em vez de um número. Seus contatos ficam no seu Mac.";
+NSDesktopFolderUsageDescription = "O NotchDeck salva a imagem convertida ao lado da original, que está na sua Mesa.";
+NSDocumentsFolderUsageDescription = "O NotchDeck salva a imagem convertida ao lado da original, que está na pasta Documentos.";
+NSDownloadsFolderUsageDescription = "O NotchDeck salva a imagem convertida ao lado da original na pasta Downloads, além dos arquivos de links que você escolhe baixar.";
+NSMicrophoneUsageDescription = "O NotchDeck só ouve enquanto o teleprompter está rodando, para o roteiro seguir sua voz. O som nunca é gravado nem enviado.";
+NSSpeechRecognitionUsageDescription = "O NotchDeck reconhece sua fala neste Mac para o teleprompter acompanhar seu ritmo. Nada é enviado à Apple nem a mais ninguém.";

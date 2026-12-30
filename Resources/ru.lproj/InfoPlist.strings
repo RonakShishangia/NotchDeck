@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck узнаёт, что играет в Музыке и Spotify, и отправляет команды воспроизведения, паузы и перехода. Кроме того, по Вашей просьбе он переключает тёмный режим через System Events и отправляет ответ через «Сообщения».";
+NSBluetoothAlwaysUsageDescription = "NotchDeck показывает уведомление, когда связанное устройство, например наушники, подключается или отключается. Он не ищет устройства.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck показывает в чёлке следующее событие и отсчёт до встреч. Он только читает события: ничего не меняется, не сохраняется и не отправляется.";
+NSCameraUsageDescription = "NotchDeck показывает в чёлке живое зеркало с камеры. Видео остаётся на Вашем Mac, а камера выключается, когда Вы уходите с вкладки «Зеркало».";
+NSContactsUsageDescription = "NotchDeck определяет, от кого сообщение, чтобы показать имя вместо номера. Ваши контакты остаются на Вашем Mac.";
+NSDesktopFolderUsageDescription = "NotchDeck сохраняет преобразованное изображение рядом с оригиналом на рабочем столе.";
+NSDocumentsFolderUsageDescription = "NotchDeck сохраняет преобразованное изображение рядом с оригиналом в папке «Документы».";
+NSDownloadsFolderUsageDescription = "NotchDeck сохраняет преобразованное изображение рядом с оригиналом в папке «Загрузки», а также файлы по ссылкам, которые Вы решили загрузить.";
+NSMicrophoneUsageDescription = "NotchDeck слушает, только пока работает суфлёр, чтобы текст следовал за Вашим голосом. Звук никогда не записывается и не отправляется.";
+NSSpeechRecognitionUsageDescription = "NotchDeck распознаёт речь на этом Mac, чтобы суфлёр успевал за Вами. Ничего не отправляется ни в Apple, ни кому-либо ещё.";

@@ -36,9 +36,9 @@ enum ImageConverter {
 
         var errorDescription: String? {
             switch self {
-            case .unreadable: "The image couldn't be read"
-            case .unsupported(let format): "This Mac can't write \(format.title) files"
-            case .notWritten: "The new file couldn't be saved"
+            case .unreadable: String(localized: "The image couldn't be read")
+            case .unsupported(let format): String(localized: "This Mac can't write \(format.title) files")
+            case .notWritten: String(localized: "The new file couldn't be saved")
             }
         }
     }

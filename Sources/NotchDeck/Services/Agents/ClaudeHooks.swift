@@ -13,10 +13,12 @@ struct ClaudeHooks {
 
         var errorDescription: String? {
             switch self {
-            case .noClaudeCode: "Claude Code doesn't seem to be set up on this Mac: there's no .claude folder in your home folder."
-            case .unreadable: "Claude Code's settings file isn't plain JSON, so NotchDeck left it alone."
-            case .temporaryLocation: "Move NotchDeck to your Applications folder first, so Claude Code can find it again."
-            case .notSaved: "Claude Code's settings file couldn't be saved."
+            case .noClaudeCode:
+                String(localized: "Claude Code doesn't seem to be set up on this Mac: there's no .claude folder in your home folder.")
+            case .unreadable: String(localized: "Claude Code's settings file isn't plain JSON, so NotchDeck left it alone.")
+            case .temporaryLocation:
+                String(localized: "Move NotchDeck to your Applications folder first, so Claude Code can find it again.")
+            case .notSaved: String(localized: "Claude Code's settings file couldn't be saved.")
             }
         }
     }

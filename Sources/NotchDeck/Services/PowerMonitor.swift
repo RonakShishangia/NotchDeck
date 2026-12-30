@@ -10,11 +10,14 @@ struct PowerAlerts {
             switch self {
             case .pluggedIn(let battery):
                 Peek(
-                    symbol: "bolt.fill", title: battery.percent >= 100 ? "Fully charged" : "Plugged in", subtitle: "\(battery.percent)%",
+                    symbol: "bolt.fill",
+                    title: battery.percent >= 100 ? String(localized: "Fully charged") : String(localized: "Plugged in"),
+                    subtitle: "\(battery.percent)%",
                     tint: Theme.success, topic: "power")
             case .low(let percent):
                 Peek(
-                    symbol: "battery.25percent", title: "Battery low", subtitle: "\(percent)% left", tint: Theme.failure, glyph: .white,
+                    symbol: "battery.25percent", title: String(localized: "Battery low"), subtitle: String(localized: "\(percent)% left"),
+                    tint: Theme.failure, glyph: .white,
                     priority: .important, duration: 5, topic: "power")
             }
         }

@@ -6,7 +6,7 @@ enum MediaSource: String {
     case spotify, music
 
     var bundleID: String { self == .spotify ? "com.spotify.client" : "com.apple.Music" }
-    var displayName: String { self == .spotify ? "Spotify" : "Music" }
+    var displayName: String { self == .spotify ? "Spotify" : String(localized: "Music") }
     var appURL: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) }
     var icon: NSImage? { appURL.map { NSWorkspace.shared.icon(forFile: $0.path) } }
 }
