@@ -39,7 +39,7 @@ function show({ panel = null, activity = null, peek = null }) {
     tabs.forEach((tab) => {
       const selected = tab.dataset.tab === panel;
       tab.setAttribute("aria-selected", String(selected));
-      tab.tabIndex = selected || (panel === "approval" && tab === tabs[0]) ? 0 : -1;
+      tab.tabIndex = selected || (!tabs.some((item) => item.dataset.tab === panel) && tab === tabs[0]) ? 0 : -1;
     });
   }
   $$("[data-goto]").forEach((item) => item.setAttribute("aria-current", String(item.dataset.goto === panel)));
@@ -85,6 +85,7 @@ notch.addEventListener("pointerenter", () => clearTimeout(leaveTimer));
 notch.addEventListener("pointerleave", (event) => {
   dismissed = false;
   if (!isMouse(event) || !held || held === "closed" || scene.id === "tabs") return;
+  if (document.activeElement?.matches(".p-reply input")) return; // still typing
   leaveTimer = setTimeout(() => hold(null), 260);
 });
 document.addEventListener("keydown", (event) => {
@@ -108,6 +109,18 @@ for (const tab of tabs) {
 $$("[data-goto]").forEach((item) => item.addEventListener("click", () => hold(item.dataset.goto)));
 
 // ── Things to press inside it ──
+$$("[data-hold]").forEach((item) =>
+  item.addEventListener("click", () => {
+    hold(item.dataset.hold);
+    $(`[data-panel="${item.dataset.hold}"] input`)?.focus({ preventScroll: true });
+  }),
+);
+$(".p-reply").addEventListener("submit", (event) => {
+  event.preventDefault();
+  document.activeElement.blur();
+  hold(null);
+  say("In the app, Messages sends it. Nothing left this page.");
+});
 $$("[data-say]").forEach((item) => item.addEventListener("click", () => say(item.dataset.say)));
 $$("[data-answer]").forEach((item) => item.addEventListener("click", () => say(item.dataset.answer)));
 $$("[data-convert]").forEach((item) =>
@@ -133,9 +146,11 @@ play.addEventListener("click", () => {
   $("use", play).setAttribute("href", playing ? "#i-pause" : "#i-play");
 });
 
+const lyrics = ["Leave the harbour lights on", "I'm coming in on the low tide", "Salt on the radio, home on my mind", "Keep a window open for the tide"];
 let left = 24 * 60 + 59;
 setInterval(() => {
   if (document.hidden) return;
+  if (left % 4 === 0 && !reduceMotion.matches) $("[data-lyric]").textContent = lyrics[(left / 4) % lyrics.length];
   left = left > 0 ? left - 1 : 25 * 60;
   const text = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   $$("[data-countdown]").forEach((item) => (item.textContent = text));

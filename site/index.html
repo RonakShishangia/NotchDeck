@@ -41,6 +41,8 @@
     <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.5a2 2 0 0 1 0 4H16M8.5 3.5v2.5M12.5 3.5v2.5"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="8.5" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.5 15a4 4 0 0 1-.4-8 5.2 5.2 0 0 1 9.9 1.2A3.5 3.5 0 0 1 17 15zM8.5 18l-.8 2M12.4 18l-.8 2M16.3 18l-.8 2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M12 4.5c4.7 0 8.5 3 8.5 6.8S16.7 18 12 18c-.9 0-1.8-.1-2.6-.3L5.5 19.5l.8-3.3C4.6 15 3.5 13.3 3.5 11.3 3.5 7.5 7.3 4.5 12 4.5z"/></symbol>
     <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter>
   </svg>
 
@@ -86,6 +88,8 @@
     <div class="peek" data-peek="meeting"><span class="badge bg-blue"><svg class="i"><use href="#i-calendar"/></svg></span><p><b>Harbour site review</b><span>In 5 minutes, 9:30</span></p><button type="button" class="pill solid" data-say="In the app, this opens your call.">Join</button></div>
     <div class="peek" data-peek="focus"><span class="badge bg-amber"><svg class="i"><use href="#i-timer"/></svg></span><p><b>Focus started</b><span>25 minutes, then a break</span></p></div>
     <div class="peek" data-peek="charging"><span class="badge bg-green"><svg class="i"><use href="#i-bolt"/></svg></span><p><b>Charging</b><span>62%, on power adapter</span></p></div>
+    <div class="peek" data-peek="message"><span class="badge bg-green"><svg class="i"><use href="#i-message"/></svg></span><p><b>Maya Torres</b><span>Can you save me a seat?</span></p><button type="button" class="pill solid" data-hold="reply">Reply</button></div>
+    <div class="peek lyric" data-peek="lyrics" aria-hidden="true"><p><b data-lyric>Leave the harbour lights on</b></p></div>
 
     <!-- Open -->
     <div class="deck" id="deck">
@@ -167,6 +171,23 @@
           <div class="toggles"><button type="button" aria-pressed="true"><svg class="i"><use href="#i-cup"/></svg>Keep Awake</button><button type="button" aria-pressed="false"><svg class="i"><use href="#i-moon"/></svg>Dark Mode</button><button type="button" aria-pressed="false"><svg class="i"><use href="#i-lock"/></svg>Lock Screen</button></div>
         </div>
 
+        <div class="panel p-tiles" role="group" aria-label="Home with tiles you chose" data-panel="tiles">
+          <div class="card weather"><p class="cap">Bergen</p><p class="now"><svg class="i sky-blue"><use href="#i-rain"/></svg><b>7°</b></p><p class="cap">Light rain, 9° / 3°</p></div>
+          <div class="card quotes"><p class="cap">Markets</p><p>TIDE<span>231.40</span><b class="green">+1.24%</b></p><p>HRBR<span>418.92</span><b class="down">-0.61%</b></p><p>SALT<span>96.08</span><b class="green">+0.08%</b></p></div>
+          <div class="card"><p class="cap">To-do</p><ul class="todo"><li>Send the invoice</li><li>Reply to the print shop</li></ul></div>
+          <div class="card count"><p class="cap">Countdown</p><b>12 days</b><p class="cap">Lisbon</p></div>
+          <div class="card meters"><p>CPU<b>18%</b></p><i style="--v:18%;--c:#ff9f43"></i><p>Memory<b>11 of 24 GB</b></p><i style="--v:46%;--c:#64d2ff"></i></div>
+          <div class="card time"><b class="clock">8:50</b><span>Tuesday</span></div>
+        </div>
+
+        <form class="panel p-reply" aria-label="Reply to a message" data-panel="reply">
+          <div class="card">
+            <p class="ask"><span class="badge bg-green"><svg class="i"><use href="#i-message"/></svg></span><b>Maya Torres</b></p>
+            <p class="said">Running ten minutes late. Can you save me a seat near the front?</p>
+            <div class="row"><input type="text" aria-label="Your reply" placeholder="Reply" value="Of course, second row" maxlength="80" autocomplete="off"><button type="submit" class="pill on">Send</button></div>
+          </div>
+        </form>
+
         <div class="panel p-approval" role="group" aria-label="A permission request" data-panel="approval">
           <div class="card">
             <p class="ask"><span class="badge bg-lilac"><svg class="i"><use href="#i-hand"/></svg></span><span><b>Claude wants to: Run a command</b><small>harbour-site</small></span></p>
@@ -195,6 +216,10 @@ folder: ~/Code/harbour-site</pre>
     </section>
 
     <div id="day">
+      <section class="scene" data-time="morning" data-clock="8:50" data-open="tiles">
+        <div class="copy"><p class="hour">8:50</p><h2>Home shows what you choose</h2>
+        <p>Put the weather, share prices, your to-do list or the days until a trip on Home, in the order you like. Or keep it to the music and the time.</p><p class="fine">You type the town, so NotchDeck never asks where you are. Forecasts come from MET Norway, and prices from Finnhub with your own free key.</p></div>
+      </section>
       <section class="scene" data-time="forenoon" data-clock="9:25" data-activity="meeting" data-peek="meeting">
         <div class="copy"><p class="hour">9:25</p><h2>Your meeting comes to you</h2>
         <p>Five minutes before it starts, the notch shows the title and a Join button, then counts down beside the camera. It knows Zoom, Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.</p><p class="fine">Off until you turn it on. Events are only read.</p></div>
@@ -205,7 +230,7 @@ folder: ~/Code/harbour-site</pre>
       </section>
       <section class="scene" data-time="afternoon" data-clock="1:40" data-open="shelf">
         <div class="copy"><p class="hour">1:40</p><h2>Files wait on the Shelf</h2>
-        <p>Drag something onto the notch and let go. Pick it up later in another app or on another desktop, send it with AirDrop, or convert an image without opening an editor. Turn on pockets, and shaking a file opens a small window to hold it.</p></div>
+        <p>Drag something onto the notch and let go. Pick it up later in another app or on another desktop, send it with AirDrop, or convert an image without opening an editor. Turn on pockets, and shaking a file opens a small window to hold it. Downloads can show their progress beside the camera, too.</p></div>
       </section>
       <section class="scene share" data-time="afternoon" data-clock="2:15" data-activity="music">
         <div class="copy">
@@ -222,9 +247,17 @@ folder: ~/Code/harbour-site</pre>
         <div class="copy"><p class="hour">3:00</p><h2>Twenty-five minutes, counted by the camera</h2>
         <p>Start Focus and the countdown sits in the notch, over every app. When it ends you're offered a five-minute break. Nothing starts by itself.</p></div>
       </section>
+      <section class="scene" data-time="golden" data-clock="4:30" data-peek="message">
+        <div class="copy"><p class="hour">4:30</p><h2>Answer a message without switching apps</h2>
+        <p>New iMessages and texts drop down from the notch. Click Reply, type, press Send, and carry on with what you were doing. You can blur the text until you point at it.</p><p class="fine">Off until you turn it on. It needs Full Disk Access, because macOS has no smaller permission for reading messages. They're never saved or sent anywhere else.</p></div>
+      </section>
       <section class="scene" data-time="sunset" data-clock="6:20" data-activity="music" data-open="home">
         <div class="copy"><p class="hour">6:20</p><h2>Change the song, keep your place</h2>
         <p>Play, pause, skip and seek in Music or Spotify without leaving your window. If a browser is making the sound, the notch tells you which one.</p></div>
+      </section>
+      <section class="scene" data-time="night" data-clock="9:30" data-activity="music" data-peek="lyrics">
+        <div class="copy"><p class="hour">9:30</p><h2>Lyrics, right below the camera</h2>
+        <p>They follow the song in Music or Spotify, line by line. Add a glow in the colours of the album art, put an aurora, rain, snow or fireflies behind the glass, or let Party Mode fill the whole screen.</p><p class="fine">All off until you turn them on. NotchDeck comes with no lyrics: use your own timed files, or a lyrics server you choose.</p></div>
       </section>
       <section class="scene" data-time="night" data-clock="10:45" data-activity="charging" data-peek="charging">
         <div class="copy"><p class="hour">10:45</p><h2>Plug in, get a nod, go to bed</h2>
@@ -245,19 +278,20 @@ folder: ~/Code/harbour-site</pre>
           <li><button type="button" data-goto="tools"><b>Tools</b><span>Timers, system meters, Keep Awake, Dark Mode and more</span></button></li>
         </ul>
         <p>There's an eighth if you want it. Desk holds quick notes, a to-do list, days until your dates, a typewriter, a small shell, and a teleprompter that sits right below the camera and can follow your voice. Each one has its own switch in Settings.</p>
-        <p>Make it yours, too. Pick an accent colour, let it snow behind the glass, or have the notch show a clock while you're away.</p>
+        <p>Make it yours, too. Pick an accent colour, show the volume and brightness as you change them, have a clock appear while you're away, or put the notch on every display you have.</p>
         <p class="fine">Hide the ones you don't need and put the rest in your order. After <kbd>⌃⌥N</kbd>, <kbd>⌘1</kbd> to <kbd>⌘8</kbd> switch between them and <kbd>Esc</kbd> closes.</p>
       </div>
     </section>
 
     <section class="scene plain" id="privacy" data-time="late" data-clock="10:50">
       <div class="copy wide split">
-        <div><h2>It minds its own business</h2><p>No account, analytics or tracking. Nothing you copy, open, play or approve leaves your Mac unless you turn on a feature that has to send it, like a lyrics server.</p><p><a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Read the privacy policy</a></p></div>
+        <div><h2>It minds its own business</h2><p>No account, analytics or tracking. Nothing you copy, open, play or approve leaves your Mac unless you turn on a feature that has to send it, like market prices.</p><p><a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Read the privacy policy</a></p></div>
         <dl>
-          <div><dt>Off until you say so</dt><dd>Clipboard history, meetings, Bluetooth pop-ups, live video, the Desk tools, downloads, the microphone, messages, lyrics, weather, market prices and Claude Code each have their own switch.</dd></div>
+          <div><dt>Off until you say so</dt><dd>Clipboard history, meetings, Bluetooth pop-ups, live video, the Desk tools, downloads, the microphone, messages, lyrics, weather, market prices, Party Mode and Claude Code each have their own switch.</dd></div>
           <div><dt>The camera</dt><dd>Runs only while the Mirror tab is open. Nothing is recorded.</dd></div>
           <div><dt>Claude Code</dt><dd>NotchDeck gets the project's name, the app it runs in and whether Claude is busy. It sees a permission request only if you choose to answer them in the notch.</dd></div>
-          <div><dt>The internet</dt><dd>It fetches Spotify album art and checks for updates. You can turn the update check off. If you turn on link downloads, it fetches a link you copied when you click Paste link.</dd></div>
+          <div><dt>The internet</dt><dd>It fetches Spotify album art and checks for updates. You can turn the update check off.</dd></div>
+          <div><dt>Online only if you turn it on</dt><dd>Weather sends the town's position to MET Norway, after Apple looks up its name. Market prices send your symbols and key to Finnhub. A lyrics server you enter gets the song's details. Paste link fetches the link you copied. Each of them sees your IP address, as any website does.</dd></div>
         </dl>
       </div>
     </section>
