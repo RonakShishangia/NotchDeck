@@ -317,7 +317,7 @@ private struct TodoRow: View {
 }
 
 /// One line of text that has the keyboard from the moment it appears. Return submits, Esc closes it.
-private struct DeskField: View {
+struct DeskField: View {
     let placeholder: String
     @Binding var text: String
     let onSubmit: () -> Void

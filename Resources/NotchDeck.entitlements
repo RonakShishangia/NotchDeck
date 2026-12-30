@@ -15,6 +15,9 @@
     <!-- Upcoming meetings: reading events, only if turned on in Settings. -->
     <key>com.apple.security.personal-information.calendars</key>
     <true/>
+    <!-- Names on message pop-ups, only if turned on in Settings. -->
+    <key>com.apple.security.personal-information.addressbook</key>
+    <true/>
     <!-- Now playing (Music, Spotify) and the Dark Mode toggle (System Events). -->
     <key>com.apple.security.automation.apple-events</key>
     <true/>

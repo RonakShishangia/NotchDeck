@@ -10,7 +10,7 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing. Or choose its tiles yourself in Settings › Tabs: system, to-do, countdown, notes and Shelf as well |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing. Or choose its tiles yourself in Settings › Tabs: system, to-do, countdown, notes, Shelf, weather and market prices as well |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
 | **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF. Opt-in: Paste link downloads a link you copied, and shaking a dragged file opens a floating pocket to hold it |
@@ -82,6 +82,7 @@ make install    # build, copy to /Applications, launch
 | Switch tabs, close | **⌘1**–**⌘8** and **Esc**, after opening with ⌃⌥N or from the menu bar |
 | Settings | ⋯ › Settings…, or the menu bar icon › Settings… |
 | Update | Menu bar icon › Check for Updates…. Automatic checks are in Settings › General |
+| Reply to a message | Point at its pop-up and click Reply, after turning on messages in Settings › Live |
 | Automate | `open "notchdeck://open?tab=camera"` (`tab` = home, apps, camera, shelf, airdrop, clipboard, tools, desk; add `&pin=1` to pin), `notchdeck://close`, `notchdeck://toggle` |
 
 ### Permissions
@@ -97,6 +98,9 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Calendars | Upcoming meetings, only if you turn them on in Settings › Alerts |
 | Bluetooth | Device pop-ups, only if you turn them on in Settings › Alerts |
 | Microphone, Speech Recognition | A teleprompter that follows your voice, only if you turn it on in Settings › Extras. Recognised on this Mac |
+| Full Disk Access | New messages in the notch, only if you turn them on in Settings › Live. macOS has no smaller permission for this |
+| Contacts | Names on those messages, only if you turn that on |
+| Automation › Messages | Sending a reply when you press Send |
 | Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development

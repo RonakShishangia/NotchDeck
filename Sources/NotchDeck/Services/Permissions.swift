@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 import AppKit
 import ApplicationServices
+import Contacts
 import CoreBluetooth
 import CoreServices
 import EventKit
@@ -27,6 +28,8 @@ enum PrivacyPane: String {
     case screenRecording = "Privacy_ScreenCapture"
     case calendars = "Privacy_Calendars"
     case bluetooth = "Privacy_Bluetooth"
+    case contacts = "Privacy_Contacts"
+    case fullDiskAccess = "Privacy_AllFiles"
     case microphone = "Privacy_Microphone"
     case speechRecognition = "Privacy_SpeechRecognition"
 
@@ -66,6 +69,15 @@ enum Permissions {
     /// Needed only for a teleprompter that follows your voice, which is off unless you turn it on.
     static var microphone: PermissionState {
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Needed only for names on messages, which are off unless you turn them on.
+    static var contacts: PermissionState {
+        switch CNContactStore.authorizationStatus(for: .contacts) {
         case .authorized: .granted
         case .notDetermined: .notDetermined
         default: .denied

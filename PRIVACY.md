@@ -24,6 +24,10 @@ NotchDeck doesn't collect, track, sell or share any data. It has no accounts, an
 | Downloads (file name and progress) | Only if you turn on **Show downloads in the notch** in Settings › Extras | macOS reports the progress of files arriving in your Downloads folder. NotchDeck doesn't read the files or learn where they come from. Not stored |
 | Files in a pocket | Only if you turn on pockets in Settings › Extras | Only their locations are kept, in memory, until you close the pocket |
 | Shell commands and their output | Only if you turn on Shell in Settings › Extras | Run on this Mac, as you, when you press Return. Kept in memory until the next command, and never stored or sent by NotchDeck. What a command itself does is up to the command |
+| New messages (sender, conversation and text) | Only if you turn on **Show new messages, and reply** in Settings › Live | Read from the Messages database on this Mac, without changing it. The last ten since you turned it on are kept in memory so you can reply, and never stored. A reply goes to the Messages app only when you press Send or Return |
+| Contacts | Only if you turn on **Show names from Contacts** | Looked up on this Mac by a message's number or email address, to show a name. Never stored or sent |
+| Lyrics files | Only if you turn on lyrics and choose a folder in Settings › Live | Read from that folder when a song starts. Never sent |
+| Your Finnhub key | Only if you enter one in Settings › Live | Kept in your login keychain and sent only to Finnhub. Remove deletes it |
 | Files you AirDrop | When you choose to send | Handed to macOS AirDrop. Copied text and images are first written to a temporary file |
 | Running apps | While the Apps tab is shown | Shown in the notch; not stored |
 | CPU, memory, battery, thermal state | While the notch is open | Shown in the notch; not stored |
@@ -42,13 +46,16 @@ NotchDeck makes only these requests, all over HTTPS:
   - **What isn't sent:** no identifier, usage data or system profile. Sparkle's optional system profiling is off.
   - **When:** Sparkle asks on the second launch whether to check automatically (once a day). You can change this in **Settings › General**, or check by hand from the menu bar icon.
 - **Links you choose to download:** if you turn on **Download copied links** and click Paste link, NotchDeck requests that link from its website, which sees your IP address as it would from a browser. It sends no cookies or saved sign-ins.
+- **Weather:** if you turn it on, Apple looks up the town you type when you press Set. The town's position, rounded to about a kilometre, then goes to [MET Norway](https://api.met.no/doc/TermsOfService) with the app's name, version and contact address, at most every ten minutes and only while the open notch shows the weather. MET Norway sees your IP address and keeps logs. NotchDeck never asks for your location.
+- **Market prices:** if you turn them on and enter your key, NotchDeck asks Finnhub for your symbols, each minute while the open notch shows them. Finnhub sees your key, the symbols and your IP address.
+- **Lyrics from a server:** only if you enter a server's address. It gets the title, artist, album and length of each song that isn't in your folder, and your IP address.
 - **Update downloads:** if you install an update, the DMG is downloaded from GitHub Releases.
 
 GitHub hosts the feed and the downloads, so GitHub sees your IP address for those requests, as for any website ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Nothing else leaves your Mac.
 
 ## Permissions
 
-macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), listens to the microphone and recognises speech (only if the teleprompter follows your voice), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). It may also ask before NotchDeck saves a file to your Desktop, Documents or Downloads folder. You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
+macOS asks before NotchDeck uses the camera, reads your calendars (only if you turn on meetings), uses Bluetooth (only if you turn on device pop-ups), listens to the microphone and recognises speech (only if the teleprompter follows your voice), reads your contacts (only if you turn on names for messages), controls another app (Automation), sends media keys (Accessibility), or shows another app's window live (Screen Recording, only if you turn on Live video). New messages need Full Disk Access, which you turn on yourself in System Settings and which covers all your files, so leave it off unless you use them. macOS may also ask before NotchDeck saves a file to your Desktop, Documents or Downloads folder. You can see and change them in **NotchDeck Settings › Permissions** or **System Settings › Privacy & Security**.
 
 The app's privacy manifest (`Resources/PrivacyInfo.xcprivacy`) declares no tracking and no collected data. It lists the required-reason APIs:
 

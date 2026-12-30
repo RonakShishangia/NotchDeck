@@ -3,11 +3,10 @@ import SwiftUI
 /// Home, made of the tiles you chose.
 struct WidgetHome: View {
     @EnvironmentObject var home: HomeStore
-    @EnvironmentObject var desk: DeskStore
     @EnvironmentObject var model: NotchModel
 
     var body: some View {
-        switch HomeLayout.make(home.widgets(tools: desk.enabled)) {
+        switch HomeLayout.make(home.widgets) {
         case .large(let beside):
             HStack(spacing: 10) {
                 NowPlayingCard()
@@ -50,6 +49,8 @@ struct WidgetHome: View {
         case .countdown: CountdownWidget()
         case .notes: NotesWidget()
         case .shelf: ShelfWidget()
+        case .weather: WeatherWidget()
+        case .markets: MarketsWidget()
         }
     }
 }

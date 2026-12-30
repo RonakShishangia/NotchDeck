@@ -16,6 +16,7 @@ struct Peek: Equatable, Identifiable {
         case join(URL)
         case openApp(pid_t)
         case showFile(URL)
+        case reply(Int64)
 
         var title: String {
             switch self {
@@ -24,6 +25,7 @@ struct Peek: Equatable, Identifiable {
             case .join: "Join"
             case .openApp: "Open"
             case .showFile: "Show"
+            case .reply: "Reply"
             }
         }
     }
@@ -41,6 +43,13 @@ struct Peek: Equatable, Identifiable {
     var action: Action?
     /// From 0 to 1: shows a bar instead of a subtitle, for volume and brightness.
     var level: Double?
+    /// The subtitle stays blurred until you point at it.
+    var isPrivate = false
+
+    /// What VoiceOver says when it appears. Text that's blurred on screen isn't read aloud either.
+    var announcement: String {
+        [title, isPrivate && subtitle != nil ? "Hidden message" : subtitle].compactMap { $0 }.joined(separator: ", ")
+    }
 }
 
 /// Decides which pop-up shows and which wait. Knows nothing about time: the model calls `finish` when one is done.
