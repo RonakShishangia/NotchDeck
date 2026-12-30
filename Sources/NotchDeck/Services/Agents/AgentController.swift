@@ -93,7 +93,7 @@ final class AgentController: ObservableObject {
                 })
             isListening = true
         } catch {
-            problem = "NotchDeck can't listen for Claude Code: \(error.localizedDescription)"
+            problem = String(localized: "NotchDeck can't listen for Claude Code: \(error.localizedDescription)")
             Log.agents.error("The agent socket couldn't be opened: \(error.localizedDescription, privacy: .public)")
         }
     }
@@ -133,10 +133,10 @@ final class AgentController: ObservableObject {
         case .needsYou(let session) where message.request != nil || !isInFront:
             onPeek?(
                 peek(
-                    session, symbol: "hand.raised.fill", title: "Claude needs you", priority: .important,
+                    session, symbol: "hand.raised.fill", title: String(localized: "Claude needs you"), priority: .important,
                     opensHost: pending.last?.session != session.id))
         case .finished(let session) where !isInFront:
-            onPeek?(peek(session, symbol: "checkmark", title: "Claude finished", priority: .passing, opensHost: true))
+            onPeek?(peek(session, symbol: "checkmark", title: String(localized: "Claude finished"), priority: .passing, opensHost: true))
         default: break
         }
         if board.sessions.first(where: { $0.id == message.session })?.phase != .waiting, message.event != .finished {

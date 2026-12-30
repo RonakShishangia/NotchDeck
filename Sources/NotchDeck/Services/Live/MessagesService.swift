@@ -169,7 +169,7 @@ final class MessagesService: ObservableObject {
 
     func title(_ message: IncomingMessage) -> String {
         let name = name(message.sender)
-        return message.groupName.map { "\(name) in \($0)" } ?? name
+        return message.groupName.map { String(localized: "\(name) in \($0)") } ?? name
     }
 
     private func name(_ sender: String) -> String {
@@ -221,8 +221,8 @@ final class MessagesService: ObservableObject {
                     case .failure(let error):
                         self.sendProblem =
                             error.isNotAuthorized
-                            ? "Allow NotchDeck to control Messages in System Settings › Privacy & Security › Automation."
-                            : "Messages didn't take it. Your text is still here."
+                            ? String(localized: "Allow NotchDeck to control Messages in System Settings › Privacy & Security › Automation.")
+                            : String(localized: "Messages didn't take it. Your text is still here.")
                     }
                 }
             }

@@ -10,9 +10,9 @@ enum LinkDownload {
 
         var errorDescription: String? {
             switch self {
-            case .notALink: "Copy a link that starts with https:// first."
-            case .status(let code): "The website answered with error \(code)."
-            case .webPage: "That link opens a web page, not a file."
+            case .notALink: String(localized: "Copy a link that starts with https:// first.")
+            case .status(let code): String(localized: "The website answered with error \(code).")
+            case .webPage: String(localized: "That link opens a web page, not a file.")
             }
         }
     }
@@ -31,7 +31,7 @@ enum LinkDownload {
         let cleaned = (suggested ?? "")
             .components(separatedBy: CharacterSet(charactersIn: "/:\\").union(.controlCharacters)).joined(separator: "-")
             .trimmingCharacters(in: CharacterSet(charactersIn: ". ").union(.whitespacesAndNewlines))
-        guard !cleaned.isEmpty else { return "Download" }
+        guard !cleaned.isEmpty else { return String(localized: "Download") }
         guard cleaned.utf8.count > 200 else { return cleaned }
         let type = String((cleaned as NSString).pathExtension.prefix(16))
         return String(cleaned.prefix(50)) + (type.isEmpty ? "" : "." + type)

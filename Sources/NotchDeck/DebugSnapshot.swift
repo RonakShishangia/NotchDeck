@@ -86,6 +86,7 @@
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
                 .environment(\.isSnapshotRendering, true)
+                .followsReadingDirection()
 
                 let renderer = ImageRenderer(content: view)
                 renderer.scale = 2
@@ -122,7 +123,9 @@
             model.isFileDragActive = false
             render(
                 "14-airdrop-peek", expanded: false,
-                peek: Peek(symbol: "checkmark", title: "Sent with AirDrop", subtitle: "3 files", tint: Theme.airdrop, glyph: .white),
+                peek: Peek(
+                    symbol: "checkmark", title: String(localized: "Sent with AirDrop"), subtitle: Plural.files(3), tint: Theme.airdrop,
+                    glyph: .white),
                 size: collapsedSize)
 
             delegate.timer.startBreak()
@@ -157,7 +160,8 @@
             ])
             render(
                 "27-agent-needs-you", expanded: false, activity: .agentWaiting,
-                peek: Peek(symbol: "hand.raised.fill", title: "Claude needs you", subtitle: "harbour-site", tint: Theme.agent),
+                peek: Peek(
+                    symbol: "hand.raised.fill", title: String(localized: "Claude needs you"), subtitle: "harbour-site", tint: Theme.agent),
                 size: collapsedSize)
             render("28-agent-approval", expanded: true, tab: .home, size: expandedSize)
             delegate.agents.debugShow([])
@@ -320,7 +324,8 @@
         }
 
         private static func save(_ view: some View, _ name: String, _ directory: URL) {
-            let renderer = ImageRenderer(content: view.environment(\.isSnapshotRendering, true))
+            let renderer = ImageRenderer(
+                content: view.environment(\.isSnapshotRendering, true).followsReadingDirection())
             renderer.scale = 2
             guard let tiff = renderer.nsImage?.tiffRepresentation,
                 let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])

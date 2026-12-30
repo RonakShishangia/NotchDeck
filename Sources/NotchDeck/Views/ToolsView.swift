@@ -40,15 +40,18 @@ struct TimerCard: View {
                 HStack(spacing: 8) {
                     IconButton(
                         symbol: timer.isRunning ? "pause.fill" : "play.fill", filled: true,
-                        help: timer.isRunning ? "Pause timer" : "Start timer"
+                        help: timer.isRunning ? String(localized: "Pause timer") : String(localized: "Start timer")
                     ) {
                         timer.toggle()
                     }
-                    IconButton(symbol: "arrow.counterclockwise", help: "Reset timer") { timer.reset() }
-                    IconButton(symbol: "plus", help: "Add one minute") { timer.add(minutes: 1) }
+                    IconButton(symbol: "arrow.counterclockwise", help: String(localized: "Reset timer")) { timer.reset() }
+                    IconButton(symbol: "plus", help: String(localized: "Add one minute")) { timer.add(minutes: 1) }
                     Spacer(minLength: 0)
-                    Chip(title: "Focus", selected: timer.mode == .focus) { timer.startFocus() }
-                        .notchTooltip("Focus for \(TimerMode.focusMinutes) minutes, then take a \(TimerMode.restMinutes) minute break")
+                    Chip(title: String(localized: "Focus"), selected: timer.mode == .focus) { timer.startFocus() }
+                        .notchTooltip(
+                            String(
+                                localized: "Focus for \(TimerMode.focusMinutes) minutes, then take a \(TimerMode.restMinutes) minute break")
+                        )
                 }
             }
         }
@@ -61,19 +64,20 @@ struct StatsCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SectionLabel(title: "System")
-                MeterRow(title: "CPU", value: "\(Int((stats.cpu * 100).rounded()))%", fraction: stats.cpu)
+                SectionLabel(title: String(localized: "System"))
+                MeterRow(title: "CPU", value: String(localized: "\(Int((stats.cpu * 100).rounded()))%"), fraction: stats.cpu)
                 MeterRow(
-                    title: "Memory",
+                    title: String(localized: "Memory"),
                     value: String(format: "%.1f / %.0f GB", stats.memoryUsedGB, stats.memoryTotalGB),
                     fraction: stats.memoryFraction,
                     tint: Theme.memory
                 )
                 if let battery = stats.battery {
                     MeterRow(
-                        title: "Battery", value: "\(battery.percent)%", fraction: battery.level, tint: battery.isCharging ? .green : .white)
+                        title: String(localized: "Battery"), value: "\(battery.percent)%", fraction: battery.level,
+                        tint: battery.isCharging ? .green : .white)
                 } else {
-                    MeterRow(title: "Thermal", value: stats.thermalText, fraction: stats.thermalFraction, tint: .white)
+                    MeterRow(title: String(localized: "Thermal"), value: stats.thermalText, fraction: stats.thermalFraction, tint: .white)
                 }
             }
         }
@@ -87,14 +91,18 @@ struct ActionsCard: View {
     var body: some View {
         Card(padding: 10) {
             LazyVGrid(columns: columns, spacing: 8) {
-                ActionTile(symbol: "cup.and.saucer.fill", title: "Keep Awake", isOn: actions.keepAwake) { actions.toggleKeepAwake() }
-                ActionTile(symbol: actions.darkMode ? "moon.fill" : "sun.max.fill", title: "Dark Mode", isOn: actions.darkMode) {
+                ActionTile(symbol: "cup.and.saucer.fill", title: String(localized: "Keep Awake"), isOn: actions.keepAwake) {
+                    actions.toggleKeepAwake()
+                }
+                ActionTile(
+                    symbol: actions.darkMode ? "moon.fill" : "sun.max.fill", title: String(localized: "Dark Mode"), isOn: actions.darkMode
+                ) {
                     actions.toggleDarkMode()
                 }
-                ActionTile(symbol: "camera.viewfinder", title: "Screenshot") { actions.takeScreenshot() }
-                ActionTile(symbol: "lock.fill", title: "Lock Screen") { actions.lockScreen() }
-                ActionTile(symbol: "display", title: "Display Off") { actions.sleepDisplay() }
-                ActionTile(symbol: "rectangle.3.group.fill", title: "Mission Control") { actions.missionControl() }
+                ActionTile(symbol: "camera.viewfinder", title: String(localized: "Screenshot")) { actions.takeScreenshot() }
+                ActionTile(symbol: "lock.fill", title: String(localized: "Lock Screen")) { actions.lockScreen() }
+                ActionTile(symbol: "display", title: String(localized: "Display Off")) { actions.sleepDisplay() }
+                ActionTile(symbol: "rectangle.3.group.fill", title: String(localized: "Mission Control")) { actions.missionControl() }
             }
             .frame(maxHeight: .infinity)
         }

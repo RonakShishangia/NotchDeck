@@ -10,10 +10,10 @@ final class VoiceListener: ObservableObject {
 
         var message: String {
             switch self {
-            case .microphone: "NotchDeck isn't allowed to use the microphone."
-            case .speech: "NotchDeck isn't allowed to recognise speech."
-            case .unavailable: "On-device speech recognition isn't available for your language."
-            case .failed: "The microphone couldn't be started."
+            case .microphone: String(localized: "NotchDeck isn't allowed to use the microphone.")
+            case .speech: String(localized: "NotchDeck isn't allowed to recognise speech.")
+            case .unavailable: String(localized: "On-device speech recognition isn't available for your language.")
+            case .failed: String(localized: "The microphone couldn't be started.")
             }
         }
     }

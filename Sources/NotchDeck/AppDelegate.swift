@@ -157,7 +157,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated {
                 self?.model.showPeek(
                     Peek(
-                        symbol: "hand.point.up.left.fill", title: "Hover the notch to open NotchDeck", subtitle: "or press ⌃⌥N",
+                        symbol: "hand.point.up.left.fill", title: String(localized: "Hover the notch to open NotchDeck"),
+                        subtitle: String(localized: "or press ⌃⌥N"),
                         duration: 7))
             }
         }
@@ -256,12 +257,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .sent:
                 self?.model.showPeek(
                     Peek(
-                        symbol: "checkmark", title: "Sent with AirDrop", subtitle: record.summary, tint: Theme.airdrop, glyph: .white,
+                        symbol: "checkmark", title: String(localized: "Sent with AirDrop"), subtitle: record.summary, tint: Theme.airdrop,
+                        glyph: .white,
                         priority: .important))
             case .failed(let message):
                 self?.model.showPeek(
                     Peek(
-                        symbol: "exclamationmark", title: "AirDrop didn't send", subtitle: message,
+                        symbol: "exclamationmark", title: String(localized: "AirDrop didn't send"), subtitle: message,
                         tint: Theme.failure, glyph: .white, priority: .important, duration: 4))
             case .sending, .cancelled:
                 break
@@ -271,14 +273,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shelf.onConversionFailed = { [weak self] url, error in
             self?.model.showPeek(
                 Peek(
-                    symbol: "exclamationmark", title: "\(url.lastPathComponent) wasn't converted", subtitle: error.localizedDescription,
+                    symbol: "exclamationmark", title: String(localized: "\(url.lastPathComponent) wasn't converted"),
+                    subtitle: error.localizedDescription,
                     tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
         }
 
         shelf.onDownloadFailed = { [weak self] error in
             self?.model.showPeek(
                 Peek(
-                    symbol: "exclamationmark", title: "Nothing was downloaded", subtitle: error.localizedDescription,
+                    symbol: "exclamationmark", title: String(localized: "Nothing was downloaded"), subtitle: error.localizedDescription,
                     tint: Theme.failure, glyph: .white, priority: .important, duration: 5))
         }
 
@@ -303,7 +306,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         downloads.onFinish = { [weak self] name, file in
             self?.model.showPeek(
                 Peek(
-                    symbol: "checkmark", title: "Downloaded", subtitle: name, tint: Theme.success, priority: .important, duration: 4,
+                    symbol: "checkmark", title: String(localized: "Downloaded"), subtitle: name, tint: Theme.success, priority: .important,
+                    duration: 4,
                     action: file.map { .showFile($0) }))
         }
         downloads.start()
@@ -363,7 +367,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.isEditingText = false
             self?.model.showPeek(
                 Peek(
-                    symbol: "paperplane.fill", title: "Handed to Messages", subtitle: name, tint: Theme.success, glyph: .white,
+                    symbol: "paperplane.fill", title: String(localized: "Handed to Messages"), subtitle: name, tint: Theme.success,
+                    glyph: .white,
                     priority: .important))
         }
         // Closing the notch drops a reply that wasn't sent.
@@ -478,7 +483,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: "NotchDeck")
 
         let menu = NSMenu()
-        let open = NSMenuItem(title: "Open NotchDeck", action: #selector(openFromMenu), keyEquivalent: "n")
+        menu.followReadingDirection()
+        let open = NSMenuItem(title: String(localized: "Open NotchDeck"), action: #selector(openFromMenu), keyEquivalent: "n")
         open.keyEquivalentModifierMask = [.control, .option]
         open.target = self
         menu.addItem(open)
@@ -501,22 +507,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
 
         menu.addItem(.separator())
-        let hide = NSMenuItem(title: "Hide from Screen Sharing", action: #selector(toggleScreenSharing), keyEquivalent: "")
+        let hide = NSMenuItem(
+            title: String(localized: "Hide from Screen Sharing"), action: #selector(toggleScreenSharing), keyEquivalent: "")
         hide.target = self
         menu.addItem(hide)
         menu.addItem(.separator())
-        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
-        let about = NSMenuItem(title: "About NotchDeck", action: #selector(showAbout), keyEquivalent: "")
+        let about = NSMenuItem(title: String(localized: "About NotchDeck"), action: #selector(showAbout), keyEquivalent: "")
         about.target = self
         menu.addItem(about)
-        let update = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdatesFromMenu), keyEquivalent: "")
+        let update = NSMenuItem(
+            title: String(localized: "Check for Updates…"), action: #selector(checkForUpdatesFromMenu), keyEquivalent: "")
         update.target = self
         menu.addItem(update)
         updateItem = update
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit NotchDeck", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(
+            NSMenuItem(title: String(localized: "Quit NotchDeck"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
         statusItem = item
 
@@ -525,7 +534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .removeDuplicates()
             .sink { [weak self] pending in
                 MainActor.assumeIsolated {
-                    self?.updateItem?.title = pending ? "Update Available…" : "Check for Updates…"
+                    self?.updateItem?.title = pending ? String(localized: "Update Available…") : String(localized: "Check for Updates…")
                 }
             }
             .store(in: &cancellables)
@@ -547,7 +556,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
         NSApp.orderFrontStandardAboutPanel(options: [
             .credits: NSAttributedString(
-                string: "Your MacBook notch, made liquid.",
+                string: String(localized: "Your MacBook notch, made liquid."),
                 attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]
             )
         ])

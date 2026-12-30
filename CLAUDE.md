@@ -6,11 +6,12 @@ A macOS 14+ menu-bar app (`LSUIElement`, no Dock icon) that turns the MacBook no
 
 | Command | What it does |
 | --- | --- |
-| `make check` | Lint, tests and a signed app build, exactly what CI runs. It must pass before a pull request. |
+| `make check` | Lint, the translation check, tests and a signed app build, exactly what CI runs. It must pass before a pull request. |
 | `make format` | Formats Swift in place. `make lint` fails on any difference. The project hook already formats each Swift file you edit. |
 | `make test` | `swift test` (Swift Testing, in `Tests/NotchDeckTests`). |
+| `make strings` | Lists texts that are missing from a translation or no longer used. Part of `make check`. |
 | `make build`, `make run` | Builds `build/NotchDeck.app`, signed locally (ad hoc without a Developer ID); `run` also launches it. |
-| `make snapshots` | Renders every notch state to `build/snapshots/*.png` (debug build, no screen access needed). Look at the renders for any UI change. |
+| `make snapshots` | Renders every notch state to `build/snapshots/*.png` (debug build, no screen access needed); `LANGUAGE=de` renders another language. Look at the renders for any UI change. |
 | `make site` | Builds the launch page into `build/site`. The `launch-page` preview in `.claude/launch.json` builds and serves it on port 8777. |
 
 `make install` and `./build.sh --install` replace `/Applications/NotchDeck.app`, which is the user's own copy. Don't run them unless asked. `make release` notarizes and needs Apple credentials.
@@ -28,6 +29,7 @@ A macOS 14+ menu-bar app (`LSUIElement`, no Dock icon) that turns the MacBook no
 ## Before calling a change done
 
 - **Checks:** `make check` passes, and new logic has tests. Pure logic (models, parsing, timelines) should always be covered.
+- **Translations:** a new or changed text needs all 19 translations in `Resources/*.lproj` (see CONTRIBUTING, "Translations").
 - **CHANGELOG:** user-visible changes get an entry under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
 - **Privacy:** any new permission, entitlement, network request or stored data also updates [PRIVACY.md](PRIVACY.md), `Resources/PrivacyInfo.xcprivacy` and Settings › Permissions.
 - **Wording:** if the change alters what a feature does, update the README feature table and `site/index.html` too.

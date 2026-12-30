@@ -5,6 +5,7 @@ All notable changes to NotchDeck are documented here. The format follows [Keep a
 ## [Unreleased]
 
 ### Added
+- **20 languages:** English plus Arabic, Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese. NotchDeck follows your Mac's language, or choose one for it alone in System Settings › General › Language & Region › Applications. In Arabic the layout is mirrored, while playback controls, commands and code stay left to right. The translations were written by Claude, Anthropic's AI, and haven't been checked by native speakers yet.
 - **Live features** (all off by default, Settings › Live):
   - **Weather** on Home for a town you type, from MET Norway. It never asks for your location.
   - **Messages:** new iMessages and texts pop up, and Reply answers them from the notch. You can blur the text until you point at it, play a chime, and show names from Contacts. It needs Full Disk Access, because macOS has no official way to read messages, so a macOS update could stop it working. Nothing is sent until you press Send or Return.

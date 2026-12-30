@@ -107,7 +107,7 @@ private struct NotesTool: View {
     @EnvironmentObject var desk: DeskStore
 
     var body: some View {
-        DeskEditor(text: $desk.content.notes, placeholder: "Click to write a note")
+        DeskEditor(text: $desk.content.notes, placeholder: String(localized: "Click to write a note"))
     }
 }
 
@@ -121,11 +121,11 @@ private struct ShellTool: View {
 
     private var status: String {
         switch shell.state {
-        case .idle: "Runs in your home folder"
-        case .running: "Running"
-        case .finished(0): "Done"
-        case .finished(let code): "Ended with code \(code)"
-        case .stopped: "Stopped"
+        case .idle: String(localized: "Runs in your home folder")
+        case .running: String(localized: "Running")
+        case .finished(0): String(localized: "Done")
+        case .finished(let code): String(localized: "Ended with code \(code)")
+        case .stopped: String(localized: "Stopped")
         case .failed(let reason): reason
         }
     }
@@ -134,7 +134,7 @@ private struct ShellTool: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if isTyping {
-                    DeskField(placeholder: "Type a command and press Return", text: $draft) {
+                    DeskField(placeholder: String(localized: "Type a command and press Return"), text: $draft) {
                         guard !shell.isRunning else { return }
                         shell.run(draft)
                     }
@@ -143,7 +143,7 @@ private struct ShellTool: View {
                         isTyping = true
                         model.isEditingText = true
                     } label: {
-                        Text(shell.command.isEmpty ? "Click to type a command" : shell.command)
+                        Text(shell.command.isEmpty ? String(localized: "Click to type a command") : shell.command)
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(shell.command.isEmpty ? Theme.tertiary : Color.white)
                             .lineLimit(1)
@@ -155,19 +155,20 @@ private struct ShellTool: View {
                     .buttonStyle(.plain)
                 }
                 if shell.isRunning {
-                    PillButton(title: "Stop", symbol: "stop.fill") { shell.stop() }
+                    PillButton(title: String(localized: "Stop"), symbol: "stop.fill") { shell.stop() }
                 } else if shell.state != .idle {
-                    PillButton(title: "Clear", symbol: "trash") { shell.clear() }
+                    PillButton(title: String(localized: "Clear"), symbol: "trash") { shell.clear() }
                 }
             }
             .frame(height: 24)
 
             ScrollViewReader { reader in
                 AdaptiveScroll(axis: .vertical) {
-                    Text(shell.output.wasCut ? "Earlier output was dropped.\n" + shell.output.text : shell.output.text)
+                    Text(shell.output.wasCut ? String(localized: "Earlier output was dropped.\n") + shell.output.text : shell.output.text)
                         .font(.system(size: 11, design: .monospaced))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .alwaysLeftToRight()
                     Color.clear.frame(height: 1).id("end")
                 }
                 .onChange(of: shell.output) { _, _ in reader.scrollTo("end", anchor: .bottom) }
@@ -195,7 +196,7 @@ private struct TypewriterTool: View {
     @EnvironmentObject var model: NotchModel
 
     var body: some View {
-        DeskEditor(text: $desk.content.page, placeholder: "Click to start typing", isPaper: true)
+        DeskEditor(text: $desk.content.page, placeholder: String(localized: "Click to start typing"), isPaper: true)
             .onChange(of: desk.content.page) { old, new in
                 guard desk.typewriterSounds, model.isEditingText, new.count > old.count else { return }
                 new.last == "\n" && old.last != "\n" ? KeySounds.ringBell() : KeySounds.strike()
@@ -212,7 +213,7 @@ private struct TypewriterTool: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(PressableStyle())
-                .notchTooltip(desk.typewriterSounds ? "Turn off key sounds" : "Turn on key sounds")
+                .notchTooltip(desk.typewriterSounds ? String(localized: "Turn off key sounds") : String(localized: "Turn on key sounds"))
                 .accessibilityLabel("Key sounds")
                 .accessibilityValue(desk.typewriterSounds ? "On" : "Off")
                 .padding(8)
@@ -234,7 +235,7 @@ private struct TodoTool: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 if isAdding {
-                    DeskField(placeholder: "What needs doing? Press Return to add", text: $draft) {
+                    DeskField(placeholder: String(localized: "What needs doing? Press Return to add"), text: $draft) {
                         desk.content.addTodo(draft)
                         draft = ""
                     }
@@ -244,10 +245,12 @@ private struct TodoTool: View {
                         .foregroundStyle(Theme.secondary)
                     Spacer()
                     if desk.content.todos.contains(where: \.isDone) {
-                        PillButton(title: "Clear done", symbol: "checkmark") { desk.content.todos.removeAll(where: \.isDone) }
+                        PillButton(title: String(localized: "Clear done"), symbol: "checkmark") {
+                            desk.content.todos.removeAll(where: \.isDone)
+                        }
                     }
                     if desk.content.todos.count < DeskContent.todoLimit {
-                        PillButton(title: "Add", symbol: "plus") {
+                        PillButton(title: String(localized: "Add"), symbol: "plus") {
                             isAdding = true
                             model.isEditingText = true
                         }
@@ -305,7 +308,7 @@ private struct TodoRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(todo.text)
             .accessibilityValue(todo.isDone ? "Done" : "Not done")
-            IconButton(symbol: "xmark", size: 8, diameter: 18, help: "Delete", action: onDelete)
+            IconButton(symbol: "xmark", size: 8, diameter: 18, help: String(localized: "Delete"), action: onDelete)
                 .opacity(isHovering ? 1 : 0)
         }
         .padding(.horizontal, 10)
@@ -355,19 +358,19 @@ private struct CountdownTool: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if isAdding {
-                    DeskField(placeholder: "What are you counting down to?", text: $title, onSubmit: add)
+                    DeskField(placeholder: String(localized: "What are you counting down to?"), text: $title, onSubmit: add)
                     DatePicker("Date", selection: $date, displayedComponents: .date)
                         .datePickerStyle(.stepperField)
                         .labelsHidden()
                         .fixedSize()
-                    Chip(title: "Add", selected: true, action: add)
+                    Chip(title: String(localized: "Add"), selected: true, action: add)
                 } else {
                     Text("Days until the dates you're looking forward to")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Theme.secondary)
                     Spacer()
                     if desk.content.countdowns.count < DeskContent.countdownLimit {
-                        PillButton(title: "Add", symbol: "plus") {
+                        PillButton(title: String(localized: "Add"), symbol: "plus") {
                             date = Date()
                             isAdding = true
                             model.isEditingText = true
@@ -435,7 +438,7 @@ private struct DeleteOnHover: View {
     @State private var isHovering = false
 
     var body: some View {
-        IconButton(symbol: "xmark", size: 8, diameter: 18, help: "Delete", action: action)
+        IconButton(symbol: "xmark", size: 8, diameter: 18, help: String(localized: "Delete"), action: action)
             .opacity(isHovering ? 1 : 0)
             .padding(5)
             .onHover { isHovering = $0 }
@@ -463,8 +466,10 @@ private struct TeleprompterTool: View {
     var body: some View {
         if isWriting || !hasScript {
             HStack(alignment: .top, spacing: 8) {
-                DeskEditor(text: $desk.content.script, placeholder: "Click to write or paste your script", startsEditing: isWriting)
-                if hasScript { Chip(title: "Read", selected: true) { stopWriting() } }
+                DeskEditor(
+                    text: $desk.content.script, placeholder: String(localized: "Click to write or paste your script"),
+                    startsEditing: isWriting)
+                if hasScript { Chip(title: String(localized: "Read"), selected: true) { stopWriting() } }
             }
             // Typing the first character mustn't switch to the reading view.
             .onChange(of: model.isEditingText) { _, editing in isWriting = editing }
@@ -517,7 +522,9 @@ private struct TeleprompterTool: View {
         VStack(spacing: 7) {
             IconButton(
                 symbol: isPlaying ? "pause.fill" : desk.followsVoice ? "mic.fill" : "play.fill", size: 13, diameter: 36, filled: true,
-                help: isPlaying ? "Pause" : desk.followsVoice ? "Start and follow my voice" : "Start scrolling"
+                help: isPlaying
+                    ? String(localized: "Pause")
+                    : desk.followsVoice ? String(localized: "Start and follow my voice") : String(localized: "Start scrolling")
             ) {
                 isPlaying ? pause() : play()
             }
@@ -529,10 +536,14 @@ private struct TeleprompterTool: View {
                     .frame(height: 47)
             } else {
                 HStack(spacing: 6) {
-                    IconButton(symbol: "minus", help: "Slower") { desk.prompter.changeSpeed(by: -Prompter.step, at: Date()) }
-                        .disabled(desk.prompter.speed <= Prompter.speeds.lowerBound)
-                    IconButton(symbol: "plus", help: "Faster") { desk.prompter.changeSpeed(by: Prompter.step, at: Date()) }
-                        .disabled(desk.prompter.speed >= Prompter.speeds.upperBound)
+                    IconButton(symbol: "minus", help: String(localized: "Slower")) {
+                        desk.prompter.changeSpeed(by: -Prompter.step, at: Date())
+                    }
+                    .disabled(desk.prompter.speed <= Prompter.speeds.lowerBound)
+                    IconButton(symbol: "plus", help: String(localized: "Faster")) {
+                        desk.prompter.changeSpeed(by: Prompter.step, at: Date())
+                    }
+                    .disabled(desk.prompter.speed >= Prompter.speeds.upperBound)
                 }
                 Text("Speed \(Int(desk.prompter.speed / Prompter.step))")
                     .font(.system(size: 10, weight: .medium))
@@ -540,8 +551,8 @@ private struct TeleprompterTool: View {
                     .foregroundStyle(Theme.secondary)
             }
             HStack(spacing: 6) {
-                IconButton(symbol: "arrow.counterclockwise", help: "Back to the start") { finish() }
-                IconButton(symbol: "pencil", help: "Edit the script") {
+                IconButton(symbol: "arrow.counterclockwise", help: String(localized: "Back to the start")) { finish() }
+                IconButton(symbol: "pencil", help: String(localized: "Edit the script")) {
                     pause()
                     isWriting = true
                 }

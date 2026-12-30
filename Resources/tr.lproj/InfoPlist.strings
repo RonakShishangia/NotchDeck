@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck, Müzik ve Spotify'da çalanı okur ve çal, duraklat ve atla komutlarını gönderir. Ayrıca siz istediğinizde System Events ile Koyu Mod'u değiştirir ve Mesajlar ile yanıt gönderir.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck, kulaklığınız gibi eşlenmiş bir aygıt bağlandığında veya bağlantısı kesildiğinde bildirim gösterir. Aygıt taramaz.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck çentikte sonraki etkinliğinizi gösterir ve toplantılara geri sayar. Etkinlikleri yalnızca okur; hiçbir şey değiştirilmez, kaydedilmez veya gönderilmez.";
+NSCameraUsageDescription = "NotchDeck çentikte kameranızdan canlı bir ayna gösterir. Video Mac'inizde kalır ve Ayna sekmesinden ayrıldığınızda kamera kapanır.";
+NSContactsUsageDescription = "NotchDeck, numara yerine ad görmeniz için mesajın kimden geldiğine bakar. Kişileriniz Mac'inizde kalır.";
+NSDesktopFolderUsageDescription = "NotchDeck, dönüştürülen görüntüyü Masaüstünüzdeki özgün dosyanın yanına kaydeder.";
+NSDocumentsFolderUsageDescription = "NotchDeck, dönüştürülen görüntüyü Belgeler klasörünüzdeki özgün dosyanın yanına kaydeder.";
+NSDownloadsFolderUsageDescription = "NotchDeck, dönüştürülen görüntüyü İndirilenler klasörünüzdeki özgün dosyanın yanına, indirmeyi seçtiğiniz bağlantılardaki dosyaları da aynı klasöre kaydeder.";
+NSMicrophoneUsageDescription = "NotchDeck yalnızca prompter çalışırken dinler, böylece metin sesinizi izleyebilir. Ses asla kaydedilmez veya gönderilmez.";
+NSSpeechRecognitionUsageDescription = "NotchDeck, prompter'ın hızınıza uyması için konuşmanızı bu Mac'te tanır. Apple'a veya başka birine hiçbir şey gönderilmez.";

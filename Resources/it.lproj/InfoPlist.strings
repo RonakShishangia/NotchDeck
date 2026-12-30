@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. */
+NSAppleEventsUsageDescription = "NotchDeck legge ciò che è in riproduzione in Musica e Spotify e invia riproduci, pausa e brano successivo. Inoltre cambia la modalità scura tramite System Events e invia una risposta tramite Messaggi, quando glielo chiedi.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck mostra un avviso quando un dispositivo abbinato, come le tue cuffie, si connette o si disconnette. Non cerca dispositivi.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck mostra nel notch il prossimo evento e il conto alla rovescia per le riunioni. Legge soltanto gli eventi: nulla viene modificato, salvato o inviato.";
+NSCameraUsageDescription = "NotchDeck mostra nel notch uno specchio dal vivo della fotocamera. Il video resta sul tuo Mac e la fotocamera si spegne quando lasci il pannello Specchio.";
+NSContactsUsageDescription = "NotchDeck cerca chi ha inviato un messaggio, così vedi un nome invece di un numero. I tuoi contatti restano sul tuo Mac.";
+NSDesktopFolderUsageDescription = "NotchDeck salva un’immagine convertita accanto all’originale, che si trova sulla Scrivania.";
+NSDocumentsFolderUsageDescription = "NotchDeck salva un’immagine convertita accanto all’originale, che si trova nella cartella Documenti.";
+NSDownloadsFolderUsageDescription = "NotchDeck salva un’immagine convertita accanto all’originale nella cartella Download, e i file dei link che scegli di scaricare.";
+NSMicrophoneUsageDescription = "NotchDeck ascolta solo mentre il gobbo è in funzione, così il copione può seguire la tua voce. L’audio non viene mai registrato o inviato.";
+NSSpeechRecognitionUsageDescription = "NotchDeck riconosce la tua voce su questo Mac, così il gobbo può seguire il tuo ritmo. Nulla viene inviato ad Apple o ad altri.";

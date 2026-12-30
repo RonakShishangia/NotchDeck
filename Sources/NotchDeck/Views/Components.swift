@@ -173,6 +173,8 @@ struct Chip: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 10.5, weight: selected ? .bold : .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? Color.black : Color.white.opacity(0.85))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -248,6 +250,11 @@ struct AppIconView: View {
             .interpolation(.high)
             .frame(width: size, height: size)
     }
+}
+
+extension View {
+    /// Keeps a view left to right in right-to-left languages too: playback controls, commands, code, and drawing that follows the pointer.
+    func alwaysLeftToRight() -> some View { environment(\.layoutDirection, .leftToRight) }
 }
 
 /// A thin capsule slider. `onChange` fires while dragging, `onCommit` once on release.

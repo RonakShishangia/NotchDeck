@@ -8,12 +8,12 @@ enum DeskTool: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .notes: "Notes"
-        case .todo: "To-do"
-        case .countdown: "Countdown"
-        case .teleprompter: "Teleprompter"
-        case .typewriter: "Typewriter"
-        case .shell: "Shell"
+        case .notes: String(localized: "Notes")
+        case .todo: String(localized: "To-do")
+        case .countdown: String(localized: "Countdown")
+        case .teleprompter: String(localized: "Teleprompter")
+        case .typewriter: String(localized: "Typewriter")
+        case .shell: String(localized: "Shell")
         }
     }
 
@@ -49,11 +49,11 @@ struct DeskContent: Codable, Equatable {
 
         static func label(days: Int) -> String {
             switch days {
-            case 0: "Today"
-            case 1: "Tomorrow"
-            case -1: "Yesterday"
-            case 2...: "\(days) days"
-            default: "\(-days) days ago"
+            case 0: String(localized: "Today")
+            case 1: String(localized: "Tomorrow")
+            case -1: String(localized: "Yesterday")
+            case 2...: String(localized: "\(days) days")
+            default: String(localized: "\(-days) days ago")
             }
         }
     }

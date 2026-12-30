@@ -37,21 +37,21 @@ enum ClipboardKind: Equatable {
 
     var title: String {
         switch self {
-        case .files: "Copied files"
-        case .image: "Copied image"
-        case .link: "Copied link"
-        case .text: "Copied text"
-        case .empty: "Clipboard"
+        case .files: String(localized: "Copied files")
+        case .image: String(localized: "Copied image")
+        case .link: String(localized: "Copied link")
+        case .text: String(localized: "Copied text")
+        case .empty: String(localized: "Clipboard")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .files: "Sends the files you copied in Finder"
-        case .image: "Arrives as a PNG image"
-        case .link: "Opens on the other device"
-        case .text: "Arrives as a text file"
-        case .empty: "Copy something to send it"
+        case .files: String(localized: "Sends the files you copied in Finder")
+        case .image: String(localized: "Arrives as a PNG image")
+        case .link: String(localized: "Opens on the other device")
+        case .text: String(localized: "Arrives as a text file")
+        case .empty: String(localized: "Copy something to send it")
         }
     }
 
@@ -84,16 +84,16 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
     }
 
     func sendLink(_ url: URL) {
-        send(items: [url as NSURL], summary: url.host ?? "Link")
+        send(items: [url as NSURL], summary: url.host ?? String(localized: "Link"))
     }
 
     /// A copied image goes as a temporary PNG file, like text, so it arrives as a picture on the other device.
     func sendImage(_ data: Data) {
         do {
             let file = try Self.writeImage(data, in: Self.temporaryFolder(), date: Date())
-            send(items: [file as NSURL], summary: "Image")
+            send(items: [file as NSURL], summary: String(localized: "Image"))
         } catch {
-            record(.failed("Couldn't prepare the image to send"), summary: "Image")
+            record(.failed(String(localized: "Couldn't prepare the image to send")), summary: String(localized: "Image"))
         }
     }
 
@@ -118,17 +118,17 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
     func sendText(_ text: String) {
         let folder = Self.temporaryFolder()
 
-        let firstLine = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "Text"
+        let firstLine = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? String(localized: "Text")
         let allowed = firstLine.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }
         let base = String(String.UnicodeScalarView(allowed)).trimmingCharacters(in: .whitespaces)
-        let name = (base.isEmpty ? "Text" : String(base.prefix(40))) + ".txt"
+        let name = (base.isEmpty ? String(localized: "Text") : String(base.prefix(40))) + ".txt"
         let file = folder.appendingPathComponent(name)
 
         do {
             try text.write(to: file, atomically: true, encoding: .utf8)
-            send(items: [file as NSURL], summary: "Text")
+            send(items: [file as NSURL], summary: String(localized: "Text"))
         } catch {
-            record(.failed("Couldn't prepare the text to send"), summary: "Text")
+            record(.failed(String(localized: "Couldn't prepare the text to send")), summary: String(localized: "Text"))
         }
     }
 
@@ -166,7 +166,7 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.prompt = "AirDrop"
-        panel.message = "Choose files to send with AirDrop"
+        panel.message = String(localized: "Choose files to send with AirDrop")
         NSApp.activate()
         panel.begin { [weak self] response in
             guard response == .OK else { return }
@@ -187,7 +187,7 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
     private func send(items: [Any], summary: String) {
         guard let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: items) else {
             NSSound.beep()
-            record(.failed("AirDrop isn't available. Check that Wi-Fi and Bluetooth are on."), summary: summary)
+            record(.failed(String(localized: "AirDrop isn't available. Check that Wi-Fi and Bluetooth are on.")), summary: summary)
             return
         }
         service.delegate = self
@@ -220,7 +220,7 @@ final class AirDropService: NSObject, ObservableObject, NSSharingServiceDelegate
 
     nonisolated static func summary(for urls: [URL]) -> String {
         if urls.count == 1 { return urls[0].lastPathComponent }
-        return "\(urls.count) files"
+        return Plural.files(urls.count)
     }
 
     // MARK: - NSSharingServiceDelegate

@@ -18,7 +18,7 @@ struct WidgetHome: View {
         case .grid(let rows) where rows.isEmpty:
             VStack(spacing: 8) {
                 Text("Home is empty").font(.system(size: 14, weight: .semibold))
-                PillButton(title: "Choose tiles in Settings", symbol: "gearshape") { model.openSettings?() }
+                PillButton(title: String(localized: "Choose tiles in Settings"), symbol: "gearshape") { model.openSettings?() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .grid(let rows):
@@ -74,7 +74,7 @@ private struct WidgetCard<Content: View>: View {
                     HStack {
                         SectionLabel(title: title)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.tertiary)
+                        Image(systemName: "chevron.forward").font(.system(size: 8, weight: .bold)).foregroundStyle(Theme.tertiary)
                     }
                     .contentShape(Rectangle())
                 }
@@ -99,8 +99,10 @@ private struct CompactPlayingCard: View {
 
     private var isPlaying: Bool { media.otherApp?.isPlaying ?? media.nowPlaying?.isPlaying ?? false }
     private var title: String {
-        if let app = media.otherApp { return app.isPlaying ? "Playing in \(app.name)" : "Paused in \(app.name)" }
-        return media.nowPlaying?.title ?? "Nothing playing"
+        if let app = media.otherApp {
+            return app.isPlaying ? String(localized: "Playing in \(app.name)") : String(localized: "Paused in \(app.name)")
+        }
+        return media.nowPlaying?.title ?? String(localized: "Nothing playing")
     }
 
     var body: some View {
@@ -119,14 +121,21 @@ private struct CompactPlayingCard: View {
                 }
                 Spacer(minLength: 0)
                 // Another app gets a play button only when it's known to work, as on the full tile.
-                if media.otherApp == nil || media.otherAppCanPlayPause {
-                    if media.otherApp == nil { IconButton(symbol: "backward.fill", help: "Previous track") { media.send(.previous) } }
-                    IconButton(
-                        symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
-                        help: isPlaying ? "Pause" : "Play"
-                    ) { media.send(.playPause) }
-                    if media.otherApp == nil { IconButton(symbol: "forward.fill", help: "Next track") { media.send(.next) } }
+                HStack(spacing: 11) {
+                    if media.otherApp == nil || media.otherAppCanPlayPause {
+                        if media.otherApp == nil {
+                            IconButton(symbol: "backward.fill", help: String(localized: "Previous track")) { media.send(.previous) }
+                        }
+                        IconButton(
+                            symbol: isPlaying ? "pause.fill" : "play.fill", size: 13, diameter: 34, filled: true,
+                            help: isPlaying ? String(localized: "Pause") : String(localized: "Play")
+                        ) { media.send(.playPause) }
+                        if media.otherApp == nil {
+                            IconButton(symbol: "forward.fill", help: String(localized: "Next track")) { media.send(.next) }
+                        }
+                    }
                 }
+                .alwaysLeftToRight()
             }
             .frame(maxHeight: .infinity)
         }
@@ -137,10 +146,10 @@ private struct SystemWidget: View {
     @EnvironmentObject var stats: SystemStats
 
     var body: some View {
-        WidgetCard(title: "System", tab: .tools) {
-            MeterRow(title: "CPU", value: "\(Int((stats.cpu * 100).rounded()))%", fraction: stats.cpu)
+        WidgetCard(title: String(localized: "System"), tab: .tools) {
+            MeterRow(title: "CPU", value: String(localized: "\(Int((stats.cpu * 100).rounded()))%"), fraction: stats.cpu)
             MeterRow(
-                title: "Memory", value: String(format: "%.0f / %.0f GB", stats.memoryUsedGB, stats.memoryTotalGB),
+                title: String(localized: "Memory"), value: String(format: "%.0f / %.0f GB", stats.memoryUsedGB, stats.memoryTotalGB),
                 fraction: stats.memoryFraction,
                 tint: Theme.memory)
         }
@@ -152,8 +161,8 @@ private struct TodoWidget: View {
 
     var body: some View {
         let open = desk.content.todos.filter { !$0.isDone }
-        WidgetCard(title: "To-do", tab: .desk, tool: .todo) {
-            if open.isEmpty { EmptyLine(text: "Nothing left to do") }
+        WidgetCard(title: String(localized: "To-do"), tab: .desk, tool: .todo) {
+            if open.isEmpty { EmptyLine(text: String(localized: "Nothing left to do")) }
             ForEach(open.prefix(2)) { todo in
                 Button {
                     guard let index = desk.content.todos.firstIndex(where: { $0.id == todo.id }) else { return }
@@ -178,7 +187,7 @@ private struct CountdownWidget: View {
     @EnvironmentObject var desk: DeskStore
 
     var body: some View {
-        WidgetCard(title: "Countdown", tab: .desk, tool: .countdown) {
+        WidgetCard(title: String(localized: "Countdown"), tab: .desk, tool: .countdown) {
             TimelineView(.everyMinute) { context in
                 if let next = desk.content.countdowns.first(where: { $0.days(from: context.date) >= 0 }) {
                     VStack(alignment: .leading, spacing: 1) {
@@ -187,7 +196,7 @@ private struct CountdownWidget: View {
                         Text(next.title).font(.system(size: 11.5, weight: .medium)).lineLimit(1)
                     }
                 } else {
-                    EmptyLine(text: "No dates coming up")
+                    EmptyLine(text: String(localized: "No dates coming up"))
                 }
             }
         }
@@ -198,9 +207,9 @@ private struct NotesWidget: View {
     @EnvironmentObject var desk: DeskStore
 
     var body: some View {
-        WidgetCard(title: "Notes", tab: .desk, tool: .notes) {
+        WidgetCard(title: String(localized: "Notes"), tab: .desk, tool: .notes) {
             if desk.content.notes.isEmpty {
-                EmptyLine(text: "No notes yet")
+                EmptyLine(text: String(localized: "No notes yet"))
             } else {
                 Text(desk.content.notes).font(.system(size: 11)).lineLimit(3)
             }
@@ -212,9 +221,9 @@ private struct ShelfWidget: View {
     @EnvironmentObject var shelf: ShelfStore
 
     var body: some View {
-        WidgetCard(title: "Shelf", tab: .shelf) {
+        WidgetCard(title: String(localized: "Shelf"), tab: .shelf) {
             if shelf.items.isEmpty {
-                EmptyLine(text: "Drop files on the notch to keep them here")
+                EmptyLine(text: String(localized: "Drop files on the notch to keep them here"))
             } else {
                 HStack(spacing: 6) {
                     ForEach(shelf.items.suffix(4), id: \.self) { url in

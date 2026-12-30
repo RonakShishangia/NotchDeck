@@ -10,17 +10,20 @@ struct ShelfView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 SectionLabel(
-                    title: shelf.items.isEmpty ? "Shelf" : "Shelf · \(shelf.items.count) \(shelf.items.count == 1 ? "item" : "items")")
+                    title: shelf.items.isEmpty
+                        ? String(localized: "Shelf") : String(localized: "Shelf") + " · " + Plural.items(shelf.items.count))
                 Spacer()
                 if shelf.isDownloading {
-                    PillButton(title: "Downloading… Cancel", symbol: "xmark") { shelf.cancelDownload() }
+                    PillButton(title: String(localized: "Downloading… Cancel"), symbol: "xmark") { shelf.cancelDownload() }
                 } else if shelf.downloadsLinks {
-                    PillButton(title: "Paste link", symbol: "link") { shelf.downloadCopiedLink() }
-                        .notchTooltip("Download the link you copied to Downloads and put it here")
+                    PillButton(title: String(localized: "Paste link"), symbol: "link") { shelf.downloadCopiedLink() }
+                        .notchTooltip(String(localized: "Download the link you copied to Downloads and put it here"))
                 }
                 if !shelf.items.isEmpty {
-                    PillButton(title: "AirDrop all", symbol: "dot.radiowaves.up.forward") { airdrop.send(files: shelf.items) }
-                    PillButton(title: "Clear", symbol: "trash") { shelf.clear() }
+                    PillButton(title: String(localized: "AirDrop all"), symbol: "dot.radiowaves.up.forward") {
+                        airdrop.send(files: shelf.items)
+                    }
+                    PillButton(title: String(localized: "Clear"), symbol: "trash") { shelf.clear() }
                 }
             }
             .frame(height: 22)
@@ -128,7 +131,7 @@ struct ShelfTile: View {
                         .background(Circle().fill(Color(white: 0.3)))
                 }
                 .buttonStyle(PressableStyle())
-                .notchTooltip("Remove from Shelf")
+                .notchTooltip(String(localized: "Remove from Shelf"))
                 .offset(x: 5, y: -5)
             }
         }

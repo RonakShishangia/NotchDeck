@@ -58,11 +58,12 @@ final class LevelMonitor: ObservableObject {
             shown == 0
             ? "speaker.slash.fill" : shown < 0.34 ? "speaker.wave.1.fill" : shown < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"
         return Peek(
-            symbol: symbol, title: muted ? "Muted" : "Volume", tint: .white, duration: 1.6, topic: "level", level: shown)
+            symbol: symbol, title: muted ? String(localized: "Muted") : String(localized: "Volume"), tint: .white, duration: 1.6,
+            topic: "level", level: shown)
     }
 
     static func brightnessPeek(level: Double) -> Peek {
-        Peek(symbol: "sun.max.fill", title: "Brightness", tint: .white, duration: 1.6, topic: "level", level: level)
+        Peek(symbol: "sun.max.fill", title: String(localized: "Brightness"), tint: .white, duration: 1.6, topic: "level", level: level)
     }
 
     // MARK: - Volume

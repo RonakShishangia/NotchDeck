@@ -1,0 +1,11 @@
+/* The reasons macOS shows when it asks for a permission. Keep them the same as Info.plist. */
+NSAppleEventsUsageDescription = "NotchDeck reads what's playing in Music and Spotify and sends play, pause and skip. It also switches Dark Mode through System Events, and sends a reply through Messages, when you ask it to.";
+NSBluetoothAlwaysUsageDescription = "NotchDeck shows a pop-up when a paired device, such as your headphones, connects or disconnects. It doesn't scan for devices.";
+NSCalendarsFullAccessUsageDescription = "NotchDeck shows your next event and counts down to meetings in the notch. It only reads events, and nothing is changed, saved or sent.";
+NSCameraUsageDescription = "NotchDeck shows a live mirror from your camera in the notch. Video stays on your Mac and the camera turns off when you leave the Mirror tab.";
+NSContactsUsageDescription = "NotchDeck looks up who a message is from, so you see a name instead of a number. Your contacts stay on your Mac.";
+NSDesktopFolderUsageDescription = "NotchDeck saves a converted image next to the original, which is on your Desktop.";
+NSDocumentsFolderUsageDescription = "NotchDeck saves a converted image next to the original, which is in your Documents folder.";
+NSDownloadsFolderUsageDescription = "NotchDeck saves a converted image next to the original in your Downloads folder, and files from links you choose to download.";
+NSMicrophoneUsageDescription = "NotchDeck listens only while the teleprompter plays, so the script can follow your voice. Sound is never recorded or sent.";
+NSSpeechRecognitionUsageDescription = "NotchDeck recognises your speech on this Mac so the teleprompter can keep to your pace. Nothing is sent to Apple or anyone else.";

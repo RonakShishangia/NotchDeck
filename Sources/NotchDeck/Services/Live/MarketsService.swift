@@ -109,7 +109,7 @@ final class MarketsService: ObservableObject {
     func setKey(_ new: String) {
         let new = new.trimmingCharacters(in: .whitespacesAndNewlines)
         guard writeKey(new) else {
-            problem = "The key couldn't be saved in your keychain."
+            problem = String(localized: "The key couldn't be saved in your keychain.")
             return
         }
         key = new.isEmpty ? nil : new
@@ -154,7 +154,7 @@ final class MarketsService: ObservableObject {
         // Read when it's first needed, so a keychain question never appears at launch.
         if key == nil { key = readKey() }
         guard let key else {
-            problem = "The key isn't in your keychain any more. Enter it again."
+            problem = String(localized: "The key isn't in your keychain any more. Enter it again.")
             return
         }
         lastTry = now
@@ -173,10 +173,12 @@ final class MarketsService: ObservableObject {
                 guard !Task.isCancelled, isEnabled, symbols == self.symbols else { return }
                 quotes = found
                 updated = Date()
-                problem = unknown.isEmpty ? nil : "Not found: \(unknown.joined(separator: ", "))"
+                problem = unknown.isEmpty ? nil : String(localized: "Not found: \(unknown.joined(separator: ", "))")
             } catch {
                 guard !Task.isCancelled else { return }
-                problem = error as? WebData.Failure == .status(401) ? "Finnhub didn't accept your key." : error.localizedDescription
+                problem =
+                    error as? WebData.Failure == .status(401)
+                    ? String(localized: "Finnhub didn't accept your key.") : error.localizedDescription
             }
         }
     }

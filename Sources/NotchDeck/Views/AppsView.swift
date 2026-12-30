@@ -6,9 +6,9 @@ struct AppsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                SectionLabel(title: "Running · \(apps.running.count)")
+                SectionLabel(title: String(localized: "Running · \(apps.running.count)"))
                 Spacer()
-                PillButton(title: "Hide others", symbol: "eye.slash") { apps.hideOthers() }
+                PillButton(title: String(localized: "Hide others"), symbol: "eye.slash") { apps.hideOthers() }
             }
             .frame(height: 22)
 
@@ -22,7 +22,7 @@ struct AppsView: View {
             .frame(height: 66)
 
             HStack {
-                SectionLabel(title: "Pinned")
+                SectionLabel(title: String(localized: "Pinned"))
                 Spacer()
                 Text("Drop an app here to pin it")
                     .font(.system(size: 10))
@@ -78,7 +78,7 @@ struct RunningAppTile: View {
                         .background(Circle().fill(Color(red: 0.898, green: 0.282, blue: 0.302)))
                 }
                 .buttonStyle(PressableStyle())
-                .notchTooltip("Quit \(app.name)")
+                .notchTooltip(String(localized: "Quit \(app.name)"))
                 .offset(x: -6, y: 0)
             }
         }

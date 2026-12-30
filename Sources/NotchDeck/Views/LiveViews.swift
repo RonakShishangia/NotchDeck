@@ -7,7 +7,7 @@ struct WeatherWidget: View {
     var body: some View {
         Card(padding: 11) {
             VStack(alignment: .leading, spacing: 5) {
-                SectionLabel(title: weather.place?.name ?? "Weather").lineLimit(1)
+                SectionLabel(title: weather.place?.name ?? String(localized: "Weather")).lineLimit(1)
                 if let report = weather.report {
                     HStack(spacing: 8) {
                         Image(systemName: report.symbol)
@@ -21,15 +21,19 @@ struct WeatherWidget: View {
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)
                 } else {
-                    Text(weather.problem ?? (weather.place == nil ? "Choose a town in Settings › Live" : "Getting the forecast"))
-                        .font(.system(size: 11))
-                        .foregroundStyle(Theme.secondary)
-                        .lineLimit(3)
+                    Text(
+                        weather.problem
+                            ?? (weather.place == nil
+                                ? String(localized: "Choose a town in Settings › Live") : String(localized: "Getting the forecast"))
+                    )
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.secondary)
+                    .lineLimit(3)
                 }
                 Spacer(minLength: 0)
             }
         }
-        .notchTooltip("Weather data from MET Norway")
+        .notchTooltip(String(localized: "Weather data from MET Norway"))
         .accessibilityElement(children: .combine)
     }
 }
@@ -42,7 +46,7 @@ struct MarketsWidget: View {
         Card(padding: 11) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    SectionLabel(title: "Markets")
+                    SectionLabel(title: String(localized: "Markets"))
                     Spacer(minLength: 0)
                     if let updated = markets.updated {
                         Text(updated, format: .dateTime.hour().minute()).font(.system(size: 9.5)).foregroundStyle(Theme.tertiary)
@@ -52,8 +56,9 @@ struct MarketsWidget: View {
                     Text(
                         markets.problem
                             ?? (!markets.hasKey
-                                ? "Add your key in Settings › Live"
-                                : markets.symbols.isEmpty ? "Add symbols in Settings › Live" : "Getting prices")
+                                ? String(localized: "Add your key in Settings › Live")
+                                : markets.symbols.isEmpty
+                                    ? String(localized: "Add symbols in Settings › Live") : String(localized: "Getting prices"))
                     )
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.secondary)
@@ -75,7 +80,7 @@ struct MarketsWidget: View {
                 Spacer(minLength: 0)
             }
         }
-        .notchTooltip("Prices from Finnhub. They may be delayed.")
+        .notchTooltip(String(localized: "Prices from Finnhub. They may be delayed."))
     }
 
     /// The sign as well as the colour, for anyone who can't tell red from green.
@@ -98,7 +103,7 @@ struct PrivateText: View {
             .contentShape(Rectangle())
             .onHover { isPointedAt = $0 }
             .animation(.easeOut(duration: 0.15), value: isHidden)
-            .accessibilityLabel(isBlurred ? "Hidden message" : text)
+            .accessibilityLabel(isBlurred ? String(localized: "Hidden message") : text)
     }
 }
 
@@ -122,7 +127,7 @@ struct ReplyCard: View {
                         .background(Circle().fill(Theme.success))
                     Text(messages.title(message)).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 4)
-                    IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: "Close without sending", action: close)
+                    IconButton(symbol: "xmark", size: 8.5, diameter: 22, help: String(localized: "Close without sending"), action: close)
                 }
                 AdaptiveScroll(axis: .vertical) {
                     PrivateText(text: message.text, isBlurred: messages.blursText)
@@ -134,8 +139,8 @@ struct ReplyCard: View {
                     Text(problem).font(.system(size: 10.5)).foregroundStyle(Theme.failure).lineLimit(2)
                 }
                 HStack(spacing: 8) {
-                    DeskField(placeholder: "Reply", text: $draft, onSubmit: send)
-                    Chip(title: messages.isSending ? "Sending" : "Send", selected: true, action: send)
+                    DeskField(placeholder: String(localized: "Reply"), text: $draft, onSubmit: send)
+                    Chip(title: messages.isSending ? String(localized: "Sending") : String(localized: "Send"), selected: true, action: send)
                         .disabled(!canSend)
                         .opacity(canSend ? 1 : 0.4)
                 }
@@ -194,14 +199,16 @@ struct LiveSettings: View {
             .disabled(!weather.isAvailable)
             if weather.isEnabled {
                 HStack {
-                    TextField("Town", text: $town, prompt: Text(weather.place?.name ?? "For example, Bergen, Norway")).onSubmit {
+                    TextField(
+                        "Town", text: $town, prompt: Text(weather.place?.name ?? String(localized: "For example, Bergen, Norway"))
+                    ).onSubmit {
                         weather.find(town)
                     }
                     Button("Set") { weather.find(town) }.disabled(town.isEmpty || weather.isLooking)
                 }
                 note(
-                    weather.problem ?? weather.place.map { "Showing \($0.fullName). Weather data from MET Norway." }
-                        ?? "Apple looks up the town's name when you press Set.")
+                    weather.problem ?? weather.place.map { String(localized: "Showing \($0.fullName). Weather data from MET Norway.") }
+                        ?? String(localized: "Apple looks up the town's name when you press Set."))
             }
         }
     }
@@ -217,7 +224,10 @@ struct LiveSettings: View {
             if messages.isEnabled {
                 if messages.access == .denied {
                     HStack(alignment: .firstTextBaseline) {
-                        note("Turn on NotchDeck in Full Disk Access, then come back here. macOS may ask you to reopen NotchDeck.")
+                        note(
+                            String(
+                                localized:
+                                    "Turn on NotchDeck in Full Disk Access, then come back here. macOS may ask you to reopen NotchDeck."))
                         Spacer()
                         Button("Open Settings") { PrivacyPane.fullDiskAccess.open() }
                     }
@@ -232,7 +242,10 @@ struct LiveSettings: View {
                     Text("Otherwise you see the number or email address. macOS asks for Contacts access.")
                 }
                 note(
-                    "macOS still shows its own notification. To see only NotchDeck's, turn off Messages in System Settings › Notifications."
+                    String(
+                        localized:
+                            "macOS still shows its own notification. To see only NotchDeck's, turn off Messages in System Settings › Notifications."
+                    )
                 )
             }
         }
@@ -247,19 +260,22 @@ struct LiveSettings: View {
             if lyrics.isEnabled {
                 LabeledContent("Folder") {
                     HStack {
-                        Text(lyrics.folder?.lastPathComponent ?? "None").foregroundStyle(.secondary).lineLimit(1)
+                        Text(lyrics.folder?.lastPathComponent ?? String(localized: "None")).foregroundStyle(.secondary).lineLimit(1)
                         if lyrics.folder != nil { Button("Remove") { lyrics.setFolder(nil) } }
                         Button("Choose…") { lyrics.chooseFolder() }
                     }
                 }
-                note("Timed .lrc files, named \u{201C}Artist - Title.lrc\u{201D}.")
+                note(String(localized: "Timed .lrc files, named \u{201C}Artist - Title.lrc\u{201D}."))
                 HStack {
                     TextField("Server", text: $server, prompt: Text("https://")).onSubmit { lyrics.setServer(server) }
                     Button("Set") { lyrics.setServer(server) }.disabled(server == lyrics.server)
                 }
                 note(
                     lyrics.problem
-                        ?? "Optional, for a server that works like LRCLIB. It gets each song's title, artist, album and length. Lyrics are usually copyrighted, so use one you have the right to use."
+                        ?? String(
+                            localized:
+                                "Optional, for a server that works like LRCLIB. It gets each song's title, artist, album and length. Lyrics are usually copyrighted, so use one you have the right to use."
+                        )
                 )
             }
         }
@@ -288,7 +304,10 @@ struct LiveSettings: View {
                     Button("Set") { markets.setSymbols(symbols) }
                 }
                 HStack(alignment: .firstTextBaseline) {
-                    note(markets.problem ?? "Finnhub sees your key, your IP address and the symbols. Its free plan is for personal use.")
+                    note(
+                        markets.problem
+                            ?? String(
+                                localized: "Finnhub sees your key, your IP address and the symbols. Its free plan is for personal use."))
                     Spacer()
                     Link("Get a key", destination: URL(string: "https://finnhub.io/register")!).font(.caption)
                 }

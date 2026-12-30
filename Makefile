@@ -1,7 +1,7 @@
 # NotchDeck developer commands. Run `make help` for the list.
 
 .DEFAULT_GOAL := help
-.PHONY: help build run install test lint format snapshots site check release clean
+.PHONY: help build run install test lint format strings snapshots site check release clean
 
 help: ## Show available commands
 	@grep -E '^[a-z-]+:.*## ' Makefile | sed -E 's/:.*## /\t/' | expand -t 14
@@ -24,16 +24,21 @@ lint: ## Check formatting (fails on any difference)
 format: ## Format all Swift sources in place
 	swift format --in-place --recursive Sources Tests Package.swift
 
-snapshots: ## Render every notch state to build/snapshots (debug build)
+strings: ## Check that every text is translated (fails on missing or unused ones)
+	Scripts/list-strings.sh --check
+
+snapshots: ## Render every notch state to build/snapshots (LANGUAGE=de for another language)
 	swift build
-	.build/debug/NotchDeck --snapshot build/snapshots
+	cp -R Resources/*.lproj .build/debug/
+	.build/debug/NotchDeck --snapshot build/snapshots -AppleLanguages "($(or $(LANGUAGE),en))"
 	@echo "Snapshots written to build/snapshots"
 
 site: ## Build the launch page into build/site
 	Scripts/build-site.sh
 
-check: ## Lint, test and build: what CI runs
+check: ## Lint, translations, test and build: what CI runs
 	$(MAKE) lint
+	$(MAKE) strings
 	$(MAKE) test
 	$(MAKE) build
 

@@ -38,6 +38,9 @@ jobs:
       - name: Test
         run: swift test --parallel
 
+      - name: Translations
+        run: make strings
+
       - name: Build app (ad-hoc signed)
         run: ./build.sh
 

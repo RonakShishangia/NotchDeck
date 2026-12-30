@@ -5,7 +5,7 @@ enum MeltPalette: String, CaseIterable, Identifiable {
     case molten, clear
 
     var id: String { rawValue }
-    var title: String { self == .molten ? "Molten glass" : "Clear glass" }
+    var title: String { self == .molten ? String(localized: "Molten glass") : String(localized: "Clear glass") }
 }
 
 /// Timing helpers for the melt timelines (ported 1:1 from the design canvas).
@@ -256,6 +256,7 @@ struct MeltLayer: View {
                     isSnapshot: isSnapshot,
                     pointerX: pointer.location.map { ($0.x / model.expandedSize.width) * 2 - 1 } ?? 0
                 )
+                .alwaysLeftToRight()
 
                 if style != .solid {
                     GlassSheen(
@@ -266,6 +267,7 @@ struct MeltLayer: View {
                         pointerOffset: CGPoint(x: panelLeft, y: 0)
                     )
                     .opacity(1 - state.energy)
+                    .alwaysLeftToRight()
                 }
 
                 ExpandedView()
