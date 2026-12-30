@@ -30,6 +30,8 @@
     <symbol id="i-airdrop" viewBox="0 0 24 24"><path d="M5.5 15.5a7.5 7.5 0 1 1 13 0M8.5 14a4 4 0 1 1 7 0M12 12.5v7"/></symbol>
     <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9.5 3.5h5v3h-5zM9 11h6M9 14.5h4"/></symbol>
     <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-desk" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.6"/><path d="M8 10h8M8 14h5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.8"/><path d="m7.5 9.5 2.8 2.5-2.8 2.5M12.5 14.5h4"/></symbol>
     <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5v-6a1.4 1.4 0 0 1 2.8 0v4.2V5a1.4 1.4 0 0 1 2.8 0v5.7V6.2a1.4 1.4 0 0 1 2.8 0v8.3c0 3.4-2.2 5.7-5.3 5.7-2.4 0-3.7-1-4.8-3.1l-1.9-3.6a1.3 1.3 0 0 1 2.2-1.3z"/></symbol>
@@ -86,22 +88,20 @@
     <!-- Beside the camera -->
     <div class="ears" aria-hidden="true">
       <div data-activity="music"><span class="art"></span><span class="meter"><i></i><i></i><i></i><i></i></span></div>
-      <div data-activity="meeting"><svg class="i sky-blue"><use href="#i-calendar"/></svg><b class="num sky-blue">5m</b></div>
+      <div data-activity="meeting"><svg class="i sky-blue"><use href="#i-calendar"/></svg><b class="num sky-blue" data-until>4:59</b></div>
       <div data-activity="focus"><svg class="i amber"><use href="#i-timer"/></svg><b class="num" data-countdown>24:59</b></div>
       <div data-activity="agent"><svg class="i lilac"><use href="#i-terminal"/></svg><svg class="i lilac"><use href="#i-hand"/></svg></div>
-      <div data-activity="charging"><svg class="i green"><use href="#i-bolt"/></svg><b class="num green">62%</b></div>
       <div data-activity="download"><svg class="i amber"><use href="#i-down"/></svg><b class="num" data-percent>0%</b></div>
     </div>
 
     <!-- Pop-ups -->
-    <div class="peek" data-peek="meeting"><span class="badge bg-blue"><svg class="i"><use href="#i-calendar"/></svg></span><p><b>Harbour site review</b><span>In 5 minutes, 9:30</span></p><button type="button" class="pill solid" data-say="In the app, this opens your call.">Join</button></div>
-    <div class="peek" data-peek="focus"><span class="badge bg-amber"><svg class="i"><use href="#i-timer"/></svg></span><p><b>Focus started</b><span>25 minutes, then a break</span></p></div>
-    <div class="peek" data-peek="charging"><span class="badge bg-green"><svg class="i"><use href="#i-bolt"/></svg></span><p><b>Charging</b><span>62%, on power adapter</span></p></div>
-    <div class="peek" data-peek="message"><span class="badge bg-green"><svg class="i"><use href="#i-message"/></svg></span><p><b>Maya Torres</b><span>Can you save me a seat?</span></p><button type="button" class="pill solid" data-hold="reply">Reply</button></div>
+    <div class="peek" data-peek="meeting"><span class="badge bg-blue"><svg class="i"><use href="#i-calendar"/></svg></span><p><b>Harbour site review</b><span>In 5 min · 9:30</span></p></div>
+    <div class="peek" data-peek="charging"><span class="badge bg-green"><svg class="i"><use href="#i-bolt"/></svg></span><p><b>Plugged in</b><span>62%</span></p></div>
+    <div class="peek" data-peek="message"><span class="badge bg-green"><svg class="i"><use href="#i-message"/></svg></span><p><b>Maya Torres</b><span>Can you save me a seat?</span></p></div>
     <div class="peek" data-peek="downloaded"><span class="badge bg-green"><svg class="i"><use href="#i-check"/></svg></span><p><b>Downloaded</b><span>harbour-photos.zip</span></p></div>
     <div class="peek level" data-peek="volume" aria-hidden="true"><span class="badge bg-white"><svg class="i"><use href="#i-volume"/></svg></span><p><b>Volume</b><i></i></p></div>
     <div class="peek level" data-peek="brightness" aria-hidden="true"><span class="badge bg-white"><svg class="i"><use href="#i-sun"/></svg></span><p><b>Brightness</b><i></i></p></div>
-    <div class="peek standby" data-peek="standby"><b class="clock">1:05</b><p><b>Tuesday</b><span>30 December</span><small>84%</small></p></div>
+    <div class="peek standby" data-peek="standby"><b class="clock">1:05</b><p><b>Tuesday</b><span>29 December</span><small>84%</small></p></div>
     <div class="peek lyric" data-peek="lyrics" aria-hidden="true"><p><b data-lyric>Leave the harbour lights on</b></p></div>
 
     <!-- Open -->
@@ -115,6 +115,7 @@
           <button role="tab" data-tab="airdrop" aria-label="AirDrop"><svg class="i"><use href="#i-airdrop"/></svg></button>
           <button role="tab" data-tab="clipboard" aria-label="Clipboard"><svg class="i"><use href="#i-clipboard"/></svg></button>
           <button role="tab" data-tab="tools" aria-label="Tools"><svg class="i"><use href="#i-tools"/></svg></button>
+          <button role="tab" data-tab="prompter" aria-label="Desk" hidden><svg class="i"><use href="#i-desk"/></svg></button>
         </div>
         <span class="battery" aria-hidden="true">84% <i></i></span>
       </div>
@@ -172,7 +173,7 @@
             <p class="card pinned"><svg class="i amber"><use href="#i-pin"/></svg>14 Harbour Road, Flat 3B</p>
             <p class="card">Design review moved to 3:30, same room</p>
             <p class="card mono">git commit -m "Add drag-out support"</p>
-            <p class="card swatch"><i></i>#FF9F43</p>
+            <p class="card">#FF9F43</p>
             <p class="card">Order 48213-A ships Friday</p>
             <p class="card photo"><span class="vh">A copied photo</span></p>
           </div>
@@ -188,12 +189,12 @@
           <div class="card weather"><p class="cap">Bergen</p><p class="now"><svg class="i sky-blue"><use href="#i-rain"/></svg><b>7°</b></p><p class="cap">Light rain, 9° / 3°</p></div>
           <div class="card quotes"><p class="cap">Markets</p><p>TIDE<span>231.40</span><b class="green">+1.24%</b></p><p>HRBR<span>418.92</span><b class="down">-0.61%</b></p><p>SALT<span>96.08</span><b class="green">+0.08%</b></p></div>
           <div class="card"><p class="cap">To-do</p><ul class="todo"><li>Send the invoice</li><li>Reply to the print shop</li></ul></div>
-          <div class="card count"><p class="cap">Countdown</p><b>12 days</b><p class="cap">Lisbon</p></div>
+          <div class="card count"><p class="cap">Countdown</p><b>41 days</b><p class="cap">Lisbon</p></div>
           <div class="card meters"><p>CPU<b>18%</b></p><i style="--v:18%;--c:var(--amber)"></i><p>Memory<b>11 of 24 GB</b></p><i style="--v:46%;--c:#64d2ff"></i></div>
           <div class="card time"><b class="clock">8:50</b><span>Tuesday</span></div>
         </div>
 
-        <div class="panel p-prompter" role="group" aria-label="Desk tools" data-panel="prompter">
+        <div class="panel p-prompter" role="tabpanel" aria-label="Desk" data-panel="prompter">
           <div class="row"><button type="button" class="pill" data-tool="notes">Notes</button><button type="button" class="pill" data-tool="todo">To-do</button><button type="button" class="pill" data-tool="countdown">Countdown</button><button type="button" class="pill" data-tool="teleprompter">Teleprompter</button><button type="button" class="pill" data-tool="typewriter">Typewriter</button><button type="button" class="pill" data-tool="shell">Shell</button></div>
           <div class="tool card" data-pane="notes"><p>Ask Priya about the harbour photos<br>Book the 9:40 ferry, not the 10:15</p></div>
           <div class="tool checks" data-pane="todo"><button type="button" aria-pressed="false">Send the invoice</button><button type="button" aria-pressed="false">Reply to the print shop</button><button type="button" aria-pressed="true">Water the plants</button></div>
@@ -226,6 +227,10 @@ folder: ~/Code/harbour-site</pre>
           </div>
         </div>
       </div>
+
+      <!-- A pop-up while the notch is open: here it has its button -->
+      <div class="banner" data-banner="meeting" hidden><span class="badge bg-blue"><svg class="i"><use href="#i-calendar"/></svg></span><p><b>Harbour site review</b><span>In 5 min · 9:30</span></p><button type="button" class="pill solid" data-say="In the app, this opens your call.">Join</button><button type="button" class="dismiss" aria-label="Dismiss" data-dismiss><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="banner" data-banner="message" hidden><span class="badge bg-green"><svg class="i"><use href="#i-message"/></svg></span><p><b>Maya Torres</b><span>Can you save me a seat?</span></p><button type="button" class="pill solid" data-hold="reply">Reply</button><button type="button" class="dismiss" aria-label="Dismiss" data-dismiss><svg class="i"><use href="#i-x"/></svg></button></div>
     </div>
     <p class="say" role="status"></p>
   </section>
@@ -256,7 +261,7 @@ folder: ~/Code/harbour-site</pre>
       </section>
       <section class="scene" data-time="forenoon" data-clock="9:25" data-activity="meeting" data-peek="meeting">
         <div class="copy"><p class="hour">9:25</p><h2>Your meeting comes to you</h2>
-        <p>Five minutes before it starts, the notch shows the title and a Join button, then counts down beside the camera. It knows Zoom, Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.</p><p class="fine">Off until you turn it on. Events are only read.</p></div>
+        <p>Five minutes before it starts, the notch shows the title, then counts down beside the camera. Point at it for a Join button. It knows Zoom, Meet, Teams, Webex, FaceTime, Whereby and Jitsi links.</p><p class="fine">Off until you turn it on. Events are only read.</p></div>
       </section>
       <section class="scene" data-time="forenoon" data-clock="10:20" data-open="prompter">
         <div class="copy"><p class="hour">10:20</p><h2>Read your notes, look at the camera</h2>
@@ -298,7 +303,7 @@ folder: ~/Code/harbour-site</pre>
           </div>
         </div>
       </section>
-      <section class="scene" data-time="golden" data-clock="3:00" data-activity="focus" data-peek="focus">
+      <section class="scene" data-time="golden" data-clock="3:00" data-activity="focus">
         <div class="copy"><p class="hour">3:00</p><h2>Twenty-five minutes, counted by the camera</h2>
         <p>Start Focus and the countdown sits in the notch, over every app. When it ends you're offered a five-minute break. Nothing starts by itself.</p></div>
       </section>
@@ -330,7 +335,7 @@ folder: ~/Code/harbour-site</pre>
         <p>They follow the song in Music or Spotify, line by line. When it's that kind of evening, Party Mode fills the whole screen with the colours of the album art.</p>
         <div class="tryit"><button type="button" class="chip" data-party>Start Party Mode</button></div><p class="fine">Both off until you turn them on. NotchDeck comes with no lyrics: use your own timed files, or a lyrics server you choose.</p></div>
       </section>
-      <section class="scene" data-time="night" data-clock="10:45" data-activity="charging" data-peek="charging">
+      <section class="scene" data-time="night" data-clock="10:45" data-peek="charging">
         <div class="copy"><p class="hour">10:45</p><h2>Plug in, get a nod, go to bed</h2>
         <p>A short pop-up when you connect power, and one warning when the battery reaches 20%. Then the notch goes back to being a notch.</p></div>
       </section>
