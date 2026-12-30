@@ -274,6 +274,10 @@ struct AgentServerTests {
         }
     }
 
+    /// How long to wait for something that should happen. It's long because a small Mac can be busy for seconds while
+    /// the whole suite starts at once; a passing test doesn't wait for it.
+    private static let patience: TimeInterval = 20
+
     /// Runs `body` on a thread of its own. It blocks while it waits, and on a Mac with few cores, blocked tests
     /// would use up the threads that the server needs to answer them.
     private func withServer(
@@ -309,10 +313,10 @@ struct AgentServerTests {
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             #expect(AgentSocket.writeLine(request, to: client))
-            #expect(inbox.received.wait(timeout: .now() + 2) == .success)
+            #expect(inbox.received.wait(timeout: .now() + Self.patience) == .success)
             inbox.reply?.send(.deny)
             inbox.reply?.send(.allow)
-            let line = try #require(AgentSocket.readLine(from: client, timeout: 2))
+            let line = try #require(AgentSocket.readLine(from: client, timeout: Self.patience))
             #expect(try JSONDecoder().decode(AgentDecision.self, from: line) == .deny)
             #expect(AgentSocket.readLine(from: client, timeout: 1) == nil, "only the first answer counts")
         }
@@ -322,10 +326,10 @@ struct AgentServerTests {
         try await withServer { url, inbox in
             let client = try #require(AgentSocket.connect(to: url))
             AgentSocket.writeLine(request, to: client)
-            #expect(inbox.received.wait(timeout: .now() + 2) == .success)
+            #expect(inbox.received.wait(timeout: .now() + Self.patience) == .success)
             #expect(inbox.reply?.isOpen == true)
             close(client)
-            #expect(inbox.hungUp.wait(timeout: .now() + 2) == .success)
+            #expect(inbox.hungUp.wait(timeout: .now() + Self.patience) == .success)
             #expect(inbox.reply?.isOpen == false)
         }
     }
@@ -335,11 +339,11 @@ struct AgentServerTests {
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             AgentSocket.writeLine(request, to: client)
-            #expect(inbox.received.wait(timeout: .now() + 2) == .success)
+            #expect(inbox.received.wait(timeout: .now() + Self.patience) == .success)
             inbox.reply = nil
             let started = Date()
-            #expect(AgentSocket.readLine(from: client, timeout: 5) == nil)
-            #expect(Date().timeIntervalSince(started) < 4, "closed, not timed out")
+            #expect(AgentSocket.readLine(from: client, timeout: Self.patience) == nil)
+            #expect(Date().timeIntervalSince(started) < Self.patience - 1, "closed, not timed out")
         }
     }
 
@@ -348,7 +352,7 @@ struct AgentServerTests {
             let client = try #require(AgentSocket.connect(to: url))
             defer { close(client) }
             AgentSocket.writeLine(AgentMessage(event: .working, session: "s", project: "p"), to: client)
-            #expect(inbox.received.wait(timeout: .now() + 2) == .success)
+            #expect(inbox.received.wait(timeout: .now() + Self.patience) == .success)
             #expect(inbox.reply == nil)
         }
         try await withServer(verify: { _ in false }) { url, inbox in
