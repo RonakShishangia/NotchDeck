@@ -28,7 +28,7 @@
           The rest are used by Sparkle.framework (in-app updates), which doesn't ship a privacy manifest of
           its own, so they're declared here on its behalf.
         -->
-        <!-- mach_absolute_time: timing how long update alerts have been shown. -->
+        <!-- mach_absolute_time: timing how long update alerts have been shown. NotchDeck also times the shakes that open a pocket. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategorySystemBootTime</string>

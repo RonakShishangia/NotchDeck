@@ -4,6 +4,7 @@ import ApplicationServices
 import CoreBluetooth
 import CoreServices
 import EventKit
+import Speech
 
 /// What macOS currently allows NotchDeck to do. Every check is silent: none of them shows a prompt.
 enum PermissionState: Equatable {
@@ -26,6 +27,8 @@ enum PrivacyPane: String {
     case screenRecording = "Privacy_ScreenCapture"
     case calendars = "Privacy_Calendars"
     case bluetooth = "Privacy_Bluetooth"
+    case microphone = "Privacy_Microphone"
+    case speechRecognition = "Privacy_SpeechRecognition"
 
     func open() {
         guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(rawValue)") else { return }
@@ -55,6 +58,23 @@ enum Permissions {
     static var bluetooth: PermissionState {
         switch CBCentralManager.authorization {
         case .allowedAlways: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    /// Needed only for a teleprompter that follows your voice, which is off unless you turn it on.
+    static var microphone: PermissionState {
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized: .granted
+        case .notDetermined: .notDetermined
+        default: .denied
+        }
+    }
+
+    static var speech: PermissionState {
+        switch SFSpeechRecognizer.authorizationStatus() {
+        case .authorized: .granted
         case .notDetermined: .notDetermined
         default: .denied
         }

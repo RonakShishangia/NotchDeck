@@ -10,14 +10,14 @@
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing |
+| **Home** | Now playing from Music or Spotify (artwork, seek bar, play/pause/skip), or which other app is playing sound, like a browser playing a video, optionally with the video itself live. Also system volume and mute, clock, battery, quick 5-minute timer. Optionally your next meeting with a Join button, and what Claude Code is doing. Or choose its tiles yourself in Settings › Tabs: system, to-do, countdown, notes and Shelf as well |
 | **Apps** | Every running app: click to switch, hover ✕ to quit, right-click to hide, reveal, pin or force quit. A pinned row works as a launcher; drop an `.app` on it to pin |
 | **Mirror** | Live camera preview, mirrored by default, with a camera picker (Continuity Camera works). The camera runs only while this tab is open |
-| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF. Opt-in: Paste link downloads a link you copied |
+| **Shelf** | Drop files on the notch to park them. Drag them back out anywhere, double-click to open, right-click to AirDrop, show in Finder, or convert an image to PNG, JPEG, HEIC or TIFF. Opt-in: Paste link downloads a link you copied, and shaking a dragged file opens a floating pocket to hold it |
 | **AirDrop** | Drop files to send them. Quick send for Shelf items, whatever you copied (files, an image sent as a PNG, a link, or text sent as a .txt file), or files picked in Finder. "Receive" opens Finder's AirDrop window |
 | **Clipboard** | Opt-in history of the last 30 things you copy, text and images, kept in memory only, with search. Pin up to 20 clips to keep them at the top; Clear never removes them, and they're saved on this Mac (`~/Library/Application Support/NotchDeck/Pins`) unless you turn that off. Items password managers mark as concealed are skipped |
 | **Tools** | Timer with presets, Focus (25 minutes) and Break (5 minutes), CPU/memory/battery/thermal meters, Keep Awake, Dark Mode, Screenshot, Lock Screen, Display Off, Mission Control |
-| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates) a Teleprompter that scrolls your script below the camera, and a Typewriter with key sounds. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
+| **Desk** | Opt-in, in Settings › Extras: Notes, To-do, Countdown (days until your dates), a Teleprompter that scrolls your script below the camera at a set speed or by following your voice, a Typewriter with key sounds, and a Shell that runs a command and shows its output. Each has its own switch, and the tab appears when one is on. Saved only on this Mac (`~/Library/Application Support/NotchDeck/Desk`) |
 
 **In the closed notch:**
 - **Beside the camera:** album art and a level meter while music plays, or a countdown while a timer runs. If you turn them on, also a countdown to your next meeting and what Claude Code is doing.
@@ -60,7 +60,7 @@
 
 | | |
 | --- | --- |
-| **Run** | macOS 14 Sonoma or later on Apple silicon. Designed for MacBooks with a notch; other displays get a notch-shaped pill at the top centre |
+| **Run** | macOS 14 Sonoma or later on Apple silicon. Designed for MacBooks with a notch; other displays get a notch-shaped pill at the top centre. One display at a time, or all of them if you turn that on in Settings › General |
 | **Build** | Xcode 26 or later (the Liquid Glass APIs need the macOS 26 SDK) |
 | **Release** | A paid Apple Developer account for Developer ID signing and notarization |
 
@@ -96,6 +96,7 @@ macOS asks for each one the first time a feature needs it. Settings › Permissi
 | Accessibility | Media keys for other players (for example, a browser), only when Music and Spotify aren't running |
 | Calendars | Upcoming meetings, only if you turn them on in Settings › Alerts |
 | Bluetooth | Device pop-ups, only if you turn them on in Settings › Alerts |
+| Microphone, Speech Recognition | A teleprompter that follows your voice, only if you turn it on in Settings › Extras. Recognised on this Mac |
 | Screen Recording | Live video in the Home tile, only if you turn it on in Settings › Media |
 
 ## Development

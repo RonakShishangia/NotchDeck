@@ -36,7 +36,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
 
 /// What the collapsed notch shows on either side of the camera housing.
 enum LiveActivity: Equatable {
-    case none, media, timer, meeting
+    case none, media, timer, meeting, download
     /// A coding agent at work, or waiting for you.
     case agentWorking, agentWaiting
 
@@ -47,19 +47,21 @@ enum LiveActivity: Equatable {
     }
 
     /// Picks the closed notch's activity: an agent waiting for you, a meeting about to start,
-    /// a running timer, playback, and last an agent that's just working.
+    /// a running timer, a download, playback, and last an agent that's just working.
     ///
     /// An app's own playback isn't shown while that app is in full screen, for example a video in a full-screen
     /// browser: it would only repeat what's already on screen. Everything else still shows, including music from
     /// another app.
     static func resolve(
-        playback: Playback?, timerRunning: Bool, meetingSoon: Bool = false, agent: AgentBoard.Phase? = nil, enabled: Bool,
+        playback: Playback?, timerRunning: Bool, meetingSoon: Bool = false, agent: AgentBoard.Phase? = nil, downloading: Bool = false,
+        enabled: Bool,
         fullScreenApps: Set<String>
     ) -> LiveActivity {
         guard enabled else { return .none }
         if agent == .waiting { return .agentWaiting }
         if meetingSoon { return .meeting }
         if timerRunning { return .timer }
+        if downloading { return .download }
         if let playback, playback.isPlaying, !fullScreenApps.contains(playback.bundleID) { return .media }
         return agent == .working ? .agentWorking : .none
     }
@@ -110,6 +112,10 @@ final class NotchModel: ObservableObject {
     @Published var hidesFromScreenSharing: Bool {
         didSet { UserDefaults.standard.set(hidesFromScreenSharing, forKey: Keys.hidesFromScreenSharing) }
     }
+    /// Off keeps the notch to one display: the one with a camera housing, or the main one.
+    @Published var showsOnEveryDisplay: Bool {
+        didSet { UserDefaults.standard.set(showsOnEveryDisplay, forKey: Keys.everyDisplay) }
+    }
     @Published var appearance: NotchAppearance {
         didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Keys.appearance) }
     }
@@ -156,6 +162,7 @@ final class NotchModel: ObservableObject {
         static let liveActivity = "showLiveActivity"
         static let hidesFromScreenSharing = "hidesFromScreenSharing"
         static let appearance = "appearance"
+        static let everyDisplay = "showsOnEveryDisplay"
         static let meltPalette = "meltPalette"
     }
 
@@ -167,13 +174,17 @@ final class NotchModel: ObservableObject {
         openOnHover = defaults.object(forKey: Keys.openOnHover) as? Bool ?? true
         showLiveActivity = defaults.object(forKey: Keys.liveActivity) as? Bool ?? true
         hidesFromScreenSharing = defaults.bool(forKey: Keys.hidesFromScreenSharing)
+        showsOnEveryDisplay = defaults.bool(forKey: Keys.everyDisplay)
         appearance = NotchAppearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .liquidGlass
         meltPalette = MeltPalette(rawValue: defaults.string(forKey: Keys.meltPalette) ?? "") ?? .molten
         launchAtLogin = LoginItem.isEnabled
     }
 
-    var collapsedSize: CGSize {
-        if peek != nil {
+    var collapsedSize: CGSize { collapsedSize(notch: notchSize, showsPeek: true) }
+
+    /// The closed notch's size on a display whose notch is `notchSize`.
+    func collapsedSize(notch notchSize: CGSize, showsPeek: Bool) -> CGSize {
+        if peek != nil && showsPeek {
             return CGSize(width: max(notchSize.width + 170, 350), height: notchSize.height + 40)
         }
         if isStandby { return CGSize(width: max(notchSize.width + 170, 350), height: notchSize.height + 84) }
@@ -182,7 +193,7 @@ final class NotchModel: ObservableObject {
             return notchSize
         case .media, .agentWorking, .agentWaiting:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 10), height: notchSize.height)
-        case .timer, .meeting:
+        case .timer, .meeting, .download:
             return CGSize(width: notchSize.width + 2 * (notchSize.height + 26), height: notchSize.height)
         }
     }

@@ -159,7 +159,7 @@ final class LookStore: ObservableObject {
         guard glows else { return nil }
         switch activity {
         case .media: return (artworkColor ?? accent).vivid.color
-        case .timer: return accent.color
+        case .timer, .download: return accent.color
         case .meeting: return Theme.airdropLight
         case .agentWorking, .agentWaiting: return Theme.agent
         case .none: return isExpanded || isStandby ? accent.color : nil

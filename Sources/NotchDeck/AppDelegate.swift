@@ -27,6 +27,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let look = LookStore()
     let standby = StandbyMonitor()
     let levels = LevelMonitor()
+    let home = HomeStore()
+    let downloads = DownloadMonitor()
+    let shell = ShellRunner()
+    let voice = VoiceListener()
+    let pockets = PocketController()
     private let party = PartyStage()
 
     private var notch: NotchWindowController?
@@ -64,8 +69,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .environmentObject(agents)
             .environmentObject(desk)
             .environmentObject(look)
+            .environmentObject(home)
+            .environmentObject(downloads)
+            .environmentObject(shell)
+            .environmentObject(voice)
 
-        notch = NotchWindowController(model: model, pointer: pointer, rootView: root)
+        notch = NotchWindowController(model: model, pointer: pointer, rootView: root) { [unowned self] notchSize in
+            AnyView(
+                NotchCopyView(notchSize: notchSize)
+                    .environmentObject(self.model)
+                    .environmentObject(self.media)
+                    .environmentObject(self.timer)
+                    .environmentObject(self.calendar)
+                    .environmentObject(self.look)
+                    .environmentObject(self.downloads)
+            )
+        }
         settings = SettingsWindowController { [unowned self] in
             AnyView(
                 SettingsView()
@@ -81,6 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     .environmentObject(self.look)
                     .environmentObject(self.standby)
                     .environmentObject(self.levels)
+                    .environmentObject(self.home)
+                    .environmentObject(self.downloads)
+                    .environmentObject(self.pockets)
                     .environmentObject(self.shelf)
             )
         }
@@ -109,6 +131,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         camera.setActive(false)
         agents.stopListening()
         desk.saveNow()
+        shell.stopNow()
+        voice.stop()
     }
 
     /// On the very first launch, a short pop-up points at the notch so people know where the app lives.
@@ -152,11 +176,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         let meetingSoon = calendar.$plan.map { $0.countdown != nil }
         Publishers.CombineLatest4(playback, timer.$isRunning, model.$showLiveActivity, fullScreen.$bundleIDs)
-            .combineLatest(meetingSoon, agents.$board.map { $0.featured?.phase })
-            .map { basics, meetingSoon, agent in
+            .combineLatest(meetingSoon, agents.$board.map { $0.featured?.phase }, downloads.$items.map { !$0.isEmpty }.removeDuplicates())
+            .map { basics, meetingSoon, agent, downloading in
                 let (playback, timerRunning, enabled, fullScreenApps) = basics
                 return LiveActivity.resolve(
-                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, agent: agent, enabled: enabled,
+                    playback: playback, timerRunning: timerRunning, meetingSoon: meetingSoon, agent: agent, downloading: downloading,
+                    enabled: enabled,
                     fullScreenApps: fullScreenApps)
             }
             .removeDuplicates()
@@ -262,6 +287,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.showPeek(mode.finishedPeek)
         }
 
+        downloads.onFinish = { [weak self] name, file in
+            self?.model.showPeek(
+                Peek(
+                    symbol: "checkmark", title: "Downloaded", subtitle: name, tint: Theme.success, priority: .important, duration: 4,
+                    action: file.map { .showFile($0) }))
+        }
+        downloads.start()
+        var ownDownload: UUID?
+        shelf.onDownloadStarted = { [weak self] progress, name in ownDownload = self?.downloads.follow(progress, name: name) }
+        shelf.onDownloadEnded = { [weak self] in ownDownload.map { self?.downloads.end($0) } }
+
+        // Turning the tool off also stops what it's running.
+        desk.$enabled
+            .sink { [weak self] enabled in MainActor.assumeIsolated { if !enabled.contains(.shell) { self?.shell.stop() } } }
+            .store(in: &cancellables)
+
+        pockets.onShelf = { [weak self] files in self?.shelf.add(files) }
+        pockets.onAirDrop = { [weak self] files in self?.airdrop.send(files: files) }
+        pockets.$isEnabled
+            .sink { [weak self] enabled in
+                MainActor.assumeIsolated { self?.notch?.onShake = enabled ? { [weak self] point in self?.pockets.open(at: point) } : nil }
+            }
+            .store(in: &cancellables)
+        model.$hidesFromScreenSharing
+            .sink { [weak self] hidden in MainActor.assumeIsolated { self?.pockets.isHiddenFromCapture = hidden } }
+            .store(in: &cancellables)
+
         levels.onPeek = { [weak self] peek in self?.model.showPeek(peek) }
         levels.start()
 
@@ -319,6 +371,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .startFocus: self.timer.startFocus()
             case .join(let url): self.join(url)
             case .openApp(let host): self.agents.open(host)
+            case .showFile(let file): NSWorkspace.shared.activateFileViewerSelecting([file])
             }
         }
     }

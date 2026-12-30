@@ -74,6 +74,10 @@
                         .environmentObject(delegate.agents)
                         .environmentObject(delegate.desk)
                         .environmentObject(delegate.look)
+                        .environmentObject(delegate.home)
+                        .environmentObject(delegate.downloads)
+                        .environmentObject(delegate.shell)
+                        .environmentObject(delegate.voice)
                 }
                 .frame(width: size.width, height: size.height)
                 .environment(\.colorScheme, .dark)
@@ -189,6 +193,10 @@
                 try? png.write(to: directory.appendingPathComponent("35-party.png"))
             }
 
+            renderBigger(delegate, directory: directory) { name, expanded, tab, activity in
+                render(name, expanded: expanded, tab: tab, activity: activity, size: expanded ? expandedSize : collapsedSize)
+            }
+
             // Melt keyframes, at the same moments as the design canvas filmstrip.
             delegate.timer.reset()
             let meltSize = CGSize(width: 880, height: 330)
@@ -212,6 +220,65 @@
             delegate.media.debugShowLiveVideo()
             render("17-home-live-video", expanded: true, tab: .home, size: expandedSize)
             return true
+        }
+
+        /// Chosen Home tiles, downloads, the shell, voice follow, a copy on another display and a file pocket.
+        private static func renderBigger(
+            _ delegate: AppDelegate, directory: URL, render: (String, Bool, NotchTab, LiveActivity) -> Void
+        ) {
+            let home = delegate.home
+            let desk = delegate.desk
+            let tools = desk.enabled
+            desk.enabled = Set(DeskTool.allCases)
+            home.isCustom = true
+            func show(_ widgets: [HomeWidget]) { for widget in HomeWidget.allCases { home.set(widget, shown: widgets.contains(widget)) } }
+            show([.playing, .clock, .system, .todo, .countdown])
+            render("36-home-tiles", true, .home, .none)
+            show([.clock, .status, .system, .todo, .notes, .shelf])
+            render("37-home-six", true, .home, .none)
+            show([.clock, .system, .todo, .shelf])
+            render("38-home-four", true, .home, .none)
+            show([])
+            render("39-home-empty", true, .home, .none)
+            show(HomeLayout.standard)
+            home.isCustom = false
+
+            desk.selected = .shell
+            delegate.shell.debugShowSample()
+            render("40-shell", true, .desk, .none)
+            delegate.shell.clear()
+            desk.selected = .teleprompter
+            desk.followsVoice = true
+            render("41-voice-follow", true, .desk, .none)
+            desk.followsVoice = false
+            desk.enabled = tools
+
+            delegate.downloads.debugShowSample([.init(id: UUID(), name: "Harbour.zip", fraction: 0.42)])
+            render("42-download", false, .home, .download)
+            delegate.downloads.debugShowSample([.init(id: UUID(), name: "Harbour.zip", fraction: nil)])
+            render("43-download-unknown", false, .home, .download)
+            delegate.downloads.debugShowSample([])
+
+            delegate.model.liveActivity = .media
+            let copy = NotchCopyView(notchSize: CGSize(width: 202, height: 24))
+                .environmentObject(delegate.model).environmentObject(delegate.media).environmentObject(delegate.timer)
+                .environmentObject(delegate.calendar).environmentObject(delegate.look).environmentObject(delegate.downloads)
+            save(copy.frame(width: 640, height: 110).background(SnapshotWallpaper()), "44-other-display", directory)
+            delegate.model.liveActivity = .none
+
+            let pocket = Pocket()
+            save(PocketView(pocket: pocket, onClose: {}, onShelf: {}, onAirDrop: {}), "45-pocket-empty", directory)
+            pocket.add([URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"), URL(fileURLWithPath: "/etc/hosts")])
+            save(PocketView(pocket: pocket, onClose: {}, onShelf: {}, onAirDrop: {}), "46-pocket", directory)
+        }
+
+        private static func save(_ view: some View, _ name: String, _ directory: URL) {
+            let renderer = ImageRenderer(content: view.environment(\.isSnapshotRendering, true))
+            renderer.scale = 2
+            guard let tiff = renderer.nsImage?.tiffRepresentation,
+                let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+            else { return print("✗ \(name)") }
+            try? png.write(to: directory.appendingPathComponent("\(name).png"))
         }
 
         /// A made-up screenshot for the Clipboard tab: the snapshot wallpaper at a MacBook Air's resolution.

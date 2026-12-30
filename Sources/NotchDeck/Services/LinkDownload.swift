@@ -55,13 +55,20 @@ enum LinkDownload {
         if response.mimeType == "text/html" { throw Failure.webPage }
     }
 
-    static func fetch(_ link: URL, into folder: URL) async throws -> URL {
+    static func fetch(_ link: URL, into folder: URL, onStart: (@Sendable (Progress) -> Void)? = nil) async throws -> URL {
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
-        let (temporary, response) = try await session.download(from: link)
+        let (temporary, response) = try await session.download(from: link, delegate: onStart.map(TaskWatcher.init))
         defer { try? FileManager.default.removeItem(at: temporary) }
         try check(response)
         return try store(temporary, named: fileName(suggested: response.suggestedFilename), from: link, in: folder)
+    }
+
+    /// Hands over the download's progress as soon as it exists.
+    private final class TaskWatcher: NSObject, URLSessionTaskDelegate {
+        let onStart: @Sendable (Progress) -> Void
+        init(_ onStart: @escaping @Sendable (Progress) -> Void) { self.onStart = onStart }
+        func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) { onStart(task.progress) }
     }
 
     /// Marks the file as downloaded before it gets its real name, so it's never there without the mark.

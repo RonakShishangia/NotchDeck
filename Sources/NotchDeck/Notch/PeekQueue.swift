@@ -15,6 +15,7 @@ struct Peek: Equatable, Identifiable {
         case startBreak, startFocus
         case join(URL)
         case openApp(pid_t)
+        case showFile(URL)
 
         var title: String {
             switch self {
@@ -22,6 +23,7 @@ struct Peek: Equatable, Identifiable {
             case .startFocus: "Start focus"
             case .join: "Join"
             case .openApp: "Open"
+            case .showFile: "Show"
             }
         }
     }

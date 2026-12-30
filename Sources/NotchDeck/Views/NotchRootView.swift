@@ -96,7 +96,7 @@ struct NotchRootView: View {
                             )
                         )
                 } else {
-                    CollapsedView()
+                    CollapsedView(notchSize: model.notchSize)
                         .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
@@ -136,6 +136,41 @@ struct NotchRootView: View {
     }
 }
 
+// MARK: - Copies on other displays
+
+/// The closed notch on a display you're not using it on. It only shows; pointing at it brings the working notch over.
+struct NotchCopyView: View {
+    @EnvironmentObject var model: NotchModel
+    @EnvironmentObject var look: LookStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let notchSize: CGSize
+
+    var body: some View {
+        // While the notch is open elsewhere, its pop-ups are in the panel there.
+        let showsPeek = model.peek != nil && !model.isExpanded
+        let size = model.collapsedSize(notch: notchSize, showsPeek: showsPeek)
+        let shape = NotchShape(topRadius: 6, bottomRadius: showsPeek ? 20 : model.isStandby ? 26 : 11)
+        ZStack(alignment: .top) {
+            if let glow = look.glow(for: model.liveActivity, isExpanded: false, isStandby: model.isStandby) {
+                shape.stroke(glow, lineWidth: 10).blur(radius: 9).opacity(0.95)
+            }
+            shape.fill(.black)
+            CollapsedView(notchSize: notchSize, showsPeek: showsPeek)
+                .id(look.accent.hex)
+                .padding(.horizontal, 6)
+                .frame(width: size.width, height: size.height, alignment: .top)
+                .clipShape(shape)
+        }
+        .frame(width: size.width, height: size.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea()
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : Theme.liquid, value: size)
+        .environment(\.colorScheme, .dark)
+        // VoiceOver reads the working notch, not each copy.
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Collapsed
 
 struct CollapsedView: View {
@@ -143,6 +178,9 @@ struct CollapsedView: View {
     @EnvironmentObject var media: MediaController
     @EnvironmentObject var timer: TimerController
     @EnvironmentObject var calendar: CalendarService
+    @EnvironmentObject var downloads: DownloadMonitor
+    let notchSize: CGSize
+    var showsPeek = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -150,14 +188,14 @@ struct CollapsedView: View {
                 leading
                     .padding(.leading, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Color.clear.frame(width: max(0, model.notchSize.width - 12))
+                Color.clear.frame(width: max(0, notchSize.width - 12))
                 trailing
                     .padding(.trailing, 10)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(height: model.notchSize.height)
+            .frame(height: notchSize.height)
 
-            if let peek = model.peek {
+            if let peek = model.peek, showsPeek {
                 PeekRow(peek: peek)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -187,6 +225,11 @@ struct CollapsedView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.airdropLight)
                 .accessibilityLabel("Meeting soon")
+        case .download:
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .accessibilityLabel("Downloading")
         case .agentWorking, .agentWaiting:
             Image(systemName: "terminal.fill")
                 .font(.system(size: 12.5, weight: .semibold))
@@ -218,6 +261,15 @@ struct CollapsedView: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.airdropLight)
                 }
+            }
+        case .download:
+            if let fraction = DownloadMonitor.overall(downloads.items) {
+                Text("\(Int(fraction * 100))%")
+                    .font(.rounded(12.5))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.accent)
+            } else {
+                Image(systemName: "ellipsis").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.accent)
             }
         case .agentWorking:
             // Still, not animated: an agent can work for a long time.
