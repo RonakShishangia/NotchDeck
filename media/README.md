@@ -58,3 +58,9 @@ It renders every notch state over a dusk wallpaper using SwiftUI's `ImageRendere
 |---|---|
 | `icon_1024.png` | 1024 × 1024 master, drawn by `Scripts/make-icon.swift` |
 | `AppIcon.icns` | The icon set bundled into the app |
+
+## `social-preview.jpg`
+
+The picture that links to the launch page show. It's 1280 × 640, so it can also be uploaded as the repository's social preview (Settings › General). It isn't rendered by the app: the open notch is the launch page's own demo, placed over a photo that was recoloured for five times of day.
+
+The photo is [Yosemite Valley from Tunnel View](https://commons.wikimedia.org/wiki/File:Yosemite_National_Park_Unsplash.jpg), listed on Wikimedia Commons as CC0.
