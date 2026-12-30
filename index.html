@@ -205,7 +205,7 @@ folder: ~/Code/harbour-site</pre>
       </section>
       <section class="scene" data-time="afternoon" data-clock="1:40" data-open="shelf">
         <div class="copy"><p class="hour">1:40</p><h2>Files wait on the Shelf</h2>
-        <p>Drag something onto the notch and let go. Pick it up later in another app or on another desktop, send it with AirDrop, or convert an image without opening an editor.</p></div>
+        <p>Drag something onto the notch and let go. Pick it up later in another app or on another desktop, send it with AirDrop, or convert an image without opening an editor. Turn on pockets, and shaking a file opens a small window to hold it.</p></div>
       </section>
       <section class="scene share" data-time="afternoon" data-clock="2:15" data-activity="music">
         <div class="copy">
@@ -244,18 +244,20 @@ folder: ~/Code/harbour-site</pre>
           <li><button type="button" data-goto="clipboard"><b>Clipboard</b><span>Search the last 30 things you copied, and pin the ones you reuse</span></button></li>
           <li><button type="button" data-goto="tools"><b>Tools</b><span>Timers, system meters, Keep Awake, Dark Mode and more</span></button></li>
         </ul>
-        <p class="fine">Hide the ones you don't need and put the rest in your order. After <kbd>⌃⌥N</kbd>, <kbd>⌘1</kbd> to <kbd>⌘7</kbd> switch between them and <kbd>Esc</kbd> closes.</p>
+        <p>There's an eighth if you want it. Desk holds quick notes, a to-do list, days until your dates, a typewriter, a small shell, and a teleprompter that sits right below the camera and can follow your voice. Each one has its own switch in Settings.</p>
+        <p>Make it yours, too. Pick an accent colour, let it snow behind the glass, or have the notch show a clock while you're away.</p>
+        <p class="fine">Hide the ones you don't need and put the rest in your order. After <kbd>⌃⌥N</kbd>, <kbd>⌘1</kbd> to <kbd>⌘8</kbd> switch between them and <kbd>Esc</kbd> closes.</p>
       </div>
     </section>
 
     <section class="scene plain" id="privacy" data-time="late" data-clock="10:50">
       <div class="copy wide split">
-        <div><h2>It minds its own business</h2><p>No account, analytics or tracking. Nothing you copy, open, play or approve leaves your Mac.</p><p><a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Read the privacy policy</a></p></div>
+        <div><h2>It minds its own business</h2><p>No account, analytics or tracking. Nothing you copy, open, play or approve leaves your Mac unless you turn on a feature that has to send it, like a lyrics server.</p><p><a href="https://github.com/RonakShishangia/NotchDeck/blob/main/PRIVACY.md">Read the privacy policy</a></p></div>
         <dl>
-          <div><dt>Off until you say so</dt><dd>Clipboard history, meetings, Bluetooth pop-ups, live video and Claude Code each have their own switch.</dd></div>
+          <div><dt>Off until you say so</dt><dd>Clipboard history, meetings, Bluetooth pop-ups, live video, the Desk tools, downloads, the microphone, messages, lyrics, weather, market prices and Claude Code each have their own switch.</dd></div>
           <div><dt>The camera</dt><dd>Runs only while the Mirror tab is open. Nothing is recorded.</dd></div>
           <div><dt>Claude Code</dt><dd>NotchDeck gets the project's name, the app it runs in and whether Claude is busy. It sees a permission request only if you choose to answer them in the notch.</dd></div>
-          <div><dt>The internet</dt><dd>It fetches Spotify album art and checks for updates. You can turn the update check off.</dd></div>
+          <div><dt>The internet</dt><dd>It fetches Spotify album art and checks for updates. You can turn the update check off. If you turn on link downloads, it fetches a link you copied when you click Paste link.</dd></div>
         </dl>
       </div>
     </section>
@@ -266,6 +268,7 @@ folder: ~/Code/harbour-site</pre>
         <div class="faq">
           <details><summary>My Mac doesn't have a notch. Will it work?</summary><p>Yes. NotchDeck draws a notch-shaped pill at the top of the screen, on external displays too.</p></details>
           <details><summary>Which Macs does it run on?</summary><p>Macs with Apple silicon on macOS 14 Sonoma or later. You get Liquid Glass on macOS 26 and a frosted blur on macOS 14 and 15.</p></details>
+          <details><summary>Which languages does it speak?</summary><p>English plus Arabic, Chinese (Simplified and Traditional), Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vietnamese. It follows your Mac's language. The translations were written by an AI and haven't been checked by native speakers yet, so corrections are welcome.</p></details>
           <details><summary>Does it get in the way of full-screen video?</summary><p>No. An app in full screen doesn't put its own playback beside the notch. Timers and pop-ups still show.</p></details>
           <details><summary>What if NotchDeck isn't running when Claude Code asks?</summary><p>Claude Code asks in the terminal, as it always does. NotchDeck never answers for you.</p></details>
           <details><summary>Can I hide it while I share my screen?</summary><p>Yes. Click NotchDeck's menu bar icon and choose Hide from Screen Sharing. You still see the notch, but it's left out of screen sharing, recordings and screenshots. It depends on your macOS version and the app you share with, so check with a test call first. NotchDeck's menus and Settings window can still be seen.</p></details>
